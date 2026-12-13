@@ -501,6 +501,16 @@
 
   <!-- TAB 4: SYNCHRONISATION IA (LOT DE 35) & RÉGLAGES -->
   <section id="tab-sync" class="tab-view">
+    <div class="card" style="border-color:rgba(245,158,11,0.45);">
+      <div class="section-title">🤖 Synchronisation Pistache (automatique)</div>
+      <div class="section-sub">Pistache génère tes propositions en fond et les publie dans un fichier de synchronisation. Colle ici son adresse une seule fois : l'appli vérifiera ensuite automatiquement à chaque ouverture si un nouveau lot est disponible, et l'importera sans copier-coller. Tes notes et ta collection ne sont jamais touchées.</div>
+      <input type="url" id="pistacheSyncUrlInput" placeholder="Adresse du fichier de synchronisation Pistache" oninput="savePistacheSyncUrl(this.value)" />
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">🔄 Synchroniser maintenant</button>
+      </div>
+      <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
+    </div>
+
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
       <div class="section-title">1. Exporter ton profil ADN vers Gemini ou Muse</div>
       <div class="section-sub">Génère un dossier analytique complet calibré pour obtenir jusqu'à <strong>35 recommandations</strong> (nouveautés 2025-2026 + pépites, notes Rotten Tomatoes & SensCritique incluses).</div>
@@ -669,7 +679,9 @@
       mutedSeasonIds: [],
       aiRecommendations: [],
       smartRecommendations: [],
-      dismissed: []
+      dismissed: [],
+      pistacheSyncUrl: "./cineadn-propositions.json",
+      pistacheSyncVersion: ""
     };
     try {
       const raw = localStorage.getItem('cineadn_state');
@@ -687,7 +699,9 @@
         mutedSeasonIds: Array.isArray(parsed.mutedSeasonIds) ? parsed.mutedSeasonIds : [],
         aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : (Array.isArray(parsed.recommendations) ? parsed.recommendations : []),
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
-        dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : []
+        dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
+        pistacheSyncUrl: parsed.pistacheSyncUrl || "",
+        pistacheSyncVersion: parsed.pistacheSyncVersion || ""
       };
     } catch (e) {
       return defaultObj;
@@ -2052,6 +2066,39 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
   }
 
+
+  // --- SYNCHRONISATION PISTACHE (lot généré en fond, import automatique) ---
+  function savePistacheSyncUrl(v) {
+    state.pistacheSyncUrl = (v || "").trim();
+    saveState();
+  }
+  async function syncFromPistache(manual) {
+    const url = (state.pistacheSyncUrl || "").trim();
+    const statusEl = document.getElementById('pistacheSyncStatus');
+    if (!url) { if (manual) showToast("Colle d'abord l'adresse de synchronisation Pistache."); return; }
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const version = data.version || data.generatedAt || "";
+      if (!manual && version && version === state.pistacheSyncVersion) {
+        if (statusEl) statusEl.textContent = "✅ À jour : dernier lot Pistache déjà importé.";
+        return;
+      }
+      const recs = Array.isArray(data.recommendations) ? data.recommendations : (Array.isArray(data) ? data : []);
+      if (!recs.length) throw new Error("Lot vide");
+      document.getElementById('aiJsonInput').value = JSON.stringify(data);
+      await importAIRecommendations(false);
+      state.pistacheSyncVersion = version || new Date().toISOString();
+      saveState();
+      if (statusEl) statusEl.textContent = "✅ Lot Pistache importé : " + recs.length + " propositions (" + new Date().toLocaleString('fr-FR') + ").";
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "⚠️ Synchronisation impossible pour le moment (" + e.message + "). Tes données sont intactes.";
+      if (manual) showToast("⚠️ Synchronisation Pistache impossible, réessaie plus tard.");
+    }
+  }
+
   function exportBackup() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -2092,6 +2139,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       refreshSmartRecs(false);
     }
     checkNewSeasonsRadar();
+    const syncInput = document.getElementById('pistacheSyncUrlInput');
+    if (syncInput) syncInput.value = state.pistacheSyncUrl || "";
+    syncFromPistache(false);
   }
 
   init();
