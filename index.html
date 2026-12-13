@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.10" />
+  <meta name="cineadn-version" content="2026-12-13.11" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -706,7 +706,7 @@
   <section id="tab-actors" class="tab-view">
     <div class="card">
       <div class="section-title">Ajouter un acteur ou une actrice</div>
-      <div class="section-sub">Note de 1 à 5 : 5★ = idol (+14 ADN) · 4★ = valeur sûre (+9) · 3★ = j’aime bien (+4) · 2★ = malus léger (−4) · 1★ = malus fort (−14). Les acteurs notés depuis une fiche apparaissent ici.</div>
+      <div class="section-sub">Note de 1 à 5 : 5★ = idol (+8 ADN) · 4★ = bonus net (+5) · 3★ = j’aime bien (+2) · 2★ = malus léger (−3) · 1★ = malus fort (−10). Valeur sûre sans note : +4.. Les acteurs notés depuis une fiche apparaissent ici.</div>
       <div class="search-box" style="margin-bottom:0">
         <input type="search" id="actorSearchInput" name="actor_lookup_q" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Rechercher (ex: Carrie Coon, Mads Mikkelsen...)" oninput="searchActorsTMDB(this.value)" />
         <div id="actorSearchResults" class="autocomplete-list" style="display:none;"></div>
@@ -723,6 +723,7 @@
     </div>
 
     <div id="actorsGrid" class="actors-grid"></div>
+    <div class="card" style="margin-top:14px"><div class="section-title">Réalisateurs et créateurs notés</div><div class="section-sub">Note-les depuis la fiche d’une œuvre, touche leur nom dans « Réalisation / Création ». 5★ = +8 · 4★ = +6 · 3★ = +2 · 2★ = −2 · 1★ = −8, avec un plafond total réalisateurs de ±4 choisi dans ton tableau. Sans note étoiles, leur bonus s’apprend depuis tes notes d’œuvres.</div><div id="directorsGrid" class="actors-grid"></div></div>
   </section>
 
   <!-- TAB 4: SYNCHRONISATION IA (LOT DE 35) & RÉGLAGES -->
@@ -735,7 +736,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.10 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.11 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -885,7 +886,8 @@
 
 <div class="modal-backdrop" id="refusalModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">Pourquoi ce refus ?</h3><button onclick="closeRefusal()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub" id="refusalTitle"></div><div class="reason-grid"><button onclick="applyRefusal('genre')">Pas mon genre</button><button onclick="applyRefusal('lent')">Trop lent</button><button onclick="applyRefusal('deja-vu')">Déjà vu ailleurs</button><button onclick="applyRefusal('casting')">Casting / exécution</button><button onclick="applyRefusal('ton')">Le ton ne me parle pas</button><button onclick="applyRefusal('autre')">Autre / sans raison</button></div></div></div>
 <div class="modal-backdrop" id="adnModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="adnTitle">Score ADN</h3><button onclick="document.getElementById('adnModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="adnLines"></div><p class="section-sub" style="margin-top:12px">Le score affiché est exactement celui qui trie la liste. Tes notes déplacent les poids.</p></div></div>
-<div class="modal-backdrop" id="actorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="actorRateName">Noter</h3><button onclick="document.getElementById('actorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5★ = idol (+14 ADN) · 4★ = valeur sûre (+9) · 3★ = j’aime bien (+4) · 2★ = malus léger (−4) · 1★ = malus fort (−14). Il apparaîtra dans l’onglet Casting.</div><div class="express-rates" id="actorRateButtons"></div><button class="btn-secondary" onclick="rateActor(0)">Retirer ma note</button></div></div>
+<div class="modal-backdrop" id="actorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="actorRateName">Noter</h3><button onclick="document.getElementById('actorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5★ = idol (+8 ADN) · 4★ = bonus net (+5) · 3★ = j’aime bien (+2) · 2★ = malus léger (−3) · 1★ = malus fort (−10). Valeur sûre sans note : +4.. Il apparaîtra dans l’onglet Casting.</div><div class="express-rates" id="actorRateButtons"></div><button class="btn-secondary" onclick="rateActor(0)">Retirer ma note</button></div></div>
+<div class="modal-backdrop" id="directorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="directorRateName">Noter</h3><button onclick="document.getElementById('directorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5★ = +8 · 4★ = +6 · 3★ = +2 · 2★ = −2 · 1★ = −8, plafond total réalisateurs ±4. Ta note prime sur l’apprentissage depuis tes œuvres notées.</div><div class="express-rates" id="directorRateButtons"></div><button class="btn-secondary" onclick="rateDirector(0)">Retirer ma note</button></div></div>
 <div class="modal-backdrop" id="expressModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">⚡ Notation express</h3><button onclick="closeExpressRating()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="expressBody"></div></div></div>
 <script>
   const DEFAULT_TMDB_KEY = "8f3f6a0398d0bad0e3550ae57de74672";
@@ -937,7 +939,7 @@
       aiRecommendations: [],
       smartRecommendations: [],
       dismissed: [], excludedTitles: [], notSeenTitles: [],
-      snoozed: [], actorRatings:{}, refusals:[], lastExportAt:'', lastAutoBackupAt:'',
+      snoozed: [], actorRatings:{}, directorRatings:{}, refusals:[], lastExportAt:'', lastAutoBackupAt:'',
       pistacheSyncUrl: "./cineadn-propositions.json",
       pistacheSyncVersion: ""
     };
@@ -961,7 +963,7 @@
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
         excludedTitles: Array.isArray(parsed.excludedTitles) ? parsed.excludedTitles : [],
         notSeenTitles: [...(Array.isArray(parsed.notSeenTitles)?parsed.notSeenTitles:[]),...(Array.isArray(parsed.notSeen)?parsed.notSeen:[]),...(Array.isArray(parsed.skippedTitles)?parsed.skippedTitles:[]),...(Array.isArray(parsed.passedTitles)?parsed.passedTitles:[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title),
-        snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
+        snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, directorRatings:parsed.directorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || ""
       };
@@ -1277,12 +1279,12 @@
         const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
         if(hit){item.tmdbId=hit.id;applyTmdbTypeData(item,hit);changed=true;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
       }
-      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt)){
+      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt||!item.creatorsDetailed)){
         let ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
-        let res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords`);
+        let res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords,${ep==='tv'?'aggregate_credits':'credits'}`);
         if(!res.ok&&item.type==='anime'){
           ep=ep==='tv'?'movie':'tv';
-          res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords`);
+          res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords,${ep==='tv'?'aggregate_credits':'credits'}`);
         }
         const d=res.ok?await res.json():{};
         if(res.ok){applyTmdbTypeData(item,{...d,media_type:ep});changed=true;}
@@ -1290,6 +1292,9 @@
         const rt=d.runtime||((d.episode_run_time||[])[0])||0;
         if(item.runtime!==rt){item.runtime=rt;changed=true;}
         if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;} const kws=((d.keywords||{}).keywords||(d.keywords||{}).results||[]).map(k=>k.name).filter(Boolean); if(kws.length&&!item.keywords){item.keywords=kws;changed=true;}
+        const creds=d.aggregate_credits||d.credits||{};
+        const det=(ep==='tv'?(d.created_by||[]):((creds.crew||[]).filter(c=>c.job==='Director'))).map(c=>({id:c.id||null,name:c.name||'',role:ep==='tv'?'Création':'Réalisation',photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''})).filter(c=>c.name);
+        if(det.length&&JSON.stringify(det)!==JSON.stringify(item.creatorsDetailed||[])){item.creatorsDetailed=det;item.creators=det.map(c=>c.name);changed=true;}
       }
       if(needsPlatformCheck(item)){
         const ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
@@ -1307,7 +1312,7 @@
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||(it.rating&&!it.creatorsDetailed)||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -1596,7 +1601,7 @@
            <p class="detail-muted" style="margin-top:8px"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener" style="color:#e8c07a;font-weight:700;text-decoration:none">Ouvrir dans YouTube</a></p>`
         : `<p class="detail-muted">Aucune bande-annonce YouTube référencée par TMDB pour ce titre. <a href="https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf" target="_blank" rel="noopener" style="color:#e8c07a;font-weight:700;text-decoration:none">Chercher sur YouTube</a></p>`;
       const creators=extra.creators&&extra.creators.length
-        ? `<div class="detail-section"><h3>${extra.isTv?'Création':'Réalisation'}</h3><p class="detail-synopsis">${extra.creators.map(esc).join(' · ')}</p></div>`:'';
+        ? `<div class="detail-section"><h3>${extra.isTv?'Création':'Réalisation'}</h3><div class="cast-grid">${(window._detailCreators=extra.creators).map((c,ci)=>`<div class="cast-card" onclick="openDirectorRatingByIndex(${ci})" title="Noter de 1 à 5">${c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cast-ph&quot;>🎬</div>'" />`:'<div class="cast-ph">🎬</div>'}<div class="cast-name">${esc(c.name)}</div>${directorStarsHtml(c.name)}</div>`).join('')}</div><p class="detail-muted" style="margin-top:8px">Touche un réalisateur ou créateur pour le noter de 1 à 5. Sans note, son effet s’apprend depuis tes œuvres notées.</p></div>`:'';
       const cast=extra.cast&&extra.cast.length
         ? `<div class="cast-grid">${(window._detailCast=extra.cast).map((c,ci)=>`<div class="cast-card" onclick="openActorRatingByIndex(${ci})" title="Noter de 1 à 5">
              ${c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cast-ph&quot;>👤</div>'" />`:'<div class="cast-ph">👤</div>'}
@@ -1688,7 +1693,7 @@
       applyProviderNames(item,flat.map(x=>x.provider_name));
       if(item.tmdbId) platformCheckAttempted.add(platformCheckKey(item));
       const underlying=[...state.aiRecommendations,...state.smartRecommendations].find(r=>normalizeTitleKey(r.title)===normalizeTitleKey(item.title));
-      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,type:item.type,mediaType:item.mediaType,originalLanguage:item.originalLanguage,originCountry:item.originCountry,typeVerifiedAt:item.typeVerifiedAt,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platforms:item.platforms,platformCheckedAt:item.platformCheckedAt});
+      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,type:item.type,mediaType:item.mediaType,originalLanguage:item.originalLanguage,originCountry:item.originCountry,typeVerifiedAt:item.typeVerifiedAt,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platforms:item.platforms,platformCheckedAt:item.platformCheckedAt,creators:item.creators,creatorsDetailed:item.creatorsDetailed});
       saveState();
       let videos=((d.videos||{}).results||[]).filter(v=>v.site==='YouTube');
       if(!videos.length){
@@ -1707,9 +1712,11 @@
         role:c.character||((c.roles||[]).map(r=>r.character).filter(Boolean).join(' / '))||'',
         photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''
       })).filter(c=>c.name);
-      let creators=[];
-      if(mediaType==='tv') creators=(d.created_by||[]).map(c=>c.name).filter(Boolean);
-      else creators=((credits.crew||[]).filter(c=>c.job==='Director').map(c=>c.name));
+      let creators=(mediaType==='tv'?(d.created_by||[]):((credits.crew||[]).filter(c=>c.job==='Director'))).map(c=>({id:c.id||null,name:c.name||'',role:mediaType==='tv'?'Création':'Réalisation',photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''})).filter(c=>c.name);
+      if(creators.length){item.creatorsDetailed=creators;item.creators=creators.map(c=>c.name);
+        const und=[...state.works,...state.unseen,...state.aiRecommendations,...state.smartRecommendations].find(r=>normalizeTitleKey(r.title)===normalizeTitleKey(item.title));
+        if(und&&und!==item){und.creatorsDetailed=creators;und.creators=item.creators;}
+        saveState();}
       renderDetail({trailer,cast,creators,isTv:mediaType==='tv'},'ready');
     }catch(e){
       if(token===detailToken&&detailItem===item) renderDetail(null,'error');
@@ -2835,6 +2842,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       synopsis: currentWorkDraft ? (currentWorkDraft.synopsis || currentWorkDraft.overview || "") : "",
       platform: currentWorkDraft ? (currentWorkDraft.platform || null) : null,
       genreIds: currentWorkDraft ? (currentWorkDraft.genreIds || []) : [],
+      creators: currentWorkDraft ? (currentWorkDraft.creators || []) : [],
+      creatorsDetailed: currentWorkDraft ? (currentWorkDraft.creatorsDetailed || []) : [],
       rating: parseFloat(document.getElementById('ratingSlider').value),
       posTags,
       negTags,
@@ -2859,6 +2868,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderRecommendations();
     showToast(work.abandoned ? `🛑 "${work.title}" marqué comme abandonné` : `"${work.title}" enregistré (${work.rating}/10) !`);
 
+    enrichItem(work).then(()=>{if(work.creatorsDetailed){saveState();renderRecommendations();}});
     // Relais auto si le stock total descend trop bas
     if (getCombinedRecommendations().length < 5) {
       await refreshSmartRecs(false);
@@ -3014,8 +3024,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     Object.values(state.actorRatings||{}).forEach(r=>{if(!r||!r.name)return;const k=normalizeTitleKey(r.name);const cur=map.get(k)||{id:r.id||('name-'+k),name:r.name,photo:r.photo||'',hearts:0};cur.photo=cur.photo||r.photo||'';cur.id=cur.id||r.id;map.set(k,cur);});
     return [...map.values()];
   }
-  function actorLevelLabel(r){return r>=5?'Idol · +14 ADN':r>=4?'Valeur sûre · +9 ADN':r>=3?'J’aime bien · +4 ADN':r===2?'Malus léger · −4 ADN':r===1?'Malus fort · −14 ADN':'Non noté';}
+  function actorLevelLabel(r){return r>=5?'Idol · +8 ADN':r>=4?'Bonus net · +5 ADN':r>=3?'J’aime bien · +2 ADN':r===2?'Malus léger · −3 ADN':r===1?'Malus fort · −10 ADN':'Non noté';}
   function renderActors(){
+    try{renderDirectors();}catch(e){}
     const grid=document.getElementById('actorsGrid'); if(!grid)return;
     let list=allCastingPeople().map(a=>({...a,_rating:actorRating(a.name)}));
     if(activeActorFilter==='low') list=list.filter(a=>a._rating>=1&&a._rating<=2);
@@ -3545,6 +3556,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.smartRecommendations=mergeBy(state.smartRecommendations,incoming.smartRecommendations,r=>normalizeTitleKey(r.title));
       state.actors=mergeBy(state.actors,incoming.actors,a=>normalizeTitleKey(a.name));
       state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
+      state.directorRatings={...(incoming.directorRatings||{}),...(state.directorRatings||{})};
       state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
       state.excludedTitles=dedupeWorks([...(state.excludedTitles||[]),...(incoming.excludedTitles||[])]);
       state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
@@ -3557,45 +3569,74 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
 
   // ===== ADN hiérarchique construit avec Yoann (13/12/2026) =====
+  // Tranches réglées par Yoann dans son classeur Excel du 13/12/2026 :
+  // thèmes renforcés (surnaturel 15), acteurs modérés (5★ +8, 4★ +5,
+  // 3★ +2, 1★ -10), plafond personnes ±20, plateforme +6, nouveauté
+  // année en cours +8 puis chute rapide, malus qualité -6, gore -3,
+  // voyage seul -4. Cases vides = proposition gardée. Contrôles de
+  // cohérence : valeur sûre ramenée à +4 (sous le 4★ à +5, comme le
+  // brief l'exigeait) ; plafond total réalisateurs ±4 appliqué tel
+  // qu'écrit, même s'il écrête un réalisateur 5★ à +8.
+  const ADN_PARAMS={base:26,min:5,max:98,themeCap:38,peopleCap:20,freinsCap:-18,learnPct:0.20,
+    actorPts:{5:8,4:5,3:2,2:-3,1:-10},actorSure:4,actorCap:20,actorFactor:1/3,
+    directorPts:{5:8,4:6,3:2,2:-2,1:-8},directorCap:4,directorFactor:1/3,directorPrior:5,
+    comboPts:3,comboMax:2,qualityCap:7,qualityMalus:-6,platformPts:6,execFragile:-5};
+  function adnRound(x){return Math.round(x*10)/10;}
+  function adnFmt(x){const v=adnRound(x);return (v>0?'+':'')+(Number.isInteger(v)?v:String(v).replace('.',','));}
   const ADN_THEMES=[
-    {id:'surnaturel',label:'Surnaturel / mythologie / pouvoirs',w:18,re:/surnaturel|fantôme|fantome|démon|demon|possession|maison hantée|mythologie|dieu|déesse|pouvoir|sorci|occulte|paranormal|esprit|ghost|haunted|supernatural|mythology|witch|demon/},
-    {id:'angoisse',label:'Angoisse haletante / suspense / belles images',w:14,re:/angoisse|suspense|thriller|tension|terreur|horreur|malaise|haletant|huis clos|inquiétant|horror|scary/},
-    {id:'drame',label:'Drame consensus triste et bien écrit',w:14,re:/drame|drama|famille|poignant|triste|émouvant|emouvant|larmes|pleurer|consensus|acclam/},
-    {id:'deuil',label:'Deuil / ce qu’on devient après',w:10,re:/deuil|perte|mort de|disparition|grief|mourning|veuf|orphelin/},
-    {id:'magie',label:'Magie / conte / Disney / sorcières',w:9,re:/magie|magic|conte|féerie|feerie|sorcière|sorciere|ensorcel|disney|fée|fee|enchant/},
-    {id:'mondes',label:'Mondes riches / grandes sagas',w:8,re:/saga|univers|royaume|empire|quête|quete|fantastique|fantasy|science-fiction|dystopie|monde imaginaire/},
-    {id:'animaux',label:'Animaux / nature / animation douce et belle',w:8,re:/animal|animaux|\bnature\b|planète|planete|pixar|animation|dessin animé|robot sauvage|\bchien\b|\bchat\b|cheval|océan|ocean/},
-    {id:'sensuel',label:'Sensuel / corps / identité / personnages homosexuels',w:7,re:/sensuel|désir|desir|corps|identité|identite|homosexuel|lesbienne|gay|queer|adolescence|addiction|sexual/},
-    {id:'musique',label:'Musique / beauté formelle',w:7,re:/musique|music|bande-son|chanson|comédie musicale|comedie musicale|tchaïkovski|tchaikovski|belles images|visuellement|photographie/},
-    {id:'survie',label:'Survie / fin du monde / invasion',w:5,re:/survie|survival|fin du monde|apocalypse|invasion|extraterrestre|pandémie|pandemie|post-apocalyptique/},
-    {id:'humour',label:'Humour fin, jamais potache',w:4,re:/humour|comédie|comedie|drôle|drole|second degré|humour noir/},
-    {id:'romance',label:'Romance pointue et bien écrite',w:4,re:/romance|amour|love story|histoire d’amour|histoire d'amour/}
-  ];
-  const ADN_REPULS=[
-    {label:'Romance gnangnan / comédie française potache',w:-15,re:/gnangnan|potache|comédie française potache|romance mièvre/},
-    {label:'Guerre / mafia / drogue',w:-12,re:/\bguerre\b|mafia|cartel|trafic de drogue|narcotraf|war film/},
-    {label:'Gore extrême ou seul élément',w:-10,re:/gore extrême|torture porn|splatter|gore/},
-    {label:'Exécution faible signalée',w:-15,re:/écriture faible|ecriture faible|casting raté|mise en scène molle|mal joué|mal joue/}
+    {id:'surnaturel',label:'Surnaturel / mythologie / pouvoirs',fine:15,conf:2,cap:17,genres:[14,10765],re:/surnaturel|fantôme|fantome|démon|demon|possession|maison hantée|mythologie|déesse|pouvoirs? surnaturel|occulte|paranormal|esprit vengeur|ghost|haunted|supernatural|mythology|witch|demon/},
+    {id:'angoisse',label:'Angoisse / suspense / horreur',fine:8,conf:2,cap:10,genres:[27,53,9648],re:/angoisse|suspense|thriller|tension permanente|terreur|horreur|malaise|haletant|huis clos|inquiétant|horror|scary/},
+    {id:'drame',label:'Drame consensus / grosse émotion',fine:9,conf:1,cap:10,genres:[18],re:/drame|drama|poignant|triste|émouvant|emouvant|larmes|pleurer|grosse émotion|consensus|acclam/},
+    {id:'deuil',label:'Deuil / ce qu’on devient après',fine:6,conf:0,cap:6,genres:[],re:/deuil|perte d’un|perte de|mort de|disparition|grief|mourning|veuf|orphelin/},
+    {id:'magie',label:'Magie / conte / sorcières',fine:9,conf:1,cap:10,genres:[14,10751,10765],re:/magie|magic|conte de fées|féerie|feerie|sorcière|sorciere|ensorcel|disney|fée|enchantement|sortilège/},
+    {id:'mondes',label:'Mondes riches / sagas / fantastique / SF',fine:8,conf:2,cap:10,genres:[14,878,10765],re:/saga|univers riche|royaume|empire|grande quête|fantastique|fantasy|science-fiction|dystopie|monde imaginaire|worldbuilding/},
+    {id:'animaux',label:'Animaux / nature / animation douce et belle',fine:5,conf:1,cap:7,genres:[16,10751],re:/animaux|animal sauvage|\bnature\b|planète|planete|pixar|robot sauvage|\bchien\b|\bchat\b|cheval|océan|ocean|faune|forêt enchantée/},
+    {id:'sensuel',label:'Sensuel / corps / identité',fine:6,conf:0,cap:6,genres:[],re:/sensuel|désir|desir|corps|identité|identite|homosexuel|lesbienne|\bgay\b|queer|addiction|sexualité/},
+    {id:'musique',label:'Musique / beauté formelle',fine:6,conf:1,cap:7,genres:[10402],re:/musique|music|bande-son|chanson|comédie musicale|comedie musicale|tchaïkovski|tchaikovski|belles images|visuellement magnifique|photographie somptueuse/},
+    {id:'survie',label:'Survie / fin du monde / invasion',fine:6,conf:1,cap:7,genres:[878,10765],re:/survie|survival|fin du monde|apocalypse|invasion|extraterrestre|pandémie|pandemie|post-apocalyptique/},
+    {id:'aventure',label:'Aventure / grande quête',fine:4,conf:1,cap:5,genres:[12,10759],re:/grande quête|quête épique|aventure épique|expédition périlleuse|treasure hunt|chasse au trésor/},
+    {id:'humour',label:'Humour fin',fine:4,conf:0,cap:5,genres:[],re:/humour fin|humour noir|comédie noire|second degré|satire|dialogues ciselés|esprit britannique|humour \/ second degré/},
+    {id:'romance',label:'Romance pointue et bien écrite',fine:3,conf:0,cap:3,genres:[],re:/romance pointue|romance bien écrite|histoire d’amour (?:bien écrite|émouvante|poignante|acclamée)|romance (?:émouvante|poignante|acclamée|consensus)/}
   ];
   const ADN_IDOLS=['florence pugh','zendaya','toni collette'];
   const ADN_SURES=['elisabeth moss','timothée chalamet','timothee chalamet','nicole kidman','michelle pfeiffer'];
-  const ADN_CREATORS=['ryan murphy','denis villeneuve','mike flanagan'];
+  const ADN_PRIOR_CREATORS=['ryan murphy','denis villeneuve','mike flanagan'];
+  function itemCreatorsDetailed(item){
+    if(!item)return[];
+    const raw=[...(Array.isArray(item.creatorsDetailed)?item.creatorsDetailed:[]),
+      ...(Array.isArray(item.creators)?item.creators:[]),item.creator].filter(Boolean);
+    const map=new Map();
+    raw.forEach(c=>{
+      const o=typeof c==='string'?{name:c}:c;
+      if(o&&o.name)map.set(normalizeTitleKey(o.name),{id:o.id||null,name:o.name,role:o.role||'',photo:o.photo||''});
+    });
+    return [...map.values()];
+  }
   function adnText(item){
-    return [item.title,item.originalTitle,item.synopsis,item.overview,item.reason,(item.matchPoints||[]).join(' '),(item.keywords||[]).join(' '),(item.posTags||[]).join(' '),genreLabel(item),(item.actors||[]).join(' '),item.creator,(item.creators||[]).join(' ')].filter(Boolean).join(' ').toLowerCase();
+    return [item.title,item.originalTitle,item.synopsis,item.overview,item.reason,(item.matchPoints||[]).join(' '),(item.keywords||[]).join(' '),(item.posTags||[]).join(' '),genreLabel(item),(item.actors||[]).join(' '),itemCreatorsDetailed(item).map(c=>c.name).join(' ')].filter(Boolean).join(' ').toLowerCase();
+  }
+  function adnThemeText(item){
+    // Sans le libellé de genre TMDB : sinon « Fantastique » déclencherait
+    // le thème fin Mondes en plus de la confirmation genre, double comptage.
+    return [item.title,item.originalTitle,item.synopsis,item.overview,item.reason,(item.matchPoints||[]).join(' '),(item.keywords||[]).join(' '),(item.posTags||[]).join(' ')].filter(Boolean).join(' ').toLowerCase();
   }
   let _learnedCache=null,_learnedKey='';
   function learnedThemeAdjust(){
-    const key=(state.works||[]).map(w=>w.title+':'+w.rating+':'+(w.abandoned?1:0)+':'+(w.rewatchCount||0)).join('|')+'#'+(state.refusals||[]).length;
+    const key=(state.works||[]).map(w=>w.title+':'+w.rating+':'+(w.abandoned?1:0)+':'+(w.rewatchCount||0)).join('|');
     if(_learnedCache&&_learnedKey===key)return _learnedCache;
-    const adj={}; ADN_THEMES.forEach(t=>adj[t.id]=0);
+    const raw={}; ADN_THEMES.forEach(t=>raw[t.id]=0);
     (state.works||[]).forEach(w=>{
-      const txt=adnText(w); let delta=((Number(w.rating)||6)-6.5)/3.5; // -1.5..+1
+      const txt=adnThemeText(w); let delta=((Number(w.rating)||6)-6.5)/3.5;
       if(w.abandoned)delta-=0.8;
-      const mult=1+Math.min(2,(w.rewatchCount||0))*0.5; // revues comptent plus, Arcane x2
+      const mult=(w.rewatchCount||0)>=2?1.5:(w.rewatchCount||0)===1?1.25:1;
       if(normalizeTitleKey(w.title)==='arcane')delta=Math.max(delta,1);
-      ADN_THEMES.forEach(t=>{if(t.re.test(txt))adj[t.id]+=delta*mult;});
+      ADN_THEMES.forEach(t=>{if(t.re.test(txt))raw[t.id]+=delta*mult;});
     });
-    ADN_THEMES.forEach(t=>{adj[t.id]=Math.max(-t.w*0.35,Math.min(t.w*0.35,adj[t.id]*1.2));});
+    const adj={};
+    ADN_THEMES.forEach(t=>{
+      const cap=t.fine*ADN_PARAMS.learnPct; // apprentissage ±20 % maximum
+      adj[t.id]=adnRound(cap*raw[t.id]/(2+Math.abs(raw[t.id])));
+    });
     _learnedCache=adj;_learnedKey=key;return adj;
   }
   function actorRating(name){
@@ -3606,32 +3647,105 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return 0;
   }
   function actorStarsHtml(name){const r=actorRating(name);const k=esc(normalizeTitleKey(name));return r?`<div class="cast-stars" data-cast-stars="${k}">${'★'.repeat(r)}${'☆'.repeat(5-r)} ${r}/5</div>`:`<div class="cast-stars" data-cast-stars="${k}" style="color:var(--text-muted)">☆ Noter 1-5</div>`;}
+  function directorRating(name){
+    const r=(state.directorRatings||{})[normalizeTitleKey(name)];
+    return r&&r.rating?Number(r.rating):0;
+  }
+  function directorStarsHtml(name){const r=directorRating(name);const k=esc(normalizeTitleKey(name));return r?`<div class="cast-stars" data-director-stars="${k}">${'★'.repeat(r)}${'☆'.repeat(5-r)} ${r}/5</div>`:`<div class="cast-stars" data-director-stars="${k}" style="color:var(--text-muted)">☆ Noter 1-5</div>`;}
+  let _directorsCache=null,_directorsKey='';
+  function learnedDirectors(){
+    const key=(state.works||[]).map(w=>w.title+':'+w.rating+':'+(w.abandoned?1:0)+':'+(w.rewatchCount||0)+':'+itemCreatorsDetailed(w).map(c=>c.name).join(',')).join('|');
+    if(_directorsCache&&_directorsKey===key)return _directorsCache;
+    const map=new Map();
+    (state.works||[]).forEach(w=>{
+      const creators=itemCreatorsDetailed(w);
+      if(!creators.length||!Number(w.rating))return;
+      let delta=(Number(w.rating)-6.5)/2; // pivot neutre 6,5
+      if(w.abandoned)delta=Math.min(delta,-0.75);
+      const mult=(w.rewatchCount||0)>=2?1.5:(w.rewatchCount||0)===1?1.25:1;
+      const share=1/Math.sqrt(creators.length); // co-créateurs : signal partagé
+      creators.forEach(c=>{
+        const k=normalizeTitleKey(c.name);
+        const cur=map.get(k)||{name:c.name,id:c.id||null,photo:c.photo||'',sum:0,weight:0,count:0};
+        cur.sum+=delta*mult*share; cur.weight+=mult*share; cur.count+=1;
+        if(c.id)cur.id=c.id; if(c.photo)cur.photo=c.photo;
+        map.set(k,cur);
+      });
+    });
+    map.forEach(v=>{
+      const cap=v.count>=4?8:v.count===3?7:v.count===2?5:3;
+      const avg=v.weight?v.sum/v.weight:0;
+      v.pts=adnRound(Math.max(-cap,Math.min(cap,4*avg)));
+      v.cap=cap;
+    });
+    _directorsCache=map;_directorsKey=key;return map;
+  }
+  function directorEffect(name){
+    const r=directorRating(name);
+    if(r>=1&&r<=5)return{pts:ADN_PARAMS.directorPts[r],label:'Réalisateur que tu as noté : '+name+' '+'★'.repeat(r)+'☆'.repeat(5-r)};
+    const learned=learnedDirectors().get(normalizeTitleKey(name));
+    const count=learned?learned.count:0;
+    if(ADN_PRIOR_CREATORS.includes(String(name).toLowerCase())&&count<2)
+      return{pts:ADN_PARAMS.directorPrior,label:'Créateur favori déclaré : '+name+' (prior, s’efface après 2 œuvres notées)'};
+    if(learned&&Math.abs(learned.pts)>=0.5)
+      return{pts:learned.pts,label:(learned.pts>0?'Réalisateur appris de tes notes : ':'Réalisateur qui t’a déçu : ')+name+' ('+count+' œuvre'+(count>1?'s':'')+' notée'+(count>1?'s':'')+')'};
+    return{pts:0,label:''};
+  }
+  let _backfillCreatorsDone=false;
+  async function backfillCreators(){
+    if(_backfillCreatorsDone||!state.tmdbKey)return; _backfillCreatorsDone=true;
+    const todo=(state.works||[]).filter(w=>w.tmdbId&&!itemCreatorsDetailed(w).length).slice(0,60);
+    if(!todo.length)return;
+    let changed=false;
+    for(let i=0;i<todo.length;i+=6){
+      const r=await Promise.all(todo.slice(i,i+6).map(w=>enrichItem(w).catch(()=>false)));
+      if(r.some(Boolean))changed=true;
+    }
+    if(changed){saveState();renderRecommendations();renderActors();}
+  }
   function computeAdn(item){
     if(!item)return{score:0,lines:[]};
-    const txt=adnText(item); const lines=[]; let score=26;
-    lines.push({label:'Base de compatibilité',pts:26});
+    const txt=adnThemeText(item); const lines=[]; let score=ADN_PARAMS.base;
+    lines.push({label:'Base de compatibilité',pts:ADN_PARAMS.base});
+    const genreIds=itemGenreIds(item);
+    // --- Moteur : thèmes fins + confirmations genre, plafonds famille ---
     const learned=learnedThemeAdjust(); const present={};
+    ADN_THEMES.forEach(t=>{if(t.re.test(txt))present[t.id]=true;});
+    // Une confirmation genre n'est allouée qu'à une seule famille :
+    // celle qui en tire le plus, à égalité la première dans la hiérarchie.
+    const confBy={}; const usedGenres=new Set();
     ADN_THEMES.forEach(t=>{
-      if(t.re.test(txt)||(t.id==='animaux'&&item.type==='anime')||(t.id==='mondes'&&(item.genreIds||[]).some(g=>[14,878,10765].includes(g)))){
-        present[t.id]=true;
-        const pts=Math.round((t.w+learned[t.id])*0.62);
-        score+=pts; lines.push({label:t.label+(Math.abs(learned[t.id])>=1?' (ajusté par tes notes)':''),pts});
+      if(!present[t.id]||!t.conf)return;
+      const g=t.genres.find(gid=>genreIds.includes(gid)&&!usedGenres.has(gid));
+      if(g===undefined)return;
+      if(t.id==='animaux'&&!/famille|conte|doux|nature|animal|pixar|disney|enfant/.test(txt))return;
+      usedGenres.add(g); confBy[t.id]=t.conf;
+    });
+    let themeTotal=0;
+    ADN_THEMES.forEach(t=>{
+      if(!present[t.id])return;
+      const raw=t.fine+(learned[t.id]||0)+(confBy[t.id]||0);
+      const pts=adnRound(Math.min(t.cap,raw));
+      themeTotal+=pts;
+      lines.push({label:t.label+' (thème '+adnFmt(t.fine)+(confBy[t.id]?' + genre confirmé '+adnFmt(confBy[t.id]):'')+(learned[t.id]?' + tes notes '+adnFmt(learned[t.id]):'')+(raw>t.cap?' · plafond famille '+t.cap:'')+')',pts});
+    });
+    if((genreIds.includes(35))&&!present.humour){themeTotal+=1;lines.push({label:'Comédie seule, sans signaux de finesse',pts:1});}
+    if(genreIds.includes(28)||genreIds.includes(10759)){themeTotal+=3;lines.push({label:'Genre action',pts:3});}
+    const combos=[['surnaturel','deuil','Surnaturel + deuil'],['angoisse','musique','Angoisse + belles images/musique'],['drame','musique','Drame consensus + musique'],['magie','deuil','Magie + deuil']];
+    let comboCount=0;
+    combos.forEach(([a,b,label])=>{
+      if(present[a]&&present[b]&&comboCount<ADN_PARAMS.comboMax){
+        comboCount++;themeTotal+=ADN_PARAMS.comboPts;
+        lines.push({label:'Combinaison que tu aimes : '+label,pts:ADN_PARAMS.comboPts});
       }
     });
-    const combos=[['surnaturel','deuil','Surnaturel + deuil'],['angoisse','musique','Angoisse + belles images/musique'],['drame','musique','Drame consensus + musique'],['magie','deuil','Magie + deuil']];
-    combos.forEach(([a,b,label])=>{if(present[a]&&present[b]){score+=4;lines.push({label:'Combinaison que tu aimes : '+label,pts:4});}});
-    // Acteurs : échelle progressive validée avec Yoann (13/12/2026).
-    // 5★ bonus fort (+14, niveau idol), 4★ bonus net inférieur (+9,
-    // niveau valeur sûre), 3★ petit bonus (+4), 2★ malus léger (-4),
-    // 1★ malus fort (-14, symétrique du 5★) qui fait visiblement
-    // descendre l'œuvre. Par acteur, la note en étoiles prime sur les
-    // listes idol/valeur sûre (pas de double comptage). Plusieurs
-    // acteurs notés se cumulent, plafonnés à +18 / -18 pour ne pas
-    // écraser les thèmes. Avant, seul le meilleur acteur comptait :
-    // un 4★ ajouté à une œuvre déjà portée par un autre acteur ne
-    // changeait donc rien au score.
-    const ACTOR_PTS={5:14,4:9,3:4,2:-4,1:-14};
-    const normTxt=' '+normalizeTitleKey(txt)+' ';
+    if(themeTotal>ADN_PARAMS.themeCap){
+      lines.push({label:'Plafond thèmes + combinaisons ('+ADN_PARAMS.themeCap+')',pts:adnRound(ADN_PARAMS.themeCap-themeTotal)});
+      themeTotal=ADN_PARAMS.themeCap;
+    }
+    score+=themeTotal;
+    // --- Accélérateurs : acteurs, cumul décroissant au tiers ---
+    const normTxt=' '+normalizeTitleKey(adnText(item))+' ';
     const candidates=new Map();
     (item.actors||[]).forEach(n=>{if(n)candidates.set(normalizeTitleKey(n),n);});
     const knownActors=[...Object.values(state.actorRatings||{}).map(r=>r&&r.name),...(state.actors||[]).map(a=>a&&a.name),
@@ -3641,39 +3755,127 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       if(!candidates.has(k)&&normTxt.includes(' '+k+' '))candidates.set(k,n);
     });
     const actorHits=[];
-    candidates.forEach((name,k)=>{
+    candidates.forEach((name)=>{
       const r=actorRating(name); const low=String(name).toLowerCase();
       let pts=0,label='';
-      if(r>=1&&r<=5){pts=ACTOR_PTS[r];label=(r>=3?'Acteur que tu aimes : ':r===2?'Acteur que tu aimes peu : ':'Acteur que tu n’aimes pas : ')+name+' '+'★'.repeat(r)+'☆'.repeat(5-r);}
-      else if(ADN_IDOLS.includes(low)){pts=14;label='Actrice / acteur idol : '+name;}
-      else if(ADN_SURES.includes(low)){pts=9;label='Valeur sûre : '+name;}
+      if(r>=1&&r<=5){pts=ADN_PARAMS.actorPts[r];label=(r>=3?'Acteur que tu aimes : ':r===2?'Acteur que tu aimes peu : ':'Acteur que tu n’aimes pas : ')+name+' '+'★'.repeat(r)+'☆'.repeat(5-r);}
+      else if(ADN_IDOLS.includes(low)){pts=ADN_PARAMS.actorPts[5];label='Actrice / acteur idol : '+name;}
+      else if(ADN_SURES.includes(low)){pts=ADN_PARAMS.actorSure;label='Valeur sûre : '+name;}
       if(pts)actorHits.push({name,pts,label});
     });
     actorHits.sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
-    let posLeft=18,negLeft=-18;
+    let actorTotal=0,rankPos=0,rankNeg=0;
     actorHits.forEach(h=>{
-      let applied=0;
-      if(h.pts>0){applied=Math.min(h.pts,posLeft);posLeft-=applied;}
-      else{applied=Math.max(h.pts,negLeft);negLeft-=applied;}
-      if(applied){score+=applied;lines.push({label:h.label,pts:applied});}
+      const rank=h.pts>0?rankPos++:rankNeg++;
+      const applied=adnRound(h.pts*Math.pow(ADN_PARAMS.actorFactor,rank));
+      if(applied){actorTotal+=applied;lines.push({label:h.label+(rank?' (cumul décroissant, rang '+(rank+1)+')':''),pts:applied});}
     });
-    ADN_CREATORS.forEach(c=>{if(txt.includes(c)){score+=8;lines.push({label:'Créateur que tu aimes : '+c.replace(/\b\w/g,x=>x.toUpperCase()),pts:8});}});
+    if(actorTotal>ADN_PARAMS.actorCap){lines.push({label:'Plafond acteurs (+'+ADN_PARAMS.actorCap+')',pts:adnRound(ADN_PARAMS.actorCap-actorTotal)});actorTotal=ADN_PARAMS.actorCap;}
+    if(actorTotal<-ADN_PARAMS.actorCap){lines.push({label:'Plafond acteurs (−'+ADN_PARAMS.actorCap+')',pts:adnRound(-ADN_PARAMS.actorCap-actorTotal)});actorTotal=-ADN_PARAMS.actorCap;}
+    // --- Réalisateurs / créateurs : appris, prior, ou notés en étoiles ---
+    const dirCandidates=new Map();
+    itemCreatorsDetailed(item).forEach(c=>dirCandidates.set(normalizeTitleKey(c.name),c.name));
+    const knownDirectors=[...Object.values(state.directorRatings||{}).map(r=>r&&r.name),
+      ...[...learnedDirectors().values()].map(v=>v.name),
+      'Ryan Murphy','Denis Villeneuve','Mike Flanagan'];
+    knownDirectors.forEach(n=>{
+      if(!n)return; const k=normalizeTitleKey(n);
+      if(!dirCandidates.has(k)&&normTxt.includes(' '+k+' '))dirCandidates.set(k,n);
+    });
+    const dirHits=[];
+    dirCandidates.forEach((name)=>{
+      const eff=directorEffect(name);
+      if(eff.pts)dirHits.push({name,pts:eff.pts,label:eff.label});
+    });
+    dirHits.sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
+    let directorTotal=0; rankPos=0; rankNeg=0;
+    dirHits.forEach(h=>{
+      const rank=h.pts>0?rankPos++:rankNeg++;
+      const applied=adnRound(h.pts*Math.pow(ADN_PARAMS.directorFactor,rank));
+      if(applied){directorTotal+=applied;lines.push({label:h.label+(rank?' (cumul décroissant, rang '+(rank+1)+')':''),pts:applied});}
+    });
+    if(directorTotal>ADN_PARAMS.directorCap){lines.push({label:'Plafond total réalisateurs (+'+ADN_PARAMS.directorCap+', ton choix)',pts:adnRound(ADN_PARAMS.directorCap-directorTotal)});directorTotal=ADN_PARAMS.directorCap;}
+    if(directorTotal<-ADN_PARAMS.directorCap){lines.push({label:'Plafond total réalisateurs (−'+ADN_PARAMS.directorCap+', ton choix)',pts:adnRound(-ADN_PARAMS.directorCap-directorTotal)});directorTotal=-ADN_PARAMS.directorCap;}
+    let peopleTotal=actorTotal+directorTotal;
+    if(peopleTotal>ADN_PARAMS.peopleCap){lines.push({label:'Plafond personnes acteurs + réalisateurs (+'+ADN_PARAMS.peopleCap+')',pts:adnRound(ADN_PARAMS.peopleCap-peopleTotal)});peopleTotal=ADN_PARAMS.peopleCap;}
+    if(peopleTotal<-ADN_PARAMS.peopleCap){lines.push({label:'Plafond personnes acteurs + réalisateurs (−'+ADN_PARAMS.peopleCap+')',pts:adnRound(-ADN_PARAMS.peopleCap-peopleTotal)});peopleTotal=-ADN_PARAMS.peopleCap;}
+    score+=peopleTotal;
+    // --- Départageurs : nouveauté, qualité, plateforme ---
     const year=parseInt(item.year||'0'); const nowY=new Date().getFullYear();
-    if(year){const d=nowY-year; const pts=d<=0?8:d===1?6:d===2?4:d<=5?2:0; if(pts){score+=pts;lines.push({label:'Nouveauté priorisée ('+year+')',pts});}}
+    if(year){const d=nowY-year; const pts=d<=0?8:d===1?4:d===2?1:0; if(pts){score+=pts;lines.push({label:'Nouveauté ('+year+')',pts});}}
     const rt=parseInt(item.rtScore||'0')||0, sc=parseFloat(item.scScore||'0')||0, tm=parseFloat(item.tmdbScore||'0')||0;
-    let cons=0; if(rt>=90)cons+=5;else if(rt>=80)cons+=3; if(sc>=7.5)cons+=4;else if(sc>=7)cons+=2; if(!rt&&!sc&&tm>=8)cons+=3;
-    if(cons){score+=cons;lines.push({label:'Consensus qualité RT/SensCritique/TMDB',pts:cons});}
-    if(platformAccess(item)==='accessible'){score+=3;lines.push({label:'Disponible sur tes plateformes',pts:3});}
-    ADN_REPULS.forEach(r=>{if(r.re.test(txt)){score+=r.w;lines.push({label:r.label,pts:r.w});}});
+    let cons=0; const consBits=[];
+    if(rt>=90){cons+=4;consBits.push('RT excellent +4');}else if(rt>=80){cons+=2;consBits.push('RT bon +2');}
+    if(sc>=7.5){cons+=3;consBits.push('SensCritique excellent +3');}else if(sc>=7){cons+=1;consBits.push('SensCritique bon +1');}
+    if(!rt&&!sc&&tm>=8){cons+=3;consBits.push('TMDB ≥ 8 +3');}
+    cons=Math.min(ADN_PARAMS.qualityCap,cons);
+    if(cons){score+=cons;lines.push({label:'Consensus qualité ('+consBits.join(' · ')+')',pts:cons});}
+    if(rt&&sc&&rt<60&&sc<6){score+=ADN_PARAMS.qualityMalus;lines.push({label:'Malus qualité : RT et SensCritique bas ensemble',pts:ADN_PARAMS.qualityMalus});}
+    if(platformAccess(item)==='accessible'){score+=ADN_PARAMS.platformPts;lines.push({label:'Disponible sur tes plateformes',pts:ADN_PARAMS.platformPts});}
+    // --- Freins : repellents gradués, plafond -18 ---
+    const repuls=[];
+    if(/gnangnan|romance mièvre|romance mievre/.test(txt))repuls.push({label:'Romance gnangnan',pts:-9});
+    if(/potache/.test(txt))repuls.push({label:'Comédie française potache',pts:-12});
+    if(/\bguerre\b|film de guerre|war film/.test(txt))repuls.push({label:'Guerre, thème explicite',pts:-10});
+    else if(genreIds.includes(10752)||genreIds.includes(10768))repuls.push({label:'Genre guerre',pts:-8});
+    if(/mafia|cartel|trafic de drogue|narcotraf|parrain de la mafia/.test(txt))repuls.push({label:'Mafia / drogue',pts:-9});
+    if(/gore extrême|gore extreme|torture porn|splatter/.test(txt)||(/\bgore\b/.test(txt)&&!present.angoisse&&!present.surnaturel))repuls.push({label:'Gore extrême ou seul élément',pts:-3});
+    if(/voyage comme seul|road trip contemplatif|périple sans enjeu/.test(txt)||(/\bvoyage\b/.test(txt)&&!present.aventure&&!present.surnaturel&&!present.drame&&!present.mondes))repuls.push({label:'Voyage comme seul moteur',pts:-4});
+    if(/écriture faible|ecriture faible|casting raté|mise en scène molle|mal joué|mal joue|exécution faible/.test(txt))repuls.push({label:'Exécution faible signalée',pts:-9});
+    let freins=0;
+    repuls.forEach(r=>{freins+=r.pts;lines.push(r);});
+    if(repuls.length&&themeTotal>=28&&cons>=5){
+      const relief=adnRound(Math.abs(freins)/2);
+      freins+=relief;lines.push({label:'Exception : très fort bundle thématique + qualité, freins réduits de moitié',pts:relief});
+    }
     const execRefusals=(state.refusals||[]).filter(x=>x.reason==='casting').length;
-    if(execRefusals>=2&&(rt&&rt<65||sc&&sc<6)){score-=5;lines.push({label:'Exécution fragile, au vu de tes refus',pts:-5});}
-    score=Math.max(5,Math.min(98,Math.round(score)));
+    if(execRefusals>=2&&((rt&&rt<65)||(sc&&sc<6))){freins+=ADN_PARAMS.execFragile;lines.push({label:'Exécution fragile, au vu de tes refus',pts:ADN_PARAMS.execFragile});}
+    if(freins<ADN_PARAMS.freinsCap){lines.push({label:'Plafond des freins ('+ADN_PARAMS.freinsCap+')',pts:adnRound(ADN_PARAMS.freinsCap-freins)});freins=ADN_PARAMS.freinsCap;}
+    score+=freins;
+    score=Math.max(ADN_PARAMS.min,Math.min(ADN_PARAMS.max,Math.round(score)));
     return {score,lines};
   }
+  // Notation des réalisateurs / créateurs, 1 à 5 étoiles
+  let directorRateTarget=null;
+  function openDirectorRatingByIndex(i){const c=(window._detailCreators||[])[i];if(c)openDirectorRating(c.name,c.id||null,c.photo||'');}
+  function openDirectorRating(name,id,photo){
+    directorRateTarget={name,id:id||null,photo:photo||''};
+    document.getElementById('directorRateName').textContent=name;
+    const cur=directorRating(name);
+    document.getElementById('directorRateButtons').innerHTML=[1,2,3,4,5].map(n=>`<button onclick="rateDirector(${n})" aria-label="${n} sur 5">${cur>=n?'★':'☆'}<br><small>${n}/5</small></button>`).join('');
+    document.getElementById('directorRateModal').classList.add('open');
+  }
+  function rateDirector(n){
+    if(!directorRateTarget)return; const {name,id,photo}=directorRateTarget; const key=normalizeTitleKey(name);
+    state.directorRatings=state.directorRatings||{};
+    if(n>0)state.directorRatings[key]={name,id,photo,rating:n,at:new Date().toISOString()}; else delete state.directorRatings[key];
+    saveState(); renderActors(); renderRecommendations();
+    document.getElementById('directorRateModal').classList.remove('open');
+    document.querySelectorAll('[data-director-stars]').forEach(el=>{if(el.getAttribute('data-director-stars')===key){el.textContent=n>0?('★'.repeat(n)+'☆'.repeat(5-n)+' '+n+'/5'):'☆ Noter 1-5';el.style.color=n>0?'':'var(--text-muted)';}});
+    if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent='ADN '+computeAdn(detailItem).score;}
+    const ptsTxt={5:'+8 ADN',4:'+6 ADN',3:'+2 ADN',2:'−2 ADN',1:'−8 ADN'}[n]||'';
+    showToast(n>0?`🎬 ${name} : ${n}/5 · ${ptsTxt} (plafond réalisateurs ±4) · onglet Casting`:`Note retirée pour ${name}`);
+  }
+  function renderDirectors(){
+    const grid=document.getElementById('directorsGrid'); if(!grid)return;
+    const list=Object.values(state.directorRatings||{}).filter(r=>r&&r.name)
+      .sort((a,b)=>(b.rating-a.rating)||a.name.localeCompare(b.name,'fr'));
+    window._castingDirectors=list;
+    if(!list.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:18px">Aucun réalisateur noté pour l’instant. Ouvre une fiche et touche le nom dans « Réalisation / Création ».</div>';return;}
+    grid.innerHTML=list.map((a,ai)=>`<div class="actor-card">
+      <button class="del-actor" onclick="removeDirectorByIndex(${ai})" aria-label="Retirer ${esc(a.name)}">✕</button>
+      <img src="${esc(a.photo||'https://via.placeholder.com/80?text=🎬')}" alt="" onerror="this.src='https://via.placeholder.com/80?text=🎬'" />
+      <div class="actor-name">${esc(a.name)}</div>
+      <div class="actor-stars">${[1,2,3,4,5].map(n=>`<button onclick="rateDirectorByIndex(${ai},${n})" aria-label="Noter ${esc(a.name)} ${n} sur 5">${a.rating>=n?'★':'☆'}</button>`).join('')}</div>
+      <div class="heart-label">${a.rating}/5 · ${adnFmt(ADN_PARAMS.directorPts[a.rating])} ADN (plafond ±4)</div>
+    </div>`).join('');
+  }
+  function rateDirectorByIndex(i,n){const a=(window._castingDirectors||[])[i];if(!a)return;directorRateTarget={name:a.name,id:a.id||null,photo:a.photo||''};rateDirector(n);}
+  function removeDirectorByIndex(i){const a=(window._castingDirectors||[])[i];if(!a)return;directorRateTarget={name:a.name,id:a.id||null,photo:a.photo||''};rateDirector(0);}
   function showAdn(item){
     const a=computeAdn(item);
     document.getElementById('adnTitle').textContent='ADN '+a.score+' · '+(item.title||'');
-    document.getElementById('adnLines').innerHTML=a.lines.map(l=>`<div class="adn-line"><span>${esc(l.label)}</span><b>${l.pts>0?'+':''}${l.pts}</b></div>`).join('')+`<div class="adn-line"><span><strong>Total (plafonné 5-98)</strong></span><b>${a.score}</b></div>`;
+    document.getElementById('adnLines').innerHTML=a.lines.map(l=>`<div class="adn-line"><span>${esc(l.label)}</span><b>${adnFmt(l.pts)}</b></div>`).join('')+`<div class="adn-line"><span><strong>Total (plafonné 5-98, arrondi)</strong></span><b>${a.score}</b></div>`;
     document.getElementById('adnModal').classList.add('open');
   }
   function showAdnDetail(idx){const r=(window._renderedRecs||[])[idx];if(r)showAdn(r);}
@@ -3686,7 +3888,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return urls[plat]||('https://www.google.com/search?q='+q+'+streaming+france');
   }
   function riskHtml(allList){
-    const risk=(allList||[]).filter(r=>platformAccess(r)==='accessible'&&r._adj>=52&&r._adj<80&&(parseInt(r.rtScore||'0')>=80||parseFloat(r.scScore||'0')>=7||parseFloat(r.tmdbScore||'0')>=7.5)).slice(0,3);
+    const risk=(allList||[]).filter(r=>platformAccess(r)==='accessible'&&r._adj>=55&&r._adj<82&&(parseInt(r.rtScore||'0')>=80||parseFloat(r.scScore||'0')>=7||parseFloat(r.tmdbScore||'0')>=7.5)).slice(0,3);
     if(!risk.length)return '';
     window._riskRecs=risk;
     return `<div class="risk-head">🎲 Découvertes à risque</div><div class="risk-sub">À part du classement principal : moins de points communs, mais une vraie chance de te surprendre.</div>`+
@@ -3713,7 +3915,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(tonightPrefs.time==='short')list=list.filter(r=>!Number(r.runtime)||Number(r.runtime)<=100);
     if(tonightPrefs.time==='episodes')list=list.filter(r=>r.type!=='movie');
     const moodRe={angoisse:/angoisse|horreur|surnaturel|thriller|suspense/,emotion:/deuil|famille|drame|émotion|emotion|triste/,beau:/magie|musique|animation|animaux|nature|conte|beau/,addictif:/addictif|thriller|suspense|saga|mystère|mystere/,leger:/humour|comédie|comedie|doux|feel-good|animation/}[tonightPrefs.mood];
-    const scored=list.map(r=>({r,s:r._adj+(moodRe&&moodRe.test(adnText(r))?10:0)})).sort((a,b)=>b.s-a.s);
+    const scored=list.map(r=>({r,s:r._adj+(moodRe&&moodRe.test(adnText(r))?6:0)})).sort((a,b)=>b.s-a.s);
     const picked=[],usedPlat=new Set(),usedType=new Set();
     for(const x of scored){ if(picked.length>=3)break; const plat=platformBadge(x.r); if(picked.length&&usedPlat.has(plat)&&usedType.has(x.r.type)&&scored.length>6)continue; picked.push(x.r);usedPlat.add(plat);usedType.add(x.r.type); }
     for(const x of scored){if(picked.length>=3)break;if(!picked.includes(x.r))picked.push(x.r);}
@@ -3764,7 +3966,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // avant, il gardait l'ancien score jusqu'à réouverture de la fiche,
     // d'où l'impression que noter un acteur ne changeait rien.
     if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent='ADN '+computeAdn(detailItem).score;}
-    const ptsTxt={5:'+14 ADN',4:'+9 ADN',3:'+4 ADN',2:'−4 ADN',1:'−14 ADN'}[n]||'';
+    const ptsTxt={5:'+8 ADN',4:'+5 ADN',3:'+2 ADN',2:'−3 ADN',1:'−10 ADN'}[n]||'';
     showToast(n>0?`⭐ ${name} : ${n}/5 · ${ptsTxt} sur ses œuvres · onglet Casting`:`Note retirée pour ${name}`);
   }
   // Notation express : la note ne fait plus avancer automatiquement.
@@ -3860,7 +4062,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const negTags=Object.keys(expressTagStates).filter(k=>expressTagStates[k]==='neg');
     let work=expressWorkId?(state.works||[]).find(w=>w.id===expressWorkId):null;
     if(!work){
-      work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],rating:expressRating,posTags,negTags,abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
+      work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],creators:item.creators||[],creatorsDetailed:item.creatorsDetailed||[],rating:expressRating,posTags,negTags,abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
       expressWorkId=work.id;
       state.works=[work,...state.works.filter(w=>!sameWork(w,work))];
       state.unseen=state.unseen.filter(u=>!sameWork(u,work));
@@ -3873,7 +4075,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(expressEnrichStartedFor!==work.id){
       expressEnrichStartedFor=work.id;
       const workId=work.id;
-      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt});saveState();renderWorks();}});
+      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,creators:work.creators||w.creators,creatorsDetailed:work.creatorsDetailed||w.creatorsDetailed,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt});saveState();renderWorks();}});
     }
     return work;
   }
@@ -3935,7 +4137,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.10';
+  const APP_VERSION='2026-12-13.11';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
@@ -3986,6 +4188,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if (syncInput) syncInput.value = state.pistacheSyncUrl || "";
     refreshForYou(false);
     checkForAppUpdate();
+    setTimeout(()=>{try{backfillCreators();}catch(e){}},2500);
     try{initTonightOpen();}catch(e){}
     if(state.lastExportAt&&Date.now()-new Date(state.lastExportAt).getTime()>30*86400000)setTimeout(()=>showToast('💾 Pense à exporter une sauvegarde CinéADN dans Réglages.'),1200);
   }
