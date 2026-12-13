@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.16" />
+  <meta name="cineadn-version" content="2026-12-13.17" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -601,7 +601,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.16</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.17</span>
     </div>
   </div>
   <div class="header-actions">
@@ -767,7 +767,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.16 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.17 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -803,6 +803,8 @@
       <div class="section-sub">Exporte ta base complète en fichier JSON pour la conserver sur ton Drive.</div>
       <button class="btn-secondary" onclick="exportBackup()">Télécharger une sauvegarde</button>
       <button class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restaurer une sauvegarde</button>
+      <div class="section-sub" id="localCopiesInfo" style="margin-top:10px;">Copies locales sur ce téléphone : vérification…</div>
+      <button class="btn-secondary" onclick="restoreRichestLocalCopy()">Restaurer la copie locale la plus complète</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
     <details class="card" id="refusalsDetails">
@@ -961,6 +963,39 @@
     }
   ];
 
+
+  // Récupération d'urgence (13/12/2026, 21h) : après un chargement qui
+  // affichait 0 notée alors que l'écran précédent montrait 175 notées,
+  // on ne fait plus jamais confiance aveuglément à l'état principal.
+  // Au chargement, on compare l'état principal, la copie de sécurité et
+  // toute autre clé locale contenant des œuvres ; si une copie est
+  // nettement plus riche que l'état principal, on la restaure.
+  let recoveredFromBackupInfo=null;
+  function stateRichness(o){
+    if(!o||typeof o!=='object')return -1;
+    const works=Array.isArray(o.works)?o.works.length:0;
+    const unseen=Array.isArray(o.unseen)?o.unseen.length:0;
+    const actors=Array.isArray(o.actors)?o.actors.length:0;
+    const rated=Object.keys(o.actorRatings||{}).length+Object.keys(o.directorRatings||{}).length;
+    return works*10+unseen*4+actors*2+rated;
+  }
+  function parseStateCandidate(raw){
+    if(!raw||typeof raw!=='string'||raw.length<2)return null;
+    try{const o=JSON.parse(raw);return (o&&typeof o==='object'&&(Array.isArray(o.works)||Array.isArray(o.unseen)))?o:null;}catch(e){return null;}
+  }
+  function richestStoredState(){
+    let best=null,bestScore=-1,bestKey='';
+    const keys=['cineadn_state','cineadn_state_backup','cineadn_state_richest'];
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.toLowerCase().includes('cineadn')&&!keys.includes(k))keys.push(k);}}catch(e){}
+    keys.forEach(k=>{
+      let raw=null;try{raw=localStorage.getItem(k);}catch(e){}
+      const o=parseStateCandidate(raw);
+      if(!o)return;
+      const score=stateRichness(o);
+      if(score>bestScore){best=o;bestScore=score;bestKey=k;}
+    });
+    return {state:best,score:bestScore,key:bestKey};
+  }
   function loadSafeState() {
     const defaultObj = {
       tmdbKey: DEFAULT_TMDB_KEY,
@@ -982,8 +1017,16 @@
     };
     try {
       const raw = localStorage.getItem('cineadn_state');
-      if (!raw) return defaultObj;
-      const parsed = JSON.parse(raw);
+      let parsed = parseStateCandidate(raw);
+      const richest = richestStoredState();
+      const mainScore = parsed ? stateRichness(parsed) : -1;
+      // Restauration automatique : une copie nettement plus riche que
+      // l'état principal (ex. 175 notées contre 0) gagne toujours.
+      if (richest.state && richest.score > mainScore + 20 && richest.key !== 'cineadn_state') {
+        recoveredFromBackupInfo = {key: richest.key, works: (richest.state.works||[]).length, unseen: (richest.state.unseen||[]).length};
+        parsed = richest.state;
+      }
+      if (!parsed) return defaultObj;
       return {
         tmdbKey: parsed.tmdbKey || DEFAULT_TMDB_KEY,
         geminiInsight: parsed.geminiInsight || "",
@@ -1045,7 +1088,17 @@
   const platformChecking = new Set();
 
   let saveErrorShown=false;
-  function saveState(){try{const raw=JSON.stringify(state);const prev=localStorage.getItem('cineadn_state');if(prev&&prev!==raw)localStorage.setItem('cineadn_state_backup',prev);localStorage.setItem('cineadn_state',raw);localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();}
+  function saveState(){try{const raw=JSON.stringify(state);const curScore=stateRichness(state);const prev=localStorage.getItem('cineadn_state');const prevObj=parseStateCandidate(prev);const prevScore=prevObj?stateRichness(prevObj):-1;
+    // Garde-fou anti-réinitialisation : un état pauvre (ex. chargement
+    // vide) n'écrase jamais une copie plus riche. La copie de sécurité
+    // et la copie « la plus riche » ne sont remplacées que par un état
+    // au moins aussi riche.
+    if(prev&&prev!==raw&&prevScore>=curScore-20){const bakObj=parseStateCandidate(localStorage.getItem('cineadn_state_backup'));if(!bakObj||prevScore>=stateRichness(bakObj))localStorage.setItem('cineadn_state_backup',prev);}
+    const richObj=parseStateCandidate(localStorage.getItem('cineadn_state_richest'));
+    if(curScore>0&&(!richObj||curScore>=stateRichness(richObj)))localStorage.setItem('cineadn_state_richest',raw);
+    if(prevScore>curScore+20&&curScore<50){/* état principal plus riche que l'état en mémoire : on ne l'écrase pas */ }
+    else localStorage.setItem('cineadn_state',raw);
+    localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();}
   let undoSnapshot=null;
   function snapshotState(){try{return JSON.parse(JSON.stringify(state));}catch(e){return null;}}
   function offerUndo(label,snap){if(!snap)return;undoSnapshot=snap;showToast(label,()=>{if(undoSnapshot){state=undoSnapshot;undoSnapshot=null;saveState();renderWorks();renderUnseen();renderActors();renderCatalogGrid(catalogSearchMode);renderRecommendations();renderRefusals();showToast('↩️ Action annulée');}});}
@@ -3982,6 +4035,51 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
   }
 
+
+  function localCopiesSummary(){
+    const rows=[];
+    [['cineadn_state','État principal'],['cineadn_state_backup','Copie de sécurité'],['cineadn_state_richest','Copie la plus riche']].forEach(([k,label])=>{
+      let o=null;try{o=parseStateCandidate(localStorage.getItem(k));}catch(e){}
+      rows.push(label+' : '+(o?((o.works||[]).length+' notée(s), '+(o.unseen||[]).length+' de côté'):'absente ou illisible'));
+    });
+    return rows.join(' · ');
+  }
+  function refreshLocalCopiesInfo(){const el=document.getElementById('localCopiesInfo');if(el)el.textContent='Copies locales sur ce téléphone : '+localCopiesSummary()+'.';}
+  function restoreRichestLocalCopy(){
+    const richest=richestStoredState();
+    if(!richest.state||richest.score<=0){showToast('Aucune copie locale exploitable trouvée sur ce téléphone.');return;}
+    const snap=snapshotState();
+    const keepRecs=state.aiRecommendations||[];
+    state=Object.assign(loadSafeStateFrom(richest.state),{});
+    if(!(state.aiRecommendations||[]).length&&keepRecs.length)state.aiRecommendations=keepRecs;
+    normalizeStateTypes();pruneHandledRecommendations();saveState();init();refreshLocalCopiesInfo();
+    offerUndo('♻️ Copie locale restaurée : '+(state.works||[]).length+' notée(s), '+(state.unseen||[]).length+' de côté',snap);
+  }
+  function loadSafeStateFrom(parsed){
+    const d={platforms:["Netflix","Max (HBO)","Prime Video","Disney+","Canal+","Arte.tv","Cinéma"]};
+    return {
+      tmdbKey: parsed.tmdbKey || DEFAULT_TMDB_KEY,
+      geminiInsight: parsed.geminiInsight || "", geminiLastRun: parsed.geminiLastRun || "",
+      platforms: Array.isArray(parsed.platforms) ? parsed.platforms : d.platforms,
+      onlyMyPlatforms: parsed.onlyMyPlatforms !== false,
+      works: Array.isArray(parsed.works) ? parsed.works : [],
+      unseen: Array.isArray(parsed.unseen) ? parsed.unseen : [],
+      actors: Array.isArray(parsed.actors) ? parsed.actors : [],
+      customTags: Array.isArray(parsed.customTags) ? parsed.customTags : [],
+      mutedSeasonIds: Array.isArray(parsed.mutedSeasonIds) ? parsed.mutedSeasonIds : [],
+      aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : [],
+      smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
+      dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
+      excludedTitles: Array.isArray(parsed.excludedTitles) ? parsed.excludedTitles : [],
+      notSeenTitles: Array.isArray(parsed.notSeenTitles) ? parsed.notSeenTitles : [],
+      snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed : [],
+      actorRatings: parsed.actorRatings||{}, directorRatings: parsed.directorRatings||{},
+      refusals: Array.isArray(parsed.refusals)?parsed.refusals:[],
+      lastExportAt: parsed.lastExportAt||'', lastAutoBackupAt: parsed.lastAutoBackupAt||'',
+      pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
+      pistacheSyncVersion: parsed.pistacheSyncVersion || ""
+    };
+  }
   function exportBackup() { state.lastExportAt=new Date().toISOString(); saveState();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -4698,7 +4796,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.16';
+  const APP_VERSION='2026-12-13.17';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -4780,6 +4878,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     checkForAppUpdate();
     setTimeout(()=>{try{backfillCreators();}catch(e){}},2500);
     try{initTonightOpen();}catch(e){}
+    try{refreshLocalCopiesInfo();}catch(e){}
+    if(recoveredFromBackupInfo)setTimeout(()=>showToast('♻️ Tes données ont été restaurées depuis la copie de sécurité : '+recoveredFromBackupInfo.works+' notée(s), '+recoveredFromBackupInfo.unseen+' de côté.'),600);
     if(state.lastExportAt&&Date.now()-new Date(state.lastExportAt).getTime()>30*86400000)setTimeout(()=>showToast('💾 Pense à exporter une sauvegarde CinéADN dans Réglages.'),1200);
   }
 
