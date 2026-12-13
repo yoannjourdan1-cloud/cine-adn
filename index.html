@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.14" />
+  <meta name="cineadn-version" content="2026-12-13.15" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -761,7 +761,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.14 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.15 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -799,6 +799,11 @@
       <button class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restaurer une sauvegarde</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
+    <details class="card" id="refusalsDetails">
+      <summary style="cursor:pointer; font-size:13px; font-weight:700;">Mes refus et leurs raisons <span id="refusalsCount" style="color:var(--text-muted); font-weight:400;"></span></summary>
+      <div class="section-sub" style="margin-top:10px;">Un refus retire d’abord le seul titre. Seule une raison répétée peut créer un signal doux : par exemple, plusieurs « Trop vieux / daté » font baisser légèrement les œuvres d’avant 2000, avec un plafond bas et une protection pour les classiques bien notés ou très proches de tes thèmes.</div>
+      <div id="refusalsList" style="margin-top:10px; font-size:12.5px; color:#E5E7EB;"></div>
+    </details>
     <details class="card" id="insightDetails" style="display:none;">
       <summary style="cursor:pointer; font-size:13px; font-weight:700;">Analyse de ton ADN <span id="geminiInsightDate" style="color:var(--text-muted); font-weight:400;"></span></summary>
       <div id="geminiInsightContainer" style="margin-top:10px; font-size:12.5px; color:#E5E7EB;"></div>
@@ -910,7 +915,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="refusalModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">Pourquoi ce refus ?</h3><button onclick="closeRefusal()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub" id="refusalTitle"></div><div class="reason-grid"><button onclick="applyRefusal('genre')">Pas mon genre</button><button onclick="applyRefusal('lent')">Trop lent</button><button onclick="applyRefusal('deja-vu')">Déjà vu ailleurs</button><button onclick="applyRefusal('casting')">Casting / exécution</button><button onclick="applyRefusal('ton')">Le ton ne me parle pas</button><button onclick="applyRefusal('autre')">Autre / sans raison</button></div></div></div>
+<div class="modal-backdrop" id="refusalModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">Pourquoi ce refus ?</h3><button onclick="closeRefusal()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub" id="refusalTitle"></div><div class="reason-grid"><button onclick="applyRefusal('genre')">Pas mon genre</button><button onclick="applyRefusal('lent')">Trop lent</button><button onclick="applyRefusal('deja-vu')">Déjà vu ailleurs</button><button onclick="applyRefusal('casting')">Casting / exécution</button><button onclick="applyRefusal('ton')">Le ton ne me parle pas</button><button onclick="applyRefusal('trop-vieux-date')">Trop vieux / daté</button><button onclick="applyRefusal('autre')">Autre / sans raison</button></div></div></div>
 <div class="modal-backdrop" id="adnModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="adnTitle">Score ADN</h3><button onclick="document.getElementById('adnModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="adnLines"></div><p class="section-sub" style="margin-top:12px">Le score affiché est exactement celui qui trie la liste. Tes notes déplacent les poids.</p></div></div>
 <div class="modal-backdrop" id="actorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="actorRateName">Noter</h3><button onclick="document.getElementById('actorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5★ = idol (+8 ADN) · 4★ = bonus net (+5) · 3★ = j’aime bien (+2) · 2★ = malus léger (−3) · 1★ = malus fort (−10). Valeur sûre sans note : +4.. Il apparaîtra dans l’onglet Casting.</div><div class="express-rates" id="actorRateButtons"></div><button class="btn-secondary" onclick="rateActor(0)">Retirer ma note</button></div></div>
 <div class="modal-backdrop" id="directorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="directorRateName">Noter</h3><button onclick="document.getElementById('directorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5★ = +8 · 4★ = +6 · 3★ = +2 · 2★ = −2 · 1★ = −8, plafond total réalisateurs ±4. Ta note prime sur l’apprentissage depuis tes œuvres notées.</div><div class="express-rates" id="directorRateButtons"></div><button class="btn-secondary" onclick="rateDirector(0)">Retirer ma note</button></div></div>
@@ -1036,7 +1041,7 @@
   function saveState(){try{const raw=JSON.stringify(state);const prev=localStorage.getItem('cineadn_state');if(prev&&prev!==raw)localStorage.setItem('cineadn_state_backup',prev);localStorage.setItem('cineadn_state',raw);localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();}
   let undoSnapshot=null;
   function snapshotState(){try{return JSON.parse(JSON.stringify(state));}catch(e){return null;}}
-  function offerUndo(label,snap){if(!snap)return;undoSnapshot=snap;showToast(label,()=>{if(undoSnapshot){state=undoSnapshot;undoSnapshot=null;saveState();renderWorks();renderUnseen();renderActors();renderCatalogGrid(catalogSearchMode);renderRecommendations();showToast('↩️ Action annulée');}});}
+  function offerUndo(label,snap){if(!snap)return;undoSnapshot=snap;showToast(label,()=>{if(undoSnapshot){state=undoSnapshot;undoSnapshot=null;saveState();renderWorks();renderUnseen();renderActors();renderCatalogGrid(catalogSearchMode);renderRecommendations();renderRefusals();showToast('↩️ Action annulée');}});}
 
   let sessionRecSeed = Math.random().toString(36).slice(2);
   let snoozeTarget = null;
@@ -3581,9 +3586,14 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       tmdbId:item.tmdbId||null,
       mediaType:itemMediaType(item)||item.mediaType||'',
       type:item.type||'',
-      reason:reason||'jamais',
+      reason:canonicalRefusalReason(reason||'jamais'),
+      reasonLabel:refusalReasonLabel(reason||'jamais'),
       at:new Date().toISOString()
     };
+    const previous=(state.excludedTitles||[]).find(x=>sameWork(x,record));
+    if(previous&&['jamais','refus'].includes(record.reason)&&!['jamais','refus'].includes(canonicalRefusalReason(previous.reason))){
+      record.reason=canonicalRefusalReason(previous.reason);record.reasonLabel=refusalReasonLabel(previous.reason);record.at=previous.at||record.at;
+    }
     state.excludedTitles=[record,...(state.excludedTitles||[]).filter(x=>!sameWork(x,record))];
     if(!(state.dismissed||[]).some(d=>normalizeTitleKey(typeof d==='string'?d:d&&d.title)===normalizeTitleKey(item.title))){
       state.dismissed=[...(state.dismissed||[]),item.title];
@@ -3694,18 +3704,18 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
   }
 
-  function dismissRec(title,reason,knownItem){
+  function dismissRec(title,reason,knownItem,existingSnap){
     const item=knownItem
       ||getCombinedRecommendationsRaw().find(r=>sameWork(r,{title}))
       ||[...(state.aiRecommendations||[]),...(state.smartRecommendations||[]),...(catalogItems||[]),...(state.unseen||[])].find(r=>sameWork(r,{title}))
       ||{title};
     if(!reason){openRefusal(item);return;}
-    const snap=snapshotState();
+    const snap=existingSnap||snapshotState();
     rememberExcluded(item,reason);
     state.aiRecommendations=state.aiRecommendations.filter(r=>!sameWork(r,item));
     state.smartRecommendations=state.smartRecommendations.filter(r=>!sameWork(r,item));
     state.unseen=(state.unseen||[]).filter(u=>!sameWork(u,item));
-    saveState();renderRecommendations();renderCatalogGrid(catalogSearchMode);renderUnseen();offerUndo('👎 « '+title+' » ne sera plus proposé',snap);
+    saveState();renderRecommendations();renderCatalogGrid(catalogSearchMode);renderUnseen();renderRefusals();offerUndo('👎 « '+title+' » ne sera plus proposé'+(reason?' · '+refusalReasonLabel(reason):''),snap);
     if(getCombinedRecommendations().length<4)refreshSmartRecs(false);
   }
 
@@ -3976,9 +3986,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
       state.directorRatings={...(incoming.directorRatings||{}),...(state.directorRatings||{})};
       state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
-      state.excludedTitles=dedupeWorks([...(state.excludedTitles||[]),...(incoming.excludedTitles||[])]);
+      state.excludedTitles=mergeExcludedTitles(state.excludedTitles,incoming.excludedTitles);
       state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
-      state.refusals=[...(state.refusals||[]),...(incoming.refusals||[])];
+      state.refusals=dedupeRefusals([...(state.refusals||[]),...(incoming.refusals||[])]);
       state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
       normalizeStateTypes();pruneHandledRecommendations();saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
     }catch(err){alert('Fichier invalide.');} event.target.value='';};
@@ -4004,9 +4014,72 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   const ADN_PARAMS={base:26,min:5,max:98,themeCap:34,themeFactors:[1,0.7,0.5,0.35,0.25],peopleCap:20,freinsCap:-18,learnPct:0.20,
     actorPts:{5:8,4:5,3:2,2:-3,1:-10},actorSure:4,actorCap:20,actorFactor:1/3,
     directorPts:{5:8,4:6,3:2,2:-2,1:-8},directorCap:4,directorFactor:1/3,directorPrior:5,
-    comboPts:3,comboMax:2,qualityCap:7,qualityMalus:-6,platformPts:6,execFragile:-5};
+    comboPts:3,comboMax:2,qualityCap:7,qualityMalus:-6,platformPts:6,execFragile:-5,oldRefusalThreshold:2,oldRefusalBefore:2000,oldRefusalCap:4};
   function adnRound(x){return Math.round(x*10)/10;}
   function adnFmt(x){const v=adnRound(x);return (v>0?'+':'')+(Number.isInteger(v)?v:String(v).replace('.',','));}
+  const REFUSAL_REASON_LABELS={genre:'Pas mon genre',lent:'Trop lent','deja-vu':'Déjà vu ailleurs',casting:'Casting / exécution',ton:'Le ton ne me parle pas','trop-vieux-date':'Trop vieux / daté',autre:'Autre / sans raison',jamais:'Jamais',refus:'Refus'};
+  function canonicalRefusalReason(reason){
+    const k=String(reason||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if(['trop-vieux-date','trop-vieux','vieux-date','date','ancien-date'].includes(k))return 'trop-vieux-date';
+    return k||'autre';
+  }
+  function refusalReasonLabel(reason){const k=canonicalRefusalReason(reason);return REFUSAL_REASON_LABELS[k]||String(reason||'Autre / sans raison');}
+  function refusalIdentityKey(x){
+    if(!x)return '';
+    if(x.tmdbId)return 'tmdb:'+(x.mediaType||x.type||'')+':'+x.tmdbId;
+    const year=String(x.year||x.release_date||x.first_air_date||'').match(/(?:19|20)\d{2}/);
+    return 'title:'+normalizeTitleKey(x.title||x.originalTitle||'')+':'+(year?year[0]:'');
+  }
+  function dedupeRefusals(items){
+    const byKey=new Map();
+    (items||[]).filter(x=>x&&x.title).forEach(x=>{
+      const rec={...x,reason:canonicalRefusalReason(x.reason),reasonLabel:refusalReasonLabel(x.reason)};
+      const key=refusalIdentityKey(rec)+'|'+rec.reason;
+      const prev=byKey.get(key);
+      if(!prev||new Date(rec.at||0)>=new Date(prev.at||0))byKey.set(key,rec);
+    });
+    return [...byKey.values()].sort((a,b)=>new Date(b.at||0)-new Date(a.at||0));
+  }
+  function mergeExcludedTitles(current,incoming){
+    const out=[];
+    [...(current||[]),...(incoming||[])].filter(x=>x&&x.title).forEach(x=>{
+      const rec={...x,reason:canonicalRefusalReason(x.reason),reasonLabel:refusalReasonLabel(x.reason)};
+      const idx=out.findIndex(y=>sameWork(y,rec));
+      if(idx<0){out.push(rec);return;}
+      const prev=out[idx];
+      const prevGeneric=['jamais','refus','autre'].includes(canonicalRefusalReason(prev.reason));
+      const recGeneric=['jamais','refus','autre'].includes(rec.reason);
+      if((prevGeneric&&!recGeneric)||new Date(rec.at||0)>new Date(prev.at||0))out[idx]={...prev,...rec};
+    });
+    return out;
+  }
+  function oldDatedRefusalSignal(item,cons,themeTotal){
+    const yearMatch=String((item&&item.year)||(item&&item.release_date)||(item&&item.first_air_date)||'').match(/(?:19|20)\d{2}/);
+    const year=yearMatch?parseInt(yearMatch[0],10):0;
+    if(!year||year>=ADN_PARAMS.oldRefusalBefore)return null;
+    const unique=new Set((state.refusals||[]).filter(x=>canonicalRefusalReason(x&&x.reason)==='trop-vieux-date').map(refusalIdentityKey).filter(Boolean));
+    const count=unique.size;
+    if(count<ADN_PARAMS.oldRefusalThreshold)return null;
+    const strength=Math.min(ADN_PARAMS.oldRefusalCap,count-1);
+    const ageFactor=year<1970?1:year<1980?0.9:year<1990?0.75:0.6;
+    let protection=1,protectionLabel='';
+    if(cons>=6&&themeTotal>=28){protection=0.25;protectionLabel=' · classique protégé par consensus et thèmes';}
+    else if(cons>=5||themeTotal>=24){protection=0.5;protectionLabel=' · adouci pour consensus ou thèmes forts';}
+    const pts=-adnRound(strength*ageFactor*protection);
+    if(!pts)return null;
+    return {pts,label:'Refus répétés « Trop vieux / daté » ('+count+', œuvre de '+year+')'+protectionLabel};
+  }
+  function renderRefusals(){
+    const box=document.getElementById('refusalsList'); if(!box)return;
+    const list=dedupeRefusals(state.refusals||[]);
+    const countEl=document.getElementById('refusalsCount');
+    if(countEl)countEl.textContent=list.length?'· '+list.length+' titre'+(list.length>1?'s':''):'';
+    if(!list.length){box.innerHTML='<div class="section-sub">Aucun refus enregistré pour le moment.</div>';return;}
+    box.innerHTML=list.slice(0,40).map(x=>{
+      const when=x.at?new Date(x.at).toLocaleDateString('fr-FR'):'';
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)"><span><strong>'+esc(x.title)+'</strong>'+(x.year?' <span style="color:var(--text-muted)">('+esc(x.year)+')</span>':'')+'</span><span style="text-align:right;color:var(--text-muted)">'+esc(refusalReasonLabel(x.reason))+(when?'<br><small>'+esc(when)+'</small>':'')+'</span></div>';
+    }).join('')+(list.length>40?'<div class="section-sub" style="margin-top:8px;">… et '+(list.length-40)+' refus plus anciens, conservés dans la sauvegarde.</div>':'');
+  }
   const ADN_THEMES=[
     {id:'surnaturel',label:'Surnaturel / mythologie / pouvoirs',fine:15,conf:2,cap:17,genres:[14,10765],re:/surnaturel|fantôme|fantome|démon|demon|possession|maison hantée|mythologie|déesse|pouvoirs? surnaturel|occulte|paranormal|esprit vengeur|ghost|haunted|supernatural|mythology|witch|demon/},
     {id:'angoisse',label:'Angoisse / suspense / horreur',fine:8,conf:2,cap:10,genres:[27,53,9648],re:/angoisse|suspense|thriller|tension permanente|terreur|horreur|malaise|haletant|huis clos|inquiétant|horror|scary/},
@@ -4269,6 +4342,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
     const execRefusals=(state.refusals||[]).filter(x=>x.reason==='casting').length;
     if(execRefusals>=2&&((rt&&rt<65)||(sc&&sc<6))){freins+=ADN_PARAMS.execFragile;lines.push({label:'Exécution fragile, au vu de tes refus',pts:ADN_PARAMS.execFragile});}
+    const oldDated=oldDatedRefusalSignal(item,cons,themeTotal);
+    if(oldDated){freins+=oldDated.pts;lines.push(oldDated);}
     if(freins<ADN_PARAMS.freinsCap){lines.push({label:'Plafond des freins ('+ADN_PARAMS.freinsCap+')',pts:adnRound(ADN_PARAMS.freinsCap-freins)});freins=ADN_PARAMS.freinsCap;}
     score+=freins;
     score=Math.max(ADN_PARAMS.min,Math.min(ADN_PARAMS.max,Math.round(score)));
@@ -4373,9 +4448,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function closeRefusal(){document.getElementById('refusalModal').classList.remove('open');refusalTarget=null;}
   function applyRefusal(reason){
     const item=refusalTarget; closeRefusal(); if(!item)return;
-    state.refusals=[...(state.refusals||[]),{title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',tmdbId:item.tmdbId||null,mediaType:itemMediaType(item)||item.mediaType||'',type:item.type||'',reason,at:new Date().toISOString(),actors:item.actors||[],genreIds:item.genreIds||[]}];
+    const snap=snapshotState();
+    const canonical=canonicalRefusalReason(reason);
+    const yearMatch=String(item.year||item.release_date||item.first_air_date||'').match(/(?:19|20)\d{2}/);
+    state.refusals=dedupeRefusals([...(state.refusals||[]),{title:item.title,originalTitle:item.originalTitle||item.title,year:yearMatch?yearMatch[0]:(item.year||''),tmdbId:item.tmdbId||null,mediaType:itemMediaType(item)||item.mediaType||'',type:item.type||'',reason:canonical,reasonLabel:refusalReasonLabel(canonical),at:new Date().toISOString(),actors:item.actors||[],genreIds:item.genreIds||[]}]);
     state.unseen=(state.unseen||[]).filter(u=>!sameWork(u,item));
-    saveState(); dismissRec(item.title,reason,item); renderUnseen(); renderCatalogGrid(catalogSearchMode);
+    saveState(); dismissRec(item.title,canonical,item,snap); renderUnseen(); renderCatalogGrid(catalogSearchMode); renderRefusals();
   }
   // Acteurs 1-5, onglet Casting existant
   let actorRateTarget=null;
@@ -4586,7 +4664,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.14';
+  const APP_VERSION='2026-12-13.15';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
@@ -4616,6 +4694,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // deviennent des exclusions riches, puis le réservoir déjà importé
     // est nettoyé des titres notés / de côté / dégagés.
     try{
+      state.refusals=dedupeRefusals(state.refusals||[]);
       const beforeExcluded=(state.excludedTitles||[]).length;
       (state.refusals||[]).forEach(r=>rememberExcluded(r,r.reason||'refus'));
       [...(state.dismissed||[])].forEach(d=>rememberExcluded(typeof d==='string'?{title:d}:d,'jamais'));
@@ -4632,6 +4711,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     try { renderRecommendations(); } catch (e) {}
     try { renderWorks(); } catch (e) {}
     try { renderActors(); } catch (e) {}
+    try { renderRefusals(); } catch (e) {}
     if (getCombinedRecommendations().length < 6) {
       refreshSmartRecs(false);
     }
