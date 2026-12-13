@@ -520,6 +520,23 @@
       font-size: 13px; font-weight: 600; z-index: 100; display: none;
       border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
+
+    .tonight{background:linear-gradient(150deg,rgba(232,192,122,.16),rgba(255,255,255,.05));border:1px solid rgba(232,192,122,.35);border-radius:20px;padding:16px;margin-bottom:16px}
+    .tonight h2{font-size:20px;margin:0 0 4px}.tonight .sub{font-size:12.5px;color:var(--text-muted);margin-bottom:12px}
+    .q-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e8c07a;margin:12px 0 7px}
+    .choice-row{display:flex;gap:7px;flex-wrap:wrap}.choice{border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer}
+    .choice.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-color:transparent}
+    .tonight-grid{display:grid;gap:10px;margin-top:14px}.tonight-card{display:flex;gap:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;align-items:center}
+    .tonight-card img{width:58px;height:86px;object-fit:cover;border-radius:10px}.tonight-card b{display:block}.tonight-card small{color:var(--text-muted);line-height:1.35}
+    .watch-btn{display:inline-block;background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430!important;font-weight:850;text-decoration:none;border-radius:11px;padding:10px 13px;margin-top:8px}
+    .new-badge{display:inline-block;background:#e8c07a;color:#1a1430;font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px;margin-bottom:8px}
+    .adn-btn{background:none;border:none;color:inherit;font:inherit;font-weight:900;cursor:pointer;padding:0}
+    .toast button{margin-left:10px;background:#e8c07a;border:none;border-radius:999px;padding:5px 10px;font-weight:850;cursor:pointer}
+    .reason-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.reason-grid button,.express-rates button{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 8px;font-weight:750;cursor:pointer}
+    .adn-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}.adn-line b{color:#e8c07a;white-space:nowrap}
+    .express-poster{width:100%;max-height:300px;object-fit:cover;border-radius:18px}.express-rates{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}.express-rates button{font-size:16px}
+    .cast-card{cursor:pointer}.cast-stars{font-size:12px;color:#e8c07a;margin-top:3px}.actor-stars{display:flex;justify-content:center;gap:2px;margin-top:6px}.actor-stars button{background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e8c07a}
+    .risk-head{font-size:17px;font-weight:850;margin:22px 0 4px}.risk-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:10px}
   </style>
 </head>
 <body>
@@ -543,7 +560,15 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
-    <div class="platform-scope">
+    <div class="tonight" id="tonightBox"><h2>🌙 Ce soir</h2><div class="sub">3 questions, 3 choix. La liste complète reste juste en dessous.</div>
+      <div class="q-label">1 · Temps disponible</div><div class="choice-row">
+        <button class="choice" onclick="setTonight('time','short',this)">Moins d’1 h 40</button><button class="choice active" onclick="setTonight('time','evening',this)">Une soirée</button><button class="choice" onclick="setTonight('time','episodes',this)">Quelques épisodes</button><button class="choice" onclick="setTonight('time','any',this)">Peu importe</button></div>
+      <div class="q-label">2 · Humeur</div><div class="choice-row">
+        <button class="choice" onclick="setTonight('mood','angoisse',this)">Angoisse</button><button class="choice active" onclick="setTonight('mood','emotion',this)">Émotion</button><button class="choice" onclick="setTonight('mood','beau',this)">Beau / doux</button><button class="choice" onclick="setTonight('mood','addictif',this)">Addictif</button><button class="choice" onclick="setTonight('mood','leger',this)">Léger</button></div>
+      <div class="q-label">3 · Format</div><div class="choice-row">
+        <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
+      <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div>
+    <div id="actorFilterBanner" style="display:none;margin-bottom:10px"></div><div class="platform-scope">
       <div class="platform-scope-text">
         <div class="platform-scope-title">Seulement mes plateformes</div>
         <div class="platform-scope-count" id="recPlatformScopeCount">Vérification des disponibilités en France…</div>
@@ -606,7 +631,7 @@
         </div>
         <button class="platform-switch" id="catalogPlatformScopeSwitch" role="switch" aria-checked="true" aria-label="Seulement mes plateformes" onclick="toggleOnlyMyPlatforms()"><span></span></button>
       </div>
-      <div id="catalogGrid" class="catalog-grid"></div>
+      <button class="btn-primary" onclick="openExpressRating()">⚡ Notation express — 5 secondes par titre</button><div class="section-sub" style="margin:8px 0">La note seule suffit. Les mots-clés sont un bonus, seulement si tu as le temps.</div><div id="catalogGrid" class="catalog-grid"></div>
       <button class="btn-secondary" id="loadMoreCatalogBtn" onclick="loadMoreCatalog()">Charger plus de nouveaux titres...</button>
     </div>
 
@@ -637,7 +662,7 @@
   <section id="tab-actors" class="tab-view">
     <div class="card">
       <div class="section-title">Ajouter un acteur ou une actrice</div>
-      <div class="section-sub">1 cœur = J’aime bien · 2 cœurs = Valeur sûre · 3 cœurs = Idole</div>
+      <div class="section-sub">Note de 1 à 5 : 5 = idol · 4 = valeur sûre · 3 = j’aime bien · 1-2 = malus léger. Les acteurs notés depuis une fiche apparaissent ici.</div>
       <div class="search-box" style="margin-bottom:0">
         <input type="search" id="actorSearchInput" name="actor_lookup_q" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Rechercher (ex: Carrie Coon, Mads Mikkelsen...)" oninput="searchActorsTMDB(this.value)" />
         <div id="actorSearchResults" class="autocomplete-list" style="display:none;"></div>
@@ -646,9 +671,11 @@
 
     <div class="filter-bar">
       <button class="pill active" onclick="filterActors('all', this)">Tous</button>
-      <button class="pill" onclick="filterActors(3, this)">Idoles</button>
-      <button class="pill" onclick="filterActors(2, this)">Valeurs sûres</button>
-      <button class="pill" onclick="filterActors(1, this)">J’aime bien</button>
+      <button class="pill" onclick="filterActors(5, this)">5/5 Idoles</button>
+      <button class="pill" onclick="filterActors(4, this)">4/5 Valeurs sûres</button>
+      <button class="pill" onclick="filterActors(3, this)">3/5 J’aime bien</button>
+      <button class="pill" onclick="filterActors('low', this)">1-2/5</button>
+      <select onchange="setActorSort(this.value)" aria-label="Trier le Casting"><option value="rating">Trier : note décroissante</option><option value="name">Trier : nom</option></select>
     </div>
 
     <div id="actorsGrid" class="actors-grid"></div>
@@ -811,6 +838,10 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="refusalModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">Pourquoi ce refus ?</h3><button onclick="closeRefusal()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub" id="refusalTitle"></div><div class="reason-grid"><button onclick="applyRefusal('genre')">Pas mon genre</button><button onclick="applyRefusal('lent')">Trop lent</button><button onclick="applyRefusal('deja-vu')">Déjà vu ailleurs</button><button onclick="applyRefusal('casting')">Casting / exécution</button><button onclick="applyRefusal('ton')">Le ton ne me parle pas</button><button onclick="applyRefusal('autre')">Autre / sans raison</button></div></div></div>
+<div class="modal-backdrop" id="adnModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="adnTitle">Score ADN</h3><button onclick="document.getElementById('adnModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="adnLines"></div><p class="section-sub" style="margin-top:12px">Le score affiché est exactement celui qui trie la liste. Tes notes déplacent les poids.</p></div></div>
+<div class="modal-backdrop" id="actorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="actorRateName">Noter</h3><button onclick="document.getElementById('actorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5 = idol · 4 = valeur sûre · 3 = j’aime bien · 1-2 = malus léger. Il apparaîtra dans l’onglet Casting.</div><div class="express-rates" id="actorRateButtons"></div><button class="btn-secondary" onclick="rateActor(0)">Retirer ma note</button></div></div>
+<div class="modal-backdrop" id="expressModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">⚡ Notation express</h3><button onclick="closeExpressRating()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="expressBody"></div></div></div>
 <script>
   const DEFAULT_TMDB_KEY = "8f3f6a0398d0bad0e3550ae57de74672";
 
@@ -861,7 +892,7 @@
       aiRecommendations: [],
       smartRecommendations: [],
       dismissed: [],
-      snoozed: [],
+      snoozed: [], actorRatings:{}, refusals:[], lastExportAt:'', lastAutoBackupAt:'',
       pistacheSyncUrl: "./cineadn-propositions.json",
       pistacheSyncVersion: ""
     };
@@ -883,7 +914,7 @@
         aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : (Array.isArray(parsed.recommendations) ? parsed.recommendations : []),
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
-        snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [],
+        snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || ""
       };
@@ -893,6 +924,10 @@
   }
 
   let state = loadSafeState();
+  try{ state.dismissed=(state.dismissed||[]).filter(t=>normalizeTitleKey(t)!=='arcane');
+    (state.works||[]).forEach(w=>{if(normalizeTitleKey(w.title)==='arcane'){w.negTags=(w.negTags||[]).filter(t=>!/visuel|arcane|style/i.test(t));w.posTags=[...new Set([...(w.posTags||[]),'Musique / BO','Claque visuelle'])];w.rewatchCount=Math.max(3,w.rewatchCount||0);}});
+    Object.values(state.actorRatings||{}).forEach(r=>{if(r&&r.name&&!state.actors.some(a=>a.name.toLowerCase()===r.name.toLowerCase()))state.actors.push({id:r.id||('name-'+normalizeTitleKey(r.name)),name:r.name,photo:r.photo||'',hearts:r.rating>=5?3:r.rating>=4?2:r.rating>=3?1:0});});
+  }catch(e){}
   let sessionHiddenTitles = new Set();
   let seasonAlertsCache = [];
   let autoRadarPage = 1;
@@ -918,12 +953,11 @@
   const platformCheckAttempted = new Set();
   const platformChecking = new Set();
 
-  function saveState() {
-    try {
-      localStorage.setItem('cineadn_state', JSON.stringify(state));
-    } catch (e) {}
-    updateHeaderStats();
-  }
+  let saveErrorShown=false;
+  function saveState(){try{const raw=JSON.stringify(state);const prev=localStorage.getItem('cineadn_state');if(prev&&prev!==raw)localStorage.setItem('cineadn_state_backup',prev);localStorage.setItem('cineadn_state',raw);localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();}
+  let undoSnapshot=null;
+  function snapshotState(){try{return JSON.parse(JSON.stringify(state));}catch(e){return null;}}
+  function offerUndo(label,snap){if(!snap)return;undoSnapshot=snap;showToast(label,()=>{if(undoSnapshot){state=undoSnapshot;undoSnapshot=null;saveState();renderWorks();renderUnseen();renderActors();renderCatalogGrid(catalogSearchMode);renderRecommendations();showToast('↩️ Action annulée');}});}
 
   let sessionRecSeed = Math.random().toString(36).slice(2);
   let snoozeTarget = null;
@@ -1086,8 +1120,7 @@
       state.snoozed.push({...t,until:until.toISOString()});
       showToast(`⏸ « ${t.title} » reviendra après le ${until.toLocaleDateString('fr-FR')}`);
     } else {
-      if(!state.dismissed.some(d=>normalizeTitleKey(d)===keys[0])) state.dismissed.push(t.title);
-      showToast(`👎 « ${t.title} » ne sera plus proposé`);
+      openRefusal(t); return;
     }
     // Retirer des mises de côté : l'œuvre reviendra via le catalogue / les propositions.
     state.unseen=state.unseen.filter(u=>!keys.includes(normalizeTitleKey(u.title))&&!keys.includes(normalizeTitleKey(u.originalTitle)));
@@ -1111,15 +1144,15 @@
         const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
         if(hit){item.tmdbId=hit.id;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.genreIds&&hit.genre_ids){item.genreIds=hit.genre_ids;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
       }
-      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined)){
+      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords)){
         const ep=item.type==='movie'?'movie':'tv';
-        const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
+        const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords`);
         const d=await res.json();
         if(d.overview&&!item.synopsis){item.synopsis=d.overview;changed=true;}
         if(d.genres&&!item.genreIds){item.genreIds=d.genres.map(g=>g.id);changed=true;}
         const rt=d.runtime||((d.episode_run_time||[])[0])||0;
         if(item.runtime!==rt){item.runtime=rt;changed=true;}
-        if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;}
+        if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;} const kws=((d.keywords||{}).keywords||(d.keywords||{}).results||[]).map(k=>k.name).filter(Boolean); if(kws.length&&!item.keywords){item.keywords=kws;changed=true;}
       }
       if(needsPlatformCheck(item)){
         const ep=item.type==='movie'?'movie':'tv';
@@ -1137,7 +1170,7 @@
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -1380,14 +1413,7 @@
     } else if(action==='snooze'){
       openSnooze(item);
     } else if(action==='never'){
-      if(ctx==='rec') dismissRec(item.title);
-      else {
-        const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
-        if(!state.dismissed.some(d=>normalizeTitleKey(d)===keys[0])) state.dismissed.push(item.title);
-        state.unseen=state.unseen.filter(u=>!keys.includes(normalizeTitleKey(u.title)));
-        saveState(); renderCatalogGrid(catalogSearchMode); renderUnseen(); renderRecommendations();
-        showToast(`👎 « ${item.title} » ne sera plus proposé`);
-      }
+      openRefusal(item);
     } else if(action==='remove'){
       removeUnseen(ref);
     } else if(action==='edit'){
@@ -1412,7 +1438,7 @@
     const item=detailItem; if(!item) return;
     const meta=[luxType(item),item.year,durationLabel(item)].filter(Boolean).map(esc).join(' · ');
     const scores=[];
-    if(item.score) scores.push(`<span class="gold">ADN ${esc(item.score)}</span>`);
+    scores.push(`<span class="gold"><button class="adn-btn" onclick="showAdnForDetail()">ADN ${computeAdn(item).score}</button></span>`);
     if(detailContext==='work'&&item.rating) scores.push(`<span class="gold">Ta note ${esc(item.rating)}/10</span>`);
     scores.push(`<span>${platformBadge(item)}</span>`);
     if(item.rtScore) scores.push(`<span>RT ${esc(item.rtScore)}</span>`);
@@ -1435,10 +1461,10 @@
       const creators=extra.creators&&extra.creators.length
         ? `<div class="detail-section"><h3>${extra.isTv?'Création':'Réalisation'}</h3><p class="detail-synopsis">${extra.creators.map(esc).join(' · ')}</p></div>`:'';
       const cast=extra.cast&&extra.cast.length
-        ? `<div class="cast-grid">${extra.cast.map(c=>`<div class="cast-card">
+        ? `<div class="cast-grid">${extra.cast.map(c=>`<div class="cast-card" onclick="openActorRating('${esc(c.name).replace(/'/g,"\\'")}',${c.id||'null'},'${esc(c.photo||'').replace(/'/g,"\\'")}')" title="Noter de 1 à 5">
              ${c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cast-ph&quot;>👤</div>'" />`:'<div class="cast-ph">👤</div>'}
-             <div class="cast-name">${esc(c.name)}</div>${c.role?`<div class="cast-role">${esc(c.role)}</div>`:''}
-           </div>`).join('')}</div>`
+             <div class="cast-name">${esc(c.name)}</div>${c.role?`<div class="cast-role">${esc(c.role)}</div>`:''}${actorStarsHtml(c.name)}
+           </div>`).join('')}</div><p class="detail-muted" style="margin-top:8px">Touche un acteur ou une actrice pour le noter de 1 à 5. Il apparaîtra dans l’onglet Casting.</p>`
         : `<p class="detail-muted">Casting non référencé par TMDB pour ce titre.</p>`;
       dynamic=`${creators}
         <div class="detail-section"><h3>Bande-annonce</h3>${trailerHtml}</div>
@@ -1472,6 +1498,7 @@
         <div class="detail-section" style="margin-top:8px"><h3>Synopsis</h3>
           <p class="detail-synopsis">${esc(item.synopsis||item.overview||'Synopsis à vérifier.')}</p></div>
         ${why}
+        <a class="watch-btn" href="${watchUrl(item)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(item))}</a>
         ${tags?`<div class="lux-tags">${tags}</div>`:''}
         ${item.note?`<div class="lux-note">« ${esc(item.note)} »</div>`:''}
         ${dynamic}
@@ -1539,7 +1566,7 @@
         ||videos[0]||null;
       const credits=d.aggregate_credits||d.credits||{};
       const cast=(credits.cast||[]).map(c=>({
-        name:c.name||'',
+        id:c.id||null, name:c.name||'',
         role:c.character||((c.roles||[]).map(r=>r.character).filter(Boolean).join(' / '))||'',
         photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''
       })).filter(c=>c.name);
@@ -1594,31 +1621,9 @@
     if(!bits.length) bits.push('découverte de la sélection');
     return `Découverte à tester, sans parallèle direct revendiqué : ${bits.join(' · ')}.`;
   }
-  function adjustedScore(r){
-    let s=Number(r.score)||80;
-    (r.actors||[]).forEach(a=>{const x=state.actors.find(y=>y.name.toLowerCase()===String(a).toLowerCase());if(x)s+=x.hearts===3?6:x.hearts===2?3:1;});
-    if(platformAccess(r)==='accessible') s+=3;
-    if(parseInt(r.rtScore||'0')>=90)s+=2;
-    if(parseFloat(r.scScore||'0')>=7)s+=2;
-    if(parseInt(r.year||'0')>=2025)s+=1;
-    const dna=computeQualitySignature();
-    const txt=((r.reason||'')+' '+(r.synopsis||'')).toLowerCase();
-    let tagBonus=0;
-    dna.topTags.slice(0,8).forEach(([t])=>{if(txt.includes(t.toLowerCase().split(' /')[0]))tagBonus+=0.5;});
-    s+=Math.min(3,tagBonus);
-    dna.worstTags.slice(0,5).forEach(([t])=>{if(txt.includes(t.toLowerCase().split(' /')[0]))s-=1;});
-    let h=0;const seed=sessionRecSeed+normalizeTitleKey(r.title);
-    for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))%997;
-    return s+(h%70)/10;
-  }
+  function adjustedScore(r){return computeAdn(r).score;}
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3200);
-  }
+  function showToast(msg,undoFn){const t=document.getElementById('toast');if(!t)return;t.innerHTML='';const sp=document.createElement('span');sp.textContent=msg;t.appendChild(sp);if(undoFn){const b=document.createElement('button');b.textContent='Annuler';b.onclick=()=>{t.style.display='none';undoFn();};t.appendChild(b);}t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',undoFn?6500:3200);}
 
   function updateHeaderStats() {
     const statsEl = document.getElementById('headerStats');
@@ -2281,12 +2286,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     selectWorkDraft(u);
   }
 
-  function removeUnseen(idx) {
-    state.unseen.splice(idx, 1);
-    saveState();
-    renderUnseen();
-    renderCatalogGrid(catalogSearchMode);
-  }
+  function removeUnseen(idx){const snap=snapshotState();const u=state.unseen[idx];state.unseen.splice(idx,1);saveState();renderUnseen();renderCatalogGrid(catalogSearchMode);offerUndo('Retiré de De côté'+(u?' : '+u.title:''),snap);}
 
   function renderPlatforms() {
     const grid = document.getElementById('platformsGrid');
@@ -2616,14 +2616,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     await checkNewSeasonsRadar();
   }
 
-  function deleteWork(id) {
-    if (!confirm("Supprimer cette œuvre de ta collection ?")) return;
-    state.works = state.works.filter(w => w.id !== id);
-    saveState();
-    renderWorks();
-    renderCatalogGrid(catalogSearchMode);
-    checkNewSeasonsRadar();
-  }
+  function deleteWork(id){const snap=snapshotState();const w=state.works.find(x=>x.id===id);state.works=state.works.filter(x=>x.id!==id);saveState();renderWorks();renderCatalogGrid(catalogSearchMode);checkNewSeasonsRadar();offerUndo('🗑️ « '+(w?w.title:'Œuvre')+' » supprimée',snap);}
 
   function filterWorks(type, btn) {
     activeWorkFilter = type;
@@ -2739,37 +2732,37 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderActors();
   }
 
-  function renderActors() {
-    const grid = document.getElementById('actorsGrid');
-    if (!grid) return;
-    let list = state.actors;
-    if (activeActorFilter !== 'all') list = list.filter(a => a.hearts === activeActorFilter);
-
-    const labels = { 0: "Neutre", 1: "J'aime bien", 2: "Plaisir +", 3: "Idole" };
-
-    if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
-        Aucun talent dans ce filtre. Recherche un acteur ci-dessus !
-      </div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map(a => `
-      <div class="actor-card hearts-${a.hearts}">
-        <button class="del-actor" onclick="removeActor(${a.id})">✕</button>
-        <img src="${a.photo || 'https://via.placeholder.com/80?text=👤'}" />
-        <div class="actor-name">${a.name}</div>
-        <div class="hearts-row">
-          ${[1, 2, 3].map(lvl => `
-            <button class="heart-btn" onclick="setActorHearts(${a.id}, ${lvl})">
-              ${a.hearts >= lvl ? '❤️' : '🤍'}
-            </button>
-          `).join('')}
-        </div>
-        <div class="heart-label">${labels[a.hearts] || ''}</div>
-      </div>
-    `).join('');
+  let actorSort='rating';
+  function setActorSort(v){actorSort=v;renderActors();}
+  function allCastingPeople(){
+    const map=new Map();
+    (state.actors||[]).forEach(a=>map.set(normalizeTitleKey(a.name),{...a}));
+    Object.values(state.actorRatings||{}).forEach(r=>{if(!r||!r.name)return;const k=normalizeTitleKey(r.name);const cur=map.get(k)||{id:r.id||('name-'+k),name:r.name,photo:r.photo||'',hearts:0};cur.photo=cur.photo||r.photo||'';cur.id=cur.id||r.id;map.set(k,cur);});
+    return [...map.values()];
   }
+  function actorLevelLabel(r){return r>=5?'Idol':r>=4?'Valeur sûre':r>=3?'J’aime bien':r>=1?'Malus léger':'Non noté';}
+  function renderActors(){
+    const grid=document.getElementById('actorsGrid'); if(!grid)return;
+    let list=allCastingPeople().map(a=>({...a,_rating:actorRating(a.name)}));
+    if(activeActorFilter==='low') list=list.filter(a=>a._rating>=1&&a._rating<=2);
+    else if(activeActorFilter!=='all') list=list.filter(a=>a._rating===Number(activeActorFilter));
+    list.sort((a,b)=>actorSort==='name'?a.name.localeCompare(b.name,'fr'):(b._rating-a._rating)||a.name.localeCompare(b.name,'fr'));
+    if(!list.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">Aucun acteur dans ce filtre. Note un acteur depuis le casting d’une fiche, il apparaîtra ici.</div>';return;}
+    grid.innerHTML=list.map(a=>{
+      const safe=esc(a.name).replace(/'/g,"\'"); const photo=esc(a.photo||'').replace(/'/g,"\'");
+      const titles=getCombinedRecommendationsRaw().filter(r=>(r.actors||[]).some(x=>normalizeTitleKey(x)===normalizeTitleKey(a.name))).length;
+      return `<div class="actor-card hearts-${a.hearts||0}">
+        <button class="del-actor" onclick="removeActorByName('${safe}')" aria-label="Retirer ${esc(a.name)}">✕</button>
+        <img src="${esc(a.photo||'https://via.placeholder.com/80?text=👤')}" alt="" onerror="this.src='https://via.placeholder.com/80?text=👤'" />
+        <div class="actor-name">${esc(a.name)}</div>
+        <div class="actor-stars">${[1,2,3,4,5].map(n=>`<button onclick="openActorRating('${safe}',${typeof a.id==='number'?a.id:'null'},'${photo}');rateActor(${n})" aria-label="Noter ${esc(a.name)} ${n} sur 5">${a._rating>=n?'★':'☆'}</button>`).join('')}</div>
+        <div class="heart-label">${a._rating?a._rating+'/5 · ':''}${actorLevelLabel(a._rating)}</div>
+        ${titles?`<button class="pill" style="margin-top:7px" onclick="showActorTitles('${safe}')">Titres proposés (${titles})</button>`:''}
+      </div>`;}).join('');
+  }
+  function removeActorByName(name){const snap=snapshotState();state.actors=(state.actors||[]).filter(a=>normalizeTitleKey(a.name)!==normalizeTitleKey(name));if(state.actorRatings)delete state.actorRatings[normalizeTitleKey(name)];saveState();renderActors();offerUndo(name+' retiré du Casting',snap);}
+  function showActorTitles(name){window._actorTitleFilter=normalizeTitleKey(name);switchTab('foryou');const b=document.getElementById('actorFilterBanner');if(b){b.style.display='block';b.innerHTML=`<div class="tonight" style="padding:12px"><b>Titres proposés avec ${esc(name)}</b> <button class="pill" style="margin-left:8px" onclick="clearActorTitles()">Tout afficher</button></div>`;}renderRecommendations();}
+  function clearActorTitles(){window._actorTitleFilter=null;const b=document.getElementById('actorFilterBanner');if(b)b.style.display='none';renderRecommendations();}
 
   function filterRecs(type, btn) {
     activeRecFilter = type;
@@ -2855,17 +2848,15 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
   }
 
-  function dismissRec(title) {
-    state.dismissed.push(title);
-    const key = title.toLowerCase();
-    state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
-    state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
-    saveState();
-    renderRecommendations();
-    showToast(`👎 "${title}" exclu définitivement`);
-    if (getCombinedRecommendations().length < 4) {
-      refreshSmartRecs(false);
-    }
+  function dismissRec(title,reason){
+    if(!reason){openRefusal(getCombinedRecommendationsRaw().find(r=>normalizeTitleKey(r.title)===normalizeTitleKey(title))||{title});return;}
+    const snap=snapshotState();
+    if(!state.dismissed.some(d=>normalizeTitleKey(d)===normalizeTitleKey(title)))state.dismissed.push(title);
+    const key=title.toLowerCase();
+    state.aiRecommendations=state.aiRecommendations.filter(r=>r.title.toLowerCase()!==key);
+    state.smartRecommendations=state.smartRecommendations.filter(r=>r.title.toLowerCase()!==key);
+    saveState();renderRecommendations();offerUndo('👎 « '+title+' » ne sera plus proposé',snap);
+    if(getCombinedRecommendations().length<4)refreshSmartRecs(false);
   }
 
   function renderRecommendations() {
@@ -2918,6 +2909,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       list = list.filter(r => r.type === activeRecFilter);
     }
     if(activeRecPlatform!=='all') list=list.filter(r=>itemPlatformNames(r).includes(activeRecPlatform));
+    if(window._actorTitleFilter) list=list.filter(r=>(r.actors||[]).some(a=>normalizeTitleKey(a)===window._actorTitleFilter));
     if(activeRecDuration==='short') list=list.filter(r=>Number(r.runtime)>0&&Number(r.runtime)<=100);
     if(activeRecDuration==='long') list=list.filter(r=>Number(r.runtime)>100);
     const ratingOf=r=>Math.max(parseInt(r.rtScore||'0')||0,(parseFloat(r.scScore||'0')||0)*10,(parseFloat(r.tmdbScore||'0')||0)*10);
@@ -2961,10 +2953,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const qFr=encodeURIComponent(r.title),qOrig=encodeURIComponent(r.originalTitle||r.title);
       const unknownHead = recIdx===firstUnknownIdx ? `<div class="platform-unknown-head">Plateforme à vérifier (${unknownInList})<small>Ces propositions restent visibles en fin de liste tant que leur disponibilité française n’est pas confirmée.</small></div>` : '';
       return unknownHead + `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
-        ${luxHero(r,platformBadge(r),`ADN ${esc(r.score||92)}`,meta,`openDetailFromRec(${recIdx})`,false)}
+        ${luxHero(r,platformBadge(r),`<button class="adn-btn" onclick="event.stopPropagation();showAdnDetail(${recIdx})">ADN ${r._adj}</button>`,meta,`openDetailFromRec(${recIdx})`,false)}
         <div class="lux-body">
+          ${isNewRec(r)?'<span class="new-badge">Nouveau</span>':''}
           ${synopsisBlock(r)}
           ${whyHtml(r)}
+          <a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a>
           ${genreLabel(r)?`<div class="lux-genre" style="margin-top:11px;margin-bottom:0">${esc(genreLabel(r))}</div>`:''}
           ${scores.length?`<div class="lux-scores">${scores.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
           <details class="lux-links"><summary>Liens utiles</summary><div><a href="https://www.rottentomatoes.com/search?search=${qOrig}" target="_blank" rel="noopener">Rotten Tomatoes</a><a href="https://www.senscritique.com/recherche?query=${qFr}" target="_blank" rel="noopener">SensCritique</a><a href="https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf" target="_blank" rel="noopener">Bande-annonce</a><a href="https://www.google.com/search?q=${qFr}+casting" target="_blank" rel="noopener">Casting</a></div></details>
@@ -2976,7 +2970,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           </div>
         </div>
       </article>`;
-    }).join('');
+    }).join('') + riskHtml(allList);
     enrichList(underlying, ()=>{saveState();renderRecommendations();});
   }
 
@@ -3029,6 +3023,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       if (parsed.insight) state.geminiInsight = parsed.insight;
       state.geminiLastRun = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
 
+      recs.forEach(r=>{if(r&&r.title&&!r.addedAt)r.addedAt=new Date().toISOString();});
       if (appendMode) {
         const existingKeys = new Set(state.aiRecommendations.map(r => r.title.toLowerCase()));
         const uniqueNew = recs.filter(r => r.title && !existingKeys.has(r.title.toLowerCase()));
@@ -3089,7 +3084,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
   }
 
-  function exportBackup() {
+  function exportBackup() { state.lastExportAt=new Date().toISOString(); saveState();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -3098,29 +3093,229 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     a.click();
   }
 
-  function importBackup(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        state = JSON.parse(e.target.result);
-        if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
-        if (!Array.isArray(state.platforms)) state.platforms = ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+", "Arte.tv", "Cinéma"];
-        state.onlyMyPlatforms = state.onlyMyPlatforms !== false;
-        if (!state.unseen) state.unseen = [];
-        if (!state.customTags) state.customTags = [];
-        if (!state.mutedSeasonIds) state.mutedSeasonIds = [];
-        if (!state.aiRecommendations) state.aiRecommendations = [];
-        if (!state.snoozed) state.snoozed = [];
-        if (!state.dismissed) state.dismissed = [];
-        if (!state.smartRecommendations) state.smartRecommendations = [];
-        saveState();
-        init();
-        showToast("Sauvegarde restaurée avec succès !");
-      } catch (err) { alert("Fichier invalide."); }
-    };
+  function importBackup(event){
+    const file=event.target.files[0]; if(!file)return;
+    const reader=new FileReader();
+    reader.onload=e=>{try{
+      const incoming=JSON.parse(e.target.result); const snap=snapshotState();
+      const mergeBy=(cur,inc,kf)=>{const m=new Map();(cur||[]).forEach(x=>m.set(kf(x),x));(inc||[]).forEach(x=>{const k=kf(x);if(!m.has(k))m.set(k,x);else{const a=m.get(k);if(new Date(x.addedAt||0)>new Date(a.addedAt||0))m.set(k,{...a,...x});}});return [...m.values()];};
+      state.works=mergeBy(state.works,incoming.works,w=>normalizeTitleKey(w.title));
+      state.unseen=mergeBy(state.unseen,incoming.unseen,u=>normalizeTitleKey(u.title));
+      state.aiRecommendations=mergeBy(state.aiRecommendations,incoming.aiRecommendations,r=>normalizeTitleKey(r.title));
+      state.smartRecommendations=mergeBy(state.smartRecommendations,incoming.smartRecommendations,r=>normalizeTitleKey(r.title));
+      state.actors=mergeBy(state.actors,incoming.actors,a=>normalizeTitleKey(a.name));
+      state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
+      state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
+      state.refusals=[...(state.refusals||[]),...(incoming.refusals||[])];
+      state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
+      saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
+    }catch(err){alert('Fichier invalide.');} event.target.value='';};
     reader.readAsText(file);
+  }
+
+
+  // ===== ADN hiérarchique construit avec Yoann (13/12/2026) =====
+  const ADN_THEMES=[
+    {id:'surnaturel',label:'Surnaturel / mythologie / pouvoirs',w:18,re:/surnaturel|fantôme|fantome|démon|demon|possession|maison hantée|mythologie|dieu|déesse|pouvoir|sorci|occulte|paranormal|esprit|ghost|haunted|supernatural|mythology|witch|demon/},
+    {id:'angoisse',label:'Angoisse haletante / suspense / belles images',w:14,re:/angoisse|suspense|thriller|tension|terreur|horreur|malaise|haletant|huis clos|inquiétant|horror|scary/},
+    {id:'drame',label:'Drame consensus triste et bien écrit',w:14,re:/drame|drama|famille|poignant|triste|émouvant|emouvant|larmes|pleurer|consensus|acclam/},
+    {id:'deuil',label:'Deuil / ce qu’on devient après',w:10,re:/deuil|perte|mort de|disparition|grief|mourning|veuf|orphelin/},
+    {id:'magie',label:'Magie / conte / Disney / sorcières',w:9,re:/magie|magic|conte|féerie|feerie|sorcière|sorciere|ensorcel|disney|fée|fee|enchant/},
+    {id:'mondes',label:'Mondes riches / grandes sagas',w:8,re:/saga|univers|royaume|empire|quête|quete|fantastique|fantasy|science-fiction|dystopie|monde imaginaire/},
+    {id:'animaux',label:'Animaux / nature / animation douce et belle',w:8,re:/animal|animaux|\bnature\b|planète|planete|pixar|animation|dessin animé|robot sauvage|\bchien\b|\bchat\b|cheval|océan|ocean/},
+    {id:'sensuel',label:'Sensuel / corps / identité / personnages homosexuels',w:7,re:/sensuel|désir|desir|corps|identité|identite|homosexuel|lesbienne|gay|queer|adolescence|addiction|sexual/},
+    {id:'musique',label:'Musique / beauté formelle',w:7,re:/musique|music|bande-son|chanson|comédie musicale|comedie musicale|tchaïkovski|tchaikovski|belles images|visuellement|photographie/},
+    {id:'survie',label:'Survie / fin du monde / invasion',w:5,re:/survie|survival|fin du monde|apocalypse|invasion|extraterrestre|pandémie|pandemie|post-apocalyptique/},
+    {id:'humour',label:'Humour fin, jamais potache',w:4,re:/humour|comédie|comedie|drôle|drole|second degré|humour noir/},
+    {id:'romance',label:'Romance pointue et bien écrite',w:4,re:/romance|amour|love story|histoire d’amour|histoire d'amour/}
+  ];
+  const ADN_REPULS=[
+    {label:'Romance gnangnan / comédie française potache',w:-15,re:/gnangnan|potache|comédie française potache|romance mièvre/},
+    {label:'Guerre / mafia / drogue',w:-12,re:/\bguerre\b|mafia|cartel|trafic de drogue|narcotraf|war film/},
+    {label:'Gore extrême ou seul élément',w:-10,re:/gore extrême|torture porn|splatter|gore/},
+    {label:'Exécution faible signalée',w:-15,re:/écriture faible|ecriture faible|casting raté|mise en scène molle|mal joué|mal joue/}
+  ];
+  const ADN_IDOLS=['florence pugh','zendaya','toni collette'];
+  const ADN_SURES=['elisabeth moss','timothée chalamet','timothee chalamet','nicole kidman','michelle pfeiffer'];
+  const ADN_CREATORS=['ryan murphy','denis villeneuve','mike flanagan'];
+  function adnText(item){
+    return [item.title,item.originalTitle,item.synopsis,item.overview,item.reason,(item.matchPoints||[]).join(' '),(item.keywords||[]).join(' '),(item.posTags||[]).join(' '),genreLabel(item),(item.actors||[]).join(' '),item.creator,(item.creators||[]).join(' ')].filter(Boolean).join(' ').toLowerCase();
+  }
+  let _learnedCache=null,_learnedKey='';
+  function learnedThemeAdjust(){
+    const key=(state.works||[]).map(w=>w.title+':'+w.rating+':'+(w.abandoned?1:0)+':'+(w.rewatchCount||0)).join('|')+'#'+(state.refusals||[]).length;
+    if(_learnedCache&&_learnedKey===key)return _learnedCache;
+    const adj={}; ADN_THEMES.forEach(t=>adj[t.id]=0);
+    (state.works||[]).forEach(w=>{
+      const txt=adnText(w); let delta=((Number(w.rating)||6)-6.5)/3.5; // -1.5..+1
+      if(w.abandoned)delta-=0.8;
+      const mult=1+Math.min(2,(w.rewatchCount||0))*0.5; // revues comptent plus, Arcane x2
+      if(normalizeTitleKey(w.title)==='arcane')delta=Math.max(delta,1);
+      ADN_THEMES.forEach(t=>{if(t.re.test(txt))adj[t.id]+=delta*mult;});
+    });
+    ADN_THEMES.forEach(t=>{adj[t.id]=Math.max(-t.w*0.35,Math.min(t.w*0.35,adj[t.id]*1.2));});
+    _learnedCache=adj;_learnedKey=key;return adj;
+  }
+  function actorRating(name){
+    const r=(state.actorRatings||{})[normalizeTitleKey(name)];
+    if(r&&r.rating)return Number(r.rating);
+    const a=(state.actors||[]).find(x=>normalizeTitleKey(x.name)===normalizeTitleKey(name));
+    if(a)return a.hearts>=3?5:a.hearts===2?4:a.hearts===1?3:0;
+    return 0;
+  }
+  function actorStarsHtml(name){const r=actorRating(name);return r?`<div class="cast-stars">${'★'.repeat(r)}${'☆'.repeat(5-r)} ${r}/5</div>`:'<div class="cast-stars" style="color:var(--text-muted)">☆ Noter 1-5</div>';}
+  function computeAdn(item){
+    if(!item)return{score:0,lines:[]};
+    const txt=adnText(item); const lines=[]; let score=26;
+    lines.push({label:'Base de compatibilité',pts:26});
+    const learned=learnedThemeAdjust(); const present={};
+    ADN_THEMES.forEach(t=>{
+      if(t.re.test(txt)||(t.id==='animaux'&&item.type==='anime')||(t.id==='mondes'&&(item.genreIds||[]).some(g=>[14,878,10765].includes(g)))){
+        present[t.id]=true;
+        const pts=Math.round((t.w+learned[t.id])*0.62);
+        score+=pts; lines.push({label:t.label+(Math.abs(learned[t.id])>=1?' (ajusté par tes notes)':''),pts});
+      }
+    });
+    const combos=[['surnaturel','deuil','Surnaturel + deuil'],['angoisse','musique','Angoisse + belles images/musique'],['drame','musique','Drame consensus + musique'],['magie','deuil','Magie + deuil']];
+    combos.forEach(([a,b,label])=>{if(present[a]&&present[b]){score+=4;lines.push({label:'Combinaison que tu aimes : '+label,pts:4});}});
+    // Acteurs : note 1-5 prioritaire, sinon listes connues
+    const actorNames=[...(item.actors||[])];
+    let actorPts=0,actorLabel='';
+    actorNames.forEach(name=>{
+      const r=actorRating(name); const low=String(name).toLowerCase();
+      let pts=0,label='';
+      if(r>=5){pts=12;label=name+' · idol 5/5';}else if(r===4){pts=8;label=name+' · valeur sûre 4/5';}
+      else if(r===3){pts=4;label=name+' · j’aime bien 3/5';}else if(r===2){pts=-3;label=name+' · 2/5';}else if(r===1){pts=-6;label=name+' · 1/5';}
+      else if(ADN_IDOLS.includes(low)){pts=12;label=name+' · idol';}
+      else if(ADN_SURES.includes(low)){pts=8;label=name+' · valeur sûre';}
+      if(Math.abs(pts)>Math.abs(actorPts)){actorPts=pts;actorLabel=label;}
+    });
+    if(actorPts){score+=actorPts;lines.push({label:actorLabel,pts:actorPts});}
+    ADN_CREATORS.forEach(c=>{if(txt.includes(c)){score+=8;lines.push({label:'Créateur que tu aimes : '+c.replace(/\b\w/g,x=>x.toUpperCase()),pts:8});}});
+    const year=parseInt(item.year||'0'); const nowY=new Date().getFullYear();
+    if(year){const d=nowY-year; const pts=d<=0?8:d===1?6:d===2?4:d<=5?2:0; if(pts){score+=pts;lines.push({label:'Nouveauté priorisée ('+year+')',pts});}}
+    const rt=parseInt(item.rtScore||'0')||0, sc=parseFloat(item.scScore||'0')||0, tm=parseFloat(item.tmdbScore||'0')||0;
+    let cons=0; if(rt>=90)cons+=5;else if(rt>=80)cons+=3; if(sc>=7.5)cons+=4;else if(sc>=7)cons+=2; if(!rt&&!sc&&tm>=8)cons+=3;
+    if(cons){score+=cons;lines.push({label:'Consensus qualité RT/SensCritique/TMDB',pts:cons});}
+    if(platformAccess(item)==='accessible'){score+=3;lines.push({label:'Disponible sur tes plateformes',pts:3});}
+    ADN_REPULS.forEach(r=>{if(r.re.test(txt)){score+=r.w;lines.push({label:r.label,pts:r.w});}});
+    const execRefusals=(state.refusals||[]).filter(x=>x.reason==='casting').length;
+    if(execRefusals>=2&&(rt&&rt<65||sc&&sc<6)){score-=5;lines.push({label:'Exécution fragile, au vu de tes refus',pts:-5});}
+    score=Math.max(5,Math.min(98,Math.round(score)));
+    return {score,lines};
+  }
+  function showAdn(item){
+    const a=computeAdn(item);
+    document.getElementById('adnTitle').textContent='ADN '+a.score+' · '+(item.title||'');
+    document.getElementById('adnLines').innerHTML=a.lines.map(l=>`<div class="adn-line"><span>${esc(l.label)}</span><b>${l.pts>0?'+':''}${l.pts}</b></div>`).join('')+`<div class="adn-line"><span><strong>Total (plafonné 5-98)</strong></span><b>${a.score}</b></div>`;
+    document.getElementById('adnModal').classList.add('open');
+  }
+  function showAdnDetail(idx){const r=(window._renderedRecs||[])[idx];if(r)showAdn(r);}
+  function showAdnForDetail(){if(detailItem)showAdn(detailItem);}
+  function isNewRec(r){return r&&r.addedAt&&(Date.now()-new Date(r.addedAt).getTime()<48*3600000);}
+  function watchUrl(item){
+    if(item.watchUrl)return item.watchUrl;
+    const q=encodeURIComponent(item.title||''); const plat=platformBadge(item);
+    const urls={'Netflix':'https://www.netflix.com/search?q='+q,'Max (HBO)':'https://play.max.com/search?q='+q,'Prime Video':'https://www.primevideo.com/search/ref=atv_nb_sr?phrase='+q,'Disney+':'https://www.disneyplus.com/search?q='+q,'Canal+':'https://www.canalplus.com/recherche/?q='+q,'Arte.tv':'https://www.arte.tv/fr/search/?q='+q,'Apple TV+':'https://tv.apple.com/search?term='+q,'Cinéma':'https://www.allocine.fr/rechercher/?q='+q};
+    return urls[plat]||('https://www.google.com/search?q='+q+'+streaming+france');
+  }
+  function riskHtml(allList){
+    const risk=(allList||[]).filter(r=>platformAccess(r)==='accessible'&&r._adj>=52&&r._adj<80&&(parseInt(r.rtScore||'0')>=80||parseFloat(r.scScore||'0')>=7||parseFloat(r.tmdbScore||'0')>=7.5)).slice(0,3);
+    if(!risk.length)return '';
+    window._riskRecs=risk;
+    return `<div class="risk-head">🎲 Découvertes à risque</div><div class="risk-sub">À part du classement principal : moins de points communs, mais une vraie chance de te surprendre.</div>`+
+      risk.map((r,i)=>`<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="openDetail(window._riskRecs[${i}],'rec',0)">`:''}<div style="flex:1"><b>${esc(r.title)} · ADN ${r._adj}</b><small>${esc(platformBadge(r))} · ${esc((r.synopsis||'').slice(0,110))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder</a></div></div>`).join('');
+  }
+  // Ce soir
+  let tonightPrefs={time:'evening',mood:'emotion',format:'any'};
+  function setTonight(k,v,btn){tonightPrefs[k]=v;btn.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderTonight();}
+  function renderTonight(){
+    const box=document.getElementById('tonightResults'); if(!box)return;
+    let list=getCombinedRecommendations().filter(r=>platformAccess(r)==='accessible');
+    if(tonightPrefs.format!=='any')list=list.filter(r=>r.type===tonightPrefs.format);
+    if(tonightPrefs.time==='short')list=list.filter(r=>!Number(r.runtime)||Number(r.runtime)<=100);
+    if(tonightPrefs.time==='episodes')list=list.filter(r=>r.type!=='movie');
+    const moodRe={angoisse:/angoisse|horreur|surnaturel|thriller|suspense/,emotion:/deuil|famille|drame|émotion|emotion|triste/,beau:/magie|musique|animation|animaux|nature|conte|beau/,addictif:/addictif|thriller|suspense|saga|mystère|mystere/,leger:/humour|comédie|comedie|doux|feel-good|animation/}[tonightPrefs.mood];
+    const scored=list.map(r=>({r,s:r._adj+(moodRe&&moodRe.test(adnText(r))?10:0)})).sort((a,b)=>b.s-a.s);
+    const picked=[],usedPlat=new Set(),usedType=new Set();
+    for(const x of scored){ if(picked.length>=3)break; const plat=platformBadge(x.r); if(picked.length&&usedPlat.has(plat)&&usedType.has(x.r.type)&&scored.length>6)continue; picked.push(x.r);usedPlat.add(plat);usedType.add(x.r.type); }
+    for(const x of scored){if(picked.length>=3)break;if(!picked.includes(x.r))picked.push(x.r);}
+    window._tonightRecs=picked;
+    box.innerHTML=picked.length?picked.map((r,i)=>`<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="openDetail(window._tonightRecs[${i}],'rec',0)">`:''}<div style="flex:1"><b>${i===0?'⭐ Premier choix · ':''}${esc(r.title)} · ADN ${r._adj}</b><small>${esc(platformBadge(r))} · ${esc(luxType(r))}${r.year?' · '+esc(r.year):''}<br>${esc((r.synopsis||'').slice(0,130))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a> <button class="pill" onclick="openDetail(window._tonightRecs[${i}],'rec',0)">Fiche</button></div></div>`).join('')
+      :'<div class="section-sub">Aucun choix accessible avec ces critères. Élargis le temps ou le format, ou regarde la liste complète ci-dessous.</div>';
+  }
+  // Refus
+  let refusalTarget=null;
+  function openRefusal(item){if(!item)return;refusalTarget=item;document.getElementById('refusalTitle').textContent='« '+(item.title||'')+' » ne sera plus proposé. La raison aide l’algorithme, sans pénaliser ses semblables.';document.getElementById('refusalModal').classList.add('open');}
+  function closeRefusal(){document.getElementById('refusalModal').classList.remove('open');refusalTarget=null;}
+  function applyRefusal(reason){
+    const item=refusalTarget; closeRefusal(); if(!item)return;
+    state.refusals=[...(state.refusals||[]),{title:item.title,originalTitle:item.originalTitle||item.title,reason,at:new Date().toISOString(),actors:item.actors||[],genreIds:item.genreIds||[]}];
+    state.unseen=(state.unseen||[]).filter(u=>normalizeTitleKey(u.title)!==normalizeTitleKey(item.title));
+    saveState(); dismissRec(item.title,reason); renderUnseen(); renderCatalogGrid(catalogSearchMode);
+  }
+  // Acteurs 1-5, onglet Casting existant
+  let actorRateTarget=null;
+  function openActorRating(name,id,photo){
+    actorRateTarget={name,id:id||null,photo:photo||''};
+    document.getElementById('actorRateName').textContent=name;
+    const cur=actorRating(name);
+    document.getElementById('actorRateButtons').innerHTML=[1,2,3,4,5].map(n=>`<button onclick="rateActor(${n})" aria-label="${n} sur 5">${cur>=n?'★':'☆'}<br><small>${n}/5</small></button>`).join('');
+    document.getElementById('actorRateModal').classList.add('open');
+  }
+  function rateActor(n){
+    if(!actorRateTarget)return; const {name,id,photo}=actorRateTarget; const key=normalizeTitleKey(name);
+    state.actorRatings=state.actorRatings||{};
+    if(n>0)state.actorRatings[key]={name,id,photo,rating:n,at:new Date().toISOString()}; else delete state.actorRatings[key];
+    let a=(state.actors||[]).find(x=>normalizeTitleKey(x.name)===key);
+    if(!a&&n>0){a={id:id||('name-'+key),name,photo,hearts:0};state.actors.unshift(a);}
+    if(a){a.hearts=n>=5?3:n>=4?2:n>=3?1:0;if(photo)a.photo=photo;if(id)a.id=id;}
+    saveState(); renderActors(); renderRecommendations();
+    document.getElementById('actorRateModal').classList.remove('open');
+    showToast(n>0?`⭐ ${name} : ${n}/5 · visible dans l’onglet Casting`:`Note retirée pour ${name}`);
+    if(detailItem&&document.getElementById('detailModal').classList.contains('open'))loadDetailData(detailItem,detailToken);
+  }
+  // Notation express
+  let expressQueue=[],expressIdx=0,expressTags=new Set();
+  function openExpressRating(){
+    const seen=new Set((state.works||[]).map(w=>normalizeTitleKey(w.title)));
+    expressQueue=(catalogItems||[]).filter(it=>!seen.has(normalizeTitleKey(it.title))&&!isSnoozed(it)&&platformAccess(it)!=='inaccessible');
+    if(!expressQueue.length){showToast('Charge d’abord des titres à noter, puis relance la notation express.');loadCatalogCategory(catalogCategory);return;}
+    expressIdx=0;document.getElementById('expressModal').classList.add('open');renderExpress();
+  }
+  function closeExpressRating(){document.getElementById('expressModal').classList.remove('open');renderCatalogGrid(catalogSearchMode);renderWorks();renderRecommendations();}
+  function suggestedExpressTags(item){
+    const txt=adnText(item); const out=[];
+    if(/surnaturel|fantôme|démon/.test(txt))out.push('Terrifiant');
+    if(/deuil|famille|drame/.test(txt))out.push('Grosse émotion');
+    if(/musique|animation/.test(txt))out.push('Musique / BO');
+    if(/thriller|suspense|angoisse/.test(txt))out.push('Tension / Suspense');
+    out.push('Belle écriture','Casting / Jeu d’acteur','Claque visuelle');
+    return [...new Set(out)].slice(0,5);
+  }
+  function renderExpress(){
+    const box=document.getElementById('expressBody'); const item=expressQueue[expressIdx];
+    if(!item){box.innerHTML='<p class="section-sub">File terminée. Tes notes alimentent déjà l’algorithme, même sans mots-clés.</p><button class="btn-primary" onclick="closeExpressRating()">Terminer</button>';return;}
+    expressTags=new Set();
+    box.innerHTML=`${item.poster?`<img class="express-poster" src="${esc(item.poster)}" alt="">`:''}
+      <h3 style="margin:12px 0 4px">${esc(item.title)}</h3><div class="section-sub">${esc(luxType(item))}${item.year?' · '+esc(item.year):''} · ${esc(platformBadge(item))} · ${expressIdx+1}/${expressQueue.length}</div>
+      <p class="detail-synopsis">${esc((item.synopsis||'Synopsis à vérifier.').slice(0,260))}</p>
+      <div class="q-label">Ta note, un tap suffit</div>
+      <div class="express-rates">${[2,4,6,8,10].map(n=>`<button onclick="saveExpress(${n})">${n}</button>`).join('')}</div>
+      <div class="express-rates">${[1,3,5,7,9].map(n=>`<button onclick="saveExpress(${n})">${n}</button>`).join('')}</div>
+      <div class="q-label">Mots-clés suggérés, optionnels</div>
+      <div class="choice-row">${suggestedExpressTags(item).map(t=>`<button class="choice" onclick="toggleExpressTag('${esc(t).replace(/'/g,"\\'")}',this)">${esc(t)}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn-secondary" style="flex:1;margin:0" onclick="expressIdx++;renderExpress()">Pas vu / passer</button><button class="btn-secondary" style="flex:1;margin:0" onclick="closeExpressRating();openSnooze(expressQueue[expressIdx])">⏸ Pas maintenant</button></div>`;
+  }
+  function toggleExpressTag(t,btn){expressTags.has(t)?expressTags.delete(t):expressTags.add(t);btn.classList.toggle('active');}
+  async function saveExpress(rating){
+    const item=expressQueue[expressIdx]; if(!item)return;
+    const work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],rating,posTags:[...expressTags],negTags:[],abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
+    state.works=[work,...state.works.filter(w=>normalizeTitleKey(w.title)!==normalizeTitleKey(work.title))];
+    state.unseen=state.unseen.filter(u=>normalizeTitleKey(u.title)!==normalizeTitleKey(work.title));
+    saveState(); expressIdx++; renderExpress();
+    // Mots-clés TMDB automatiques : la note seule suffit, l’analyse suit en fond.
+    enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===work.id);if(w){w.keywords=work.keywords||w.keywords;w.genreIds=work.genreIds||w.genreIds;saveState();}});
   }
 
   function init() {
@@ -3137,6 +3332,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const syncInput = document.getElementById('pistacheSyncUrlInput');
     if (syncInput) syncInput.value = state.pistacheSyncUrl || "";
     refreshForYou(false);
+    try{renderTonight();}catch(e){}
+    if(state.lastExportAt&&Date.now()-new Date(state.lastExportAt).getTime()>30*86400000)setTimeout(()=>showToast('💾 Pense à exporter une sauvegarde CinéADN dans Réglages.'),1200);
   }
 
   document.addEventListener('visibilitychange',()=>{
