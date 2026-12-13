@@ -547,7 +547,12 @@
     .toast button{margin-left:10px;background:#e8c07a;border:none;border-radius:999px;padding:5px 10px;font-weight:850;cursor:pointer}
     .reason-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.reason-grid button,.express-rates button{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 8px;font-weight:750;cursor:pointer}
     .adn-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}.adn-line b{color:#e8c07a;white-space:nowrap}
-    .express-poster{width:100%;max-height:300px;object-fit:cover;border-radius:18px}.express-rates{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}.express-rates button{font-size:16px}
+    .express-poster{width:100%;max-height:220px;object-fit:cover;border-radius:18px}.express-rates{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}.express-rates button{font-size:16px;transition:transform .12s,background .15s,border-color .15s}.express-rates button:active{transform:scale(.96)}.express-rates button.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-color:transparent;box-shadow:0 6px 18px rgba(232,192,122,.28)}
+    .express-status{font-size:12.5px;color:var(--text-muted);line-height:1.45;margin:8px 0 2px}.express-status b{color:#e8c07a}
+    .express-keywords{margin-bottom:6px}.express-keywords .kw-chip{padding:9px 12px;font-size:12.5px}.express-keywords .kw-chip.suggested{border-color:rgba(232,192,122,.75);box-shadow:inset 0 0 0 1px rgba(232,192,122,.35)}
+    .express-actions{position:sticky;bottom:-32px;z-index:2;display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:16px -16px -32px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,13,20,0),var(--bg) 26%);border-top:1px solid rgba(255,255,255,.08)}
+    .express-actions button{margin:0!important;min-height:50px}.express-actions button:disabled{opacity:.42;cursor:not-allowed}
+    .express-secondary{display:flex;gap:8px;margin-top:14px}.express-secondary button{flex:1;margin:0}.express-secondary button:disabled{opacity:.42;cursor:not-allowed}
     .cast-card{cursor:pointer}.cast-stars{font-size:12px;color:#e8c07a;margin-top:3px}.actor-stars{display:flex;justify-content:center;gap:2px;margin-top:6px}.actor-stars button{background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e8c07a}
     .risk-head{font-size:17px;font-weight:850;margin:22px 0 4px}.risk-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:10px}
   </style>
@@ -3482,8 +3487,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     document.querySelectorAll('[data-cast-stars]').forEach(el=>{if(el.getAttribute('data-cast-stars')===key){el.textContent=n>0?('★'.repeat(n)+'☆'.repeat(5-n)+' '+n+'/5'):'☆ Noter 1-5';el.style.color=n>0?'':'var(--text-muted)';}});
     showToast(n>0?`⭐ ${name} : ${n}/5 · visible dans l’onglet Casting`:`Note retirée pour ${name}`);
   }
-  // Notation express
-  let expressQueue=[],expressIdx=0,expressTags=new Set();
+  // Notation express : la note ne fait plus avancer automatiquement.
+  // Yoann reste sur la fiche, peut cocher TOUS les mots-cles, puis choisit
+  // explicitement « Suivant » ou « Passer sans mots-cles ».
+  let expressQueue=[],expressIdx=0,expressRating=null,expressTagStates={},expressWorkId=null,expressEnrichStartedFor=null;
   function openExpressRating(){
     const seen=new Set((state.works||[]).map(w=>normalizeTitleKey(w.title)));
     expressQueue=(catalogItems||[]).filter(it=>!seen.has(normalizeTitleKey(it.title))&&!isSnoozed(it)&&platformAccess(it)!=='inaccessible'&&(activeCatalogTypeFilter==='all'||normalizeItemType(it).type===activeCatalogTypeFilter));
@@ -3500,30 +3507,110 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     out.push('Belle écriture','Casting / Jeu d’acteur','Claque visuelle');
     return [...new Set(out)].slice(0,5);
   }
+  function expressKeywordGroupsHtml(item){
+    const groups=getAllGroupsWithCustom();
+    const flat=groups.flatMap(g=>g.tags);
+    window._expressFlatTags=flat;
+    const suggested=new Set(suggestedExpressTags(item));
+    return groups.map(g=>`
+      <div class="tag-group-title">${esc(g.name)}</div>
+      <div class="tags-wrap">
+        ${g.tags.map(tag=>{
+          const idx=flat.indexOf(tag);
+          const st=expressTagStates[tag];
+          const cls=(st==='pos'?'pos':st==='neg'?'neg':'')+(suggested.has(tag)?' suggested':'');
+          const prefix=st==='pos'?'👍 ':st==='neg'?'👎 ':suggested.has(tag)?'★ ':'';
+          return `<button type="button" class="kw-chip ${cls}" aria-pressed="${st?'true':'false'}" onclick="cycleExpressTagByIndex(${idx})">${prefix}${esc(tag)}</button>`;
+        }).join('')}
+      </div>`).join('');
+  }
   function renderExpress(){
     const box=document.getElementById('expressBody'); const item=expressQueue[expressIdx];
     if(!item){box.innerHTML='<p class="section-sub">File terminée. Tes notes alimentent déjà l’algorithme, même sans mots-clés.</p><button class="btn-primary" onclick="closeExpressRating()">Terminer</button>';return;}
-    expressTags=new Set();
+    expressRating=null;expressTagStates={};expressWorkId=null;
+    const totalTags=getAllGroupsWithCustom().reduce((n,g)=>n+g.tags.length,0);
     box.innerHTML=`${item.poster?`<img class="express-poster" src="${esc(item.poster)}" alt="">`:''}
       <h3 style="margin:12px 0 4px">${esc(item.title)}</h3><div class="section-sub">${esc(luxType(item))}${item.year?' · '+esc(item.year):''} · ${esc(platformBadge(item))} · ${expressIdx+1}/${expressQueue.length}</div>
       <p class="detail-synopsis">${esc((item.synopsis||'Synopsis à vérifier.').slice(0,260))}</p>
-      <div class="q-label">Ta note, un tap suffit</div>
-      <div class="express-rates">${[2,4,6,8,10].map(n=>`<button onclick="saveExpress(${n})">${n}</button>`).join('')}</div>
-      <div class="express-rates">${[1,3,5,7,9].map(n=>`<button onclick="saveExpress(${n})">${n}</button>`).join('')}</div>
-      <div class="q-label">Mots-clés suggérés, optionnels</div>
-      <div class="choice-row">${suggestedExpressTags(item).map(t=>`<button class="choice" onclick="toggleExpressTag('${esc(t).replace(/'/g,"\\'")}',this)">${esc(t)}</button>`).join('')}</div>
-      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn-secondary" style="flex:1;margin:0" onclick="expressIdx++;renderExpress()">Pas vu / passer</button><button class="btn-secondary" style="flex:1;margin:0" onclick="closeExpressRating();openSnooze(expressQueue[expressIdx])">⏸ Pas maintenant</button></div>`;
+      <div class="q-label">1 · Ta note</div>
+      <div class="express-rates">${[2,4,6,8,10].map(n=>`<button type="button" data-express-rating="${n}" aria-pressed="false" onclick="selectExpressRating(${n})">${n}</button>`).join('')}</div>
+      <div class="express-rates">${[1,3,5,7,9].map(n=>`<button type="button" data-express-rating="${n}" aria-pressed="false" onclick="selectExpressRating(${n})">${n}</button>`).join('')}</div>
+      <div class="express-status" id="expressStatus">Choisis ta note : tu resteras sur cette fiche pour les mots-clés.</div>
+      <div class="q-label">2 · Tous les mots-clés (${totalTags}), optionnels</div>
+      <div class="express-status" style="margin-top:0">★ = suggéré pour ce titre · <b>1 tap = 👍 ce qui t’a plu</b> · <b>2 taps = 👎 ce qui t’a déçu</b> · 3e tap = retirer.</div>
+      <div class="express-keywords" id="expressKeywords">${expressKeywordGroupsHtml(item)}</div>
+      <div class="express-secondary"><button class="btn-secondary" id="expressSkipBtn" onclick="skipExpressTitle()">Pas vu / passer</button><button class="btn-secondary" id="expressSnoozeBtn" onclick="snoozeExpressTitle()">⏸ Pas maintenant</button></div>
+      <div class="express-actions">
+        <button class="btn-secondary" id="expressNoTagsBtn" disabled onclick="nextExpress(true)">Passer sans mots-clés</button>
+        <button class="btn-primary" id="expressNextBtn" disabled onclick="nextExpress(false)">Suivant →</button>
+      </div>`;
+    const sheet=box.closest('.modal-sheet'); if(sheet)sheet.scrollTop=0;
   }
-  function toggleExpressTag(t,btn){expressTags.has(t)?expressTags.delete(t):expressTags.add(t);btn.classList.toggle('active');}
-  async function saveExpress(rating){
-    const item=expressQueue[expressIdx]; if(!item)return;
-    normalizeItemType(item);const work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],rating,posTags:[...expressTags],negTags:[],abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
-    state.works=[work,...state.works.filter(w=>normalizeTitleKey(w.title)!==normalizeTitleKey(work.title))];
-    state.unseen=state.unseen.filter(u=>normalizeTitleKey(u.title)!==normalizeTitleKey(work.title));
-    saveState(); expressIdx++; renderExpress();
-    // Mots-clés TMDB automatiques : la note seule suffit, l’analyse suit en fond.
-    enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===work.id);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt});saveState();renderWorks();}});
+  function refreshExpressControls(){
+    document.querySelectorAll('[data-express-rating]').forEach(btn=>{
+      const active=Number(btn.getAttribute('data-express-rating'))===expressRating;
+      btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',active?'true':'false');
+    });
+    const next=document.getElementById('expressNextBtn');
+    const noTags=document.getElementById('expressNoTagsBtn');
+    if(next)next.disabled=expressRating===null;
+    if(noTags)noTags.disabled=expressRating===null;
+    const skip=document.getElementById('expressSkipBtn');
+    const snooze=document.getElementById('expressSnoozeBtn');
+    if(skip)skip.disabled=expressRating!==null;
+    if(snooze)snooze.disabled=expressRating!==null;
+    const status=document.getElementById('expressStatus');
+    if(status)status.innerHTML=expressRating===null
+      ? 'Choisis ta note : tu resteras sur cette fiche pour les mots-clés.'
+      : `<b>Note ${expressRating}/10 enregistrée.</b> Coche les mots-clés que tu veux, ou passe directement à la suite.`;
+    const item=expressQueue[expressIdx];
+    const kw=document.getElementById('expressKeywords');
+    if(item&&kw)kw.innerHTML=expressKeywordGroupsHtml(item);
   }
+  function persistExpressWork(){
+    const item=expressQueue[expressIdx]; if(!item||expressRating===null)return null;
+    normalizeItemType(item);
+    const posTags=Object.keys(expressTagStates).filter(k=>expressTagStates[k]==='pos');
+    const negTags=Object.keys(expressTagStates).filter(k=>expressTagStates[k]==='neg');
+    let work=expressWorkId?(state.works||[]).find(w=>w.id===expressWorkId):null;
+    if(!work){
+      work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],rating:expressRating,posTags,negTags,abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
+      expressWorkId=work.id;
+      state.works=[work,...state.works.filter(w=>normalizeTitleKey(w.title)!==normalizeTitleKey(work.title))];
+      state.unseen=state.unseen.filter(u=>normalizeTitleKey(u.title)!==normalizeTitleKey(work.title));
+    }else{
+      work.rating=expressRating;work.posTags=posTags;work.negTags=negTags;
+    }
+    saveState();
+    // Mots-clés TMDB automatiques, une seule fois : la note seule suffit.
+    if(expressEnrichStartedFor!==work.id){
+      expressEnrichStartedFor=work.id;
+      const workId=work.id;
+      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt});saveState();renderWorks();}});
+    }
+    return work;
+  }
+  function selectExpressRating(rating){
+    expressRating=rating;
+    persistExpressWork();
+    refreshExpressControls();
+  }
+  function cycleExpressTagByIndex(idx){
+    const tag=(window._expressFlatTags||[])[idx]; if(!tag)return;
+    if(!expressTagStates[tag])expressTagStates[tag]='pos';
+    else if(expressTagStates[tag]==='pos')expressTagStates[tag]='neg';
+    else delete expressTagStates[tag];
+    if(expressRating!==null)persistExpressWork();
+    refreshExpressControls();
+  }
+  function nextExpress(withoutTags){
+    if(expressRating===null){showToast('Choisis d’abord ta note, ou « Pas vu / passer ».');return;}
+    if(withoutTags)expressTagStates={};
+    persistExpressWork();
+    expressIdx++;renderExpress();
+  }
+  function skipExpressTitle(){expressIdx++;renderExpress();}
+  function snoozeExpressTitle(){const item=expressQueue[expressIdx];closeExpressRating();if(item)openSnooze(item);}
 
   function init() {
     try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
