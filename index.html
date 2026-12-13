@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.17" />
+  <meta name="cineadn-version" content="2026-12-13.18" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -557,8 +557,8 @@
     .new-flow-btn{width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(255,255,255,.04));border:1px solid rgba(167,139,250,.4);border-radius:14px;color:var(--text);text-align:left;padding:10px 14px;cursor:pointer;font:inherit}
     .new-flow-btn:active{transform:scale(.995)}
     .new-flow-btn:disabled{opacity:.55;cursor:wait}
-    .new-flow-btn .nf-title{font-size:14.5px;font-weight:850;white-space:nowrap}
-    .new-flow-btn .nf-sub{font-size:12px;color:var(--text-muted);flex:1;min-width:0}
+    .new-flow-btn{flex-wrap:wrap}.new-flow-btn .nf-title{font-size:14.5px;font-weight:850;flex:1 1 170px;min-width:0}
+    .new-flow-btn .nf-sub{font-size:12px;color:var(--text-muted);flex:1 1 100%;order:3;min-width:0;line-height:1.35}
     .new-flow-btn .nf-go{flex:0 0 auto;background:rgba(167,139,250,.22);border:1px solid rgba(167,139,250,.5);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:850}
     .tonight-grid{display:grid;gap:10px;margin-top:14px}.tonight-card{display:flex;gap:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;align-items:center}
     .tonight-card img{width:58px;height:86px;object-fit:cover;border-radius:10px}.tonight-card b{display:block}.tonight-card small{color:var(--text-muted);line-height:1.35}
@@ -601,7 +601,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.17</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.18</span>
     </div>
   </div>
   <div class="header-actions">
@@ -767,7 +767,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.17 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.18 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -4093,12 +4093,22 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const file=event.target.files[0]; if(!file)return;
     const reader=new FileReader();
     reader.onload=e=>{try{
-      const incoming=JSON.parse(e.target.result); const snap=snapshotState();
+      const incoming=JSON.parse(e.target.result);
+      // Validation explicite : un fichier sans works/unseen/actors n'est
+      // pas une sauvegarde CinéADN, on le dit au lieu d'échouer en silence.
+      if(!incoming||typeof incoming!=='object'||(!Array.isArray(incoming.works)&&!Array.isArray(incoming.unseen)&&!Array.isArray(incoming.actors))){
+        alert('⚠️ Fichier incompatible : ce JSON ne contient ni œuvres notées, ni mises de côté, ni talents. Ce n\'est pas une sauvegarde CinéADN, rien n\'a été modifié.');
+        event.target.value='';return;
+      }
+      const inWorks=(incoming.works||[]).filter(w=>w&&w.title).length;
+      const inUnseen=(incoming.unseen||[]).filter(u=>u&&u.title).length;
+      const inActors=(incoming.actors||[]).filter(a=>a&&a.name).length;
+      const before={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
+      const snap=snapshotState();
       const mergeBy=(cur,inc,kf)=>{const m=new Map();(cur||[]).forEach(x=>m.set(kf(x),x));(inc||[]).forEach(x=>{const k=kf(x);if(!m.has(k))m.set(k,x);else{const a=m.get(k);if(new Date(x.addedAt||0)>new Date(a.addedAt||0))m.set(k,{...a,...x});}});return [...m.values()];};
-      state.works=mergeBy(state.works,incoming.works,w=>normalizeTitleKey(w.title));
-      state.unseen=mergeBy(state.unseen,incoming.unseen,u=>normalizeTitleKey(u.title));
-      // Niveau de côté : une pépite importée ne doit pas être perdue par
-      // la fusion ; une démotion explicite plus récente est respectée.
+      const workKey=w=>normalizeTitleKey(w.title)+'|'+(String(w.year||'').match(/(?:19|20)\d{2}/)||[''])[0];
+      state.works=mergeBy(state.works,(incoming.works||[]).filter(w=>w&&w.title),workKey);
+      state.unseen=mergeBy(state.unseen,(incoming.unseen||[]).filter(u=>u&&u.title),workKey);
       (incoming.unseen||[]).forEach(inc=>{
         const merged=(state.unseen||[]).find(u=>sameWork(u,inc)); if(!merged)return;
         const incLevel=normalizeAsideLevelValue(inc.asideLevel||inc.level||inc.asidePriority||inc.priority);
@@ -4108,7 +4118,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       normalizeAsideLevels();
       state.aiRecommendations=mergeBy(state.aiRecommendations,incoming.aiRecommendations,r=>normalizeTitleKey(r.title));
       state.smartRecommendations=mergeBy(state.smartRecommendations,incoming.smartRecommendations,r=>normalizeTitleKey(r.title));
-      state.actors=mergeBy(state.actors,incoming.actors,a=>normalizeTitleKey(a.name));
+      state.actors=mergeBy(state.actors,(incoming.actors||[]).filter(a=>a&&a.name),a=>normalizeTitleKey(a.name));
       state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
       state.directorRatings={...(incoming.directorRatings||{}),...(state.directorRatings||{})};
       state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
@@ -4116,8 +4126,15 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
       state.refusals=dedupeRefusals([...(state.refusals||[]),...(incoming.refusals||[])]);
       state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
-      normalizeStateTypes();pruneHandledRecommendations();saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
-    }catch(err){alert('Fichier invalide.');} event.target.value='';};
+      normalizeStateTypes();pruneHandledRecommendations();saveState();init();
+      const after={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
+      const addedW=Math.max(0,after.works-before.works),addedU=Math.max(0,after.unseen-before.unseen),addedA=Math.max(0,after.actors-before.actors);
+      let msg='♻️ Restauration terminée.\nFichier : '+inWorks+' notée(s), '+inUnseen+' de côté, '+inActors+' talent(s).\nAjouté à ton appli : +'+addedW+' notée(s), +'+addedU+' de côté, +'+addedA+' talent(s).\nTotal maintenant : '+after.works+' notée(s), '+after.unseen+' de côté, '+after.actors+' talent(s).';
+      if(!addedW&&!addedU&&!addedA)msg+='\n\nRien de nouveau ajouté : tout le contenu de ce fichier était déjà dans ton appli (sauvegarde plus ancienne que ton état actuel, par exemple). Tes données actuelles sont intactes.';
+      alert(msg);
+      offerUndo('Sauvegarde fusionnée : '+after.works+' notée(s), '+after.unseen+' de côté, '+after.actors+' talent(s)',snap);
+    }catch(err){alert('⚠️ Fichier illisible ou invalide ('+(err&&err.message||err)+'). Rien n\'a été modifié.');} event.target.value='';};
+    reader.onerror=()=>{alert('⚠️ Lecture du fichier impossible. Rien n\'a été modifié.');event.target.value='';};
     reader.readAsText(file);
   }
 
@@ -4796,7 +4813,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.17';
+  const APP_VERSION='2026-12-13.18';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
