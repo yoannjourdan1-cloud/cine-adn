@@ -8,7 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.19" />
+  <meta name="cineadn-version" content="2026-12-13.20" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -601,7 +603,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.19</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.20</span>
     </div>
   </div>
   <div class="header-actions">
@@ -767,7 +769,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.19 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.20 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -5279,7 +5281,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.19';
+  const APP_VERSION='2026-12-13.20';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -5383,6 +5385,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(currentTab==='foryou') refreshForYou(false);
   });
 
+  // PWA installable (13/12/2026) : manifeste + service worker réseau
+  // d'abord, pour installer CinéADN comme vraie application Android.
+  // Le service worker ne sert jamais une ancienne version quand le
+  // réseau répond, et ne touche pas aux données locales.
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+  }
   init();
 </script>
 </body>
