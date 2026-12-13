@@ -13,7 +13,7 @@
 // - Tout le reste (TMDB, GitHub API, fonts, images externes) :
 //   pas d'interception du tout.
 // - Aucune touche aux données localStorage de l'appli.
-const CACHE_NAME = 'cineadn-pwa-v20';
+const CACHE_NAME = 'cineadn-pwa-v21';
 const OFFLINE_URLS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
