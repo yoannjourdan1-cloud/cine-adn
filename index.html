@@ -61,12 +61,20 @@
     .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { font-size: 11px; color: var(--text-muted); display: block; }
 
-    .btn-sync-top {
-      background: linear-gradient(135deg, var(--purple), #6D28D9);
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-bell {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .btn-bell.has-alerts { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .btn-gemini-top {
+      background: linear-gradient(135deg, #6366F1, #8B5CF6, #EC4899);
       color: #fff; border: none; padding: 9px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
     }
+    .btn-gemini-top:disabled { opacity: 0.6; cursor: wait; }
 
     main { max-width: 720px; margin: 0 auto; padding: 16px; }
     .tab-view { display: none; animation: fadeIn 0.2s ease; }
@@ -92,14 +100,19 @@
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
     .section-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
 
-    .season-alert {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(139, 92, 246, 0.18));
-      border: 1px solid rgba(245, 158, 11, 0.45);
+    /* Gemini Analysis Banner */
+    .gemini-insight-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(139, 92, 246, 0.14));
+      border: 1px solid rgba(139, 92, 246, 0.35);
       border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
-      display: flex; gap: 12px; align-items: center;
+      font-size: 12.5px; color: #E5E7EB;
     }
-    .season-alert img { width: 48px; height: 72px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .gemini-insight-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 11.5px; color: #C4B5FD; margin-bottom: 6px; text-transform: uppercase;
+    }
 
+    /* Quick Catalog Grid */
     .catalog-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
     }
@@ -117,6 +130,10 @@
       color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
       text-transform: uppercase;
     }
+    .cat-score {
+      position: absolute; bottom: 6px; right: 6px; background: rgba(11, 13, 20, 0.88);
+      color: var(--accent); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+    }
     .cat-body { padding: 7px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
     .cat-title { font-size: 11px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .cat-actions { display: flex; gap: 4px; }
@@ -131,12 +148,20 @@
       font-size: 10px; font-weight: 600; cursor: pointer;
     }
 
+    /* Recommendation Card */
     .rec-card {
+      position: relative;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; margin-bottom: 16px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
-    .rec-top { display: flex; gap: 14px; padding: 14px; }
+    .rec-temp-close {
+      position: absolute; top: 10px; right: 10px; z-index: 5;
+      background: rgba(255, 255, 255, 0.08); color: var(--text-muted);
+      border: 1px solid var(--border); width: 26px; height: 26px; border-radius: 50%;
+      font-size: 12px; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+    }
+    .rec-top { display: flex; gap: 14px; padding: 14px 36px 14px 14px; }
     .rec-poster {
       width: 96px; height: 144px; border-radius: 10px; object-fit: cover;
       background: var(--surface-2); flex-shrink: 0;
@@ -148,6 +173,7 @@
       text-transform: uppercase; letter-spacing: 0.03em;
     }
     .badge-score { background: var(--green-soft); color: var(--green); }
+    .badge-tmdb { background: rgba(245, 158, 11, 0.14); color: #FBBF24; }
     .badge-ai { background: var(--purple-soft); color: #C4B5FD; }
     .badge-radar { background: var(--blue-soft); color: #60A5FA; }
     .badge-type { background: var(--surface-2); color: var(--text-muted); }
@@ -175,8 +201,9 @@
     }
     .btn-seen { color: var(--green); border-right: 1px solid var(--border) !important; }
     .btn-later { color: #60A5FA; border-right: 1px solid var(--border) !important; }
-    .btn-dismiss { color: var(--text-muted); }
+    .btn-dismiss { color: #F87171; }
 
+    /* Search Input & Dropdown */
     .search-box { position: relative; margin-bottom: 14px; }
     input[type="text"], input[type="search"], textarea {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
@@ -197,6 +224,7 @@
     .ac-item img { width: 38px; height: 54px; border-radius: 6px; object-fit: cover; background: #000; }
     .ac-item-actor img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
 
+    /* Collection Grid */
     .work-item {
       display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 10px; align-items: center;
@@ -209,11 +237,13 @@
     .mini-tag.pos { background: var(--green-soft); color: var(--green); }
     .mini-tag.neg { background: var(--red-soft); color: var(--red); }
     .mini-tag.season { background: var(--purple-soft); color: #C4B5FD; }
+    .mini-tag.dropped { background: var(--red-soft); color: #FCA5A5; font-weight: 700; }
     .rating-pill {
       background: var(--accent-soft); color: var(--accent); font-weight: 800;
       font-size: 14px; padding: 6px 10px; border-radius: 10px; flex-shrink: 0;
     }
 
+    /* Seasons Picker & Abandoned Toggle */
     .seasons-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin: 10px 0;
@@ -226,7 +256,17 @@
     .season-chip.checked {
       background: var(--purple-soft); border-color: var(--purple); color: #E9D5FF;
     }
+    .abandoned-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    }
+    .abandoned-toggle.active {
+      background: var(--red-soft); border-color: var(--red); color: #FCA5A5;
+    }
 
+    /* Actors Grid */
     .actors-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
     }
@@ -257,6 +297,7 @@
       font-size: 11px; cursor: pointer;
     }
 
+    /* Platforms Grid */
     .platforms-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
     }
@@ -269,6 +310,7 @@
       border-color: var(--accent); background: var(--accent-soft); color: #fff;
     }
 
+    /* Buttons */
     .btn-primary {
       width: 100%; background: linear-gradient(135deg, var(--accent), #D97706);
       color: #000; border: none; padding: 13px; border-radius: 12px;
@@ -280,6 +322,7 @@
       font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
     }
 
+    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: rgba(15, 18, 28, 0.95); backdrop-filter: blur(16px);
@@ -300,6 +343,7 @@
       margin-top: -20px; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
     }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -322,6 +366,7 @@
     .kw-chip.pos { background: var(--green-soft); border-color: var(--green); color: #6EE7B7; font-weight: 600; }
     .kw-chip.neg { background: var(--red-soft); border-color: var(--red); color: #FCA5A5; font-weight: 600; }
 
+    /* Slider */
     .slider-box {
       background: var(--surface); padding: 14px; border-radius: 14px; margin: 12px 0;
       border: 1px solid var(--border);
@@ -330,6 +375,7 @@
     .score-display { font-size: 22px; font-weight: 800; color: var(--accent); }
     input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; }
 
+    /* Toast */
     .toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
       background: #1F2937; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -348,7 +394,10 @@
       <span id="headerStats">0 notée • 0 de côté • 0 talent</span>
     </div>
   </div>
-  <button class="btn-sync-top" onclick="switchTab('sync')">🤖 Sync IA</button>
+  <div class="header-actions">
+    <button id="headerBellBtn" class="btn-bell" onclick="openSeasonsTab()">🔔 <span id="bellCount">0</span></button>
+    <button id="geminiRunBtn" class="btn-gemini-top" onclick="runGeminiDirectAnalysis()">✨ Gemini</button>
+  </div>
 </header>
 
 <div id="toast" class="toast"></div>
@@ -356,7 +405,7 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
-    <div id="seasonAlertsContainer"></div>
+    <div id="geminiInsightContainer"></div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
       <div class="filter-bar" id="recFilters" style="margin-bottom:0; padding-bottom:0;">
@@ -365,18 +414,19 @@
         <button class="pill" onclick="filterRecs('tv', this)">Séries</button>
         <button class="pill" onclick="filterRecs('anime', this)">Animés</button>
       </div>
-      <button class="pill" onclick="refreshSmartRecs(true)" style="border-color:var(--purple); color:#C4B5FD; flex-shrink:0;">🔄 Actualiser</button>
+      <button class="pill" onclick="runGeminiDirectAnalysis()" style="border-color:var(--purple); color:#C4B5FD; flex-shrink:0;">✨ Lancer Gemini</button>
     </div>
 
     <div id="recommendationsList" style="margin-top:10px;"></div>
   </section>
 
-  <!-- TAB 2: MA COLLECTION + NOTATION RAPIDE + MIS DE CÔTÉ -->
+  <!-- TAB 2: MA COLLECTION + NOTATION RAPIDE + MIS DE CÔTÉ + SUIVI SAISONS -->
   <section id="tab-collection" class="tab-view">
     <div class="filter-bar">
-      <button class="pill active" onclick="setCollectionMode('catalog', this)">⚡ À noter (Catalogue)</button>
-      <button class="pill" onclick="setCollectionMode('myworks', this)">📚 Mes Notes (<span id="countRated">0</span>)</button>
-      <button class="pill" onclick="setCollectionMode('unseen', this)">🔖 Mis de côté (<span id="countUnseen">0</span>)</button>
+      <button class="pill active" id="mode-btn-catalog" onclick="setCollectionMode('catalog', this)">⚡ À noter</button>
+      <button class="pill" id="mode-btn-myworks" onclick="setCollectionMode('myworks', this)">📚 Mes Notes (<span id="countRated">0</span>)</button>
+      <button class="pill" id="mode-btn-unseen" onclick="setCollectionMode('unseen', this)">🔖 De côté (<span id="countUnseen">0</span>)</button>
+      <button class="pill" id="mode-btn-seasons" onclick="setCollectionMode('seasons', this)">🔔 Saisons (<span id="countSeasonsAlerts">0</span>)</button>
     </div>
 
     <div id="catalogView">
@@ -397,6 +447,7 @@
       <div class="filter-bar">
         <button class="pill active" onclick="filterWorks('all', this)">Toutes</button>
         <button class="pill" onclick="filterWorks('top', this)">Coups de cœur (8-10)</button>
+        <button class="pill" onclick="filterWorks('dropped', this)">🛑 Abandonnées</button>
         <button class="pill" onclick="filterWorks('movie', this)">Films</button>
         <button class="pill" onclick="filterWorks('tv', this)">Séries</button>
         <button class="pill" onclick="filterWorks('anime', this)">Animés</button>
@@ -405,8 +456,13 @@
     </div>
 
     <div id="unseenView" style="display:none;">
-      <div class="section-sub">Œuvres mises de côté pour plus tard ou repérées dans le catalogue : elles restent actives dans le radar pour tes futures sélections.</div>
+      <div class="section-sub">Œuvres mises de côté pour plus tard : elles sont transmises à Gemini pour évaluer si elles correspondent à ton profil.</div>
       <div id="unseenList"></div>
+    </div>
+
+    <div id="seasonsView" style="display:none;">
+      <div class="section-sub">Suivi des nouvelles saisons sorties sur tes séries actives. Les séries abandonnées (🛑) sont automatiquement exclues.</div>
+      <div id="seasonAlertsList"></div>
     </div>
   </section>
 
@@ -431,30 +487,32 @@
     <div id="actorsGrid" class="actors-grid"></div>
   </section>
 
-  <!-- TAB 4: SYNCHRONISATION IA & RÉGLAGES -->
+  <!-- TAB 4: RÉGLAGES & CLÉS API -->
   <section id="tab-sync" class="tab-view">
-    <div class="card">
-      <div class="section-title">1. Envoyer ton profil ADN à Gemini ou Muse</div>
-      <div class="section-sub">Envoie tes notes, tes 20 critères pondérés, le détail de tes saisons vues, tes œuvres mises de côté, tes acteurs favoris et tes plateformes actives.</div>
-      <button class="btn-primary" onclick="copyDNAPrompt()">📋 Copier mon Profil ADN pour l'IA</button>
-    </div>
-
-    <div class="card">
-      <div class="section-title">2. Importer les sélections de Gemini ou Muse</div>
-      <div class="section-sub">Colle ici le bloc JSON généré par l'IA pour l'afficher en tête de ton onglet "Pour Toi".</div>
-      <textarea id="aiJsonInput" rows="4" placeholder='Colle ici le code JSON reçu de Gemini ou Muse...'></textarea>
-      <button class="btn-primary" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); color:#fff;" onclick="importAIRecommendations()">✨ Charger les propositions IA</button>
+    <div class="card" style="border-color:rgba(139,92,246,0.4);">
+      <div class="section-title">✨ Clé API Google Gemini (Analyse Directe)</div>
+      <div class="section-sub">Colle ta clé Google AI Studio (<code>AQ.Ab8...</code> ou <code>AIza...</code>) pour que Gemini analyse directement tes notes, cherche les nouveautés et notes presse/spectateurs sur le web, et mette à jour "Pour Toi" en 1 clic.</div>
+      <input type="text" id="geminiKeyInput" class="masked-key" autocomplete="off" data-lpignore="true" placeholder="Colle ta clé API Gemini ici..." onchange="saveGeminiKey(this.value)" />
+      <button class="btn-primary" style="background: linear-gradient(135deg, #6366F1, #8B5CF6); color:#fff;" onclick="runGeminiDirectAnalysis()">✨ Tester & Générer mes sélections maintenant</button>
     </div>
 
     <div class="card">
       <div class="section-title">📺 Mes Plateformes Actives</div>
-      <div class="section-sub">Coche uniquement les abonnements dont tu disposes.</div>
+      <div class="section-sub">Coche uniquement les abonnements dont tu disposes en France.</div>
       <div id="platformsGrid" class="platforms-grid"></div>
     </div>
 
     <div class="card">
-      <div class="section-title">🔑 Clé API TMDB (Affiches & Portraits)</div>
-      <div class="section-sub">Pré-configurée automatiquement pour récupérer les affiches HD, saisons et portraits d'acteurs.</div>
+      <div class="section-title">🤖 Export / Import manuel (Muse ou autre IA)</div>
+      <div class="section-sub">Permet aussi d'envoyer ton profil à Muse ou d'importer un JSON manuellement.</div>
+      <button class="btn-secondary" onclick="copyDNAPrompt()">📋 Copier mon Profil ADN</button>
+      <textarea id="aiJsonInput" rows="3" style="margin-top:8px;" placeholder='Optionnel : coller un JSON externe...'></textarea>
+      <button class="btn-secondary" onclick="importAIRecommendations()">📥 Importer ce JSON</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🔑 Clé API TMDB (Affiches & Notes)</div>
+      <div class="section-sub">Pré-configurée automatiquement.</div>
       <input type="text" id="tmdbKeyInput" class="masked-key" autocomplete="off" data-lpignore="true" placeholder="Clé API TMDB v3" onchange="saveTmdbKey(this.value)" />
     </div>
 
@@ -491,7 +549,7 @@
 <div class="modal-backdrop" id="addModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3 style="font-size:17px; font-weight:800;">Noter une œuvre</h3>
+      <h3 style="font-size:17px; font-weight:800;">Évaluer une œuvre</h3>
       <button onclick="closeAddModal()" style="background:none; border:none; color:var(--text-muted); font-size:22px; cursor:pointer;">✕</button>
     </div>
 
@@ -519,6 +577,10 @@
         <button type="button" onclick="toggleAllSeasons()" style="background:none; border:none; color:var(--accent); font-size:11.5px; font-weight:700; cursor:pointer;">Tout cocher</button>
       </div>
       <div id="seasonsChipsContainer" class="seasons-chips"></div>
+      <div id="abandonedToggleBtn" class="abandoned-toggle" onclick="toggleAbandonedState()">
+        <span>🛑 Série abandonnée / Stoppée (couper le suivi)</span>
+        <span id="abandonedCheckIcon">⬜</span>
+      </div>
     </div>
 
     <div class="slider-box">
@@ -529,17 +591,18 @@
       <input type="range" id="ratingSlider" min="1" max="10" step="0.5" value="8" oninput="document.getElementById('ratingVal').textContent=this.value" />
     </div>
 
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">
-      Mots-clés : <strong>1 tap = Point fort (👍)</strong> • <strong>2 taps = Point faible (👎)</strong>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <span style="font-size:12px; color:var(--text-muted);"><strong>1 tap = 👍</strong> • <strong>2 taps = 👎</strong></span>
+      <button type="button" onclick="addCustomKeyword()" style="background:none; border:none; color:var(--accent); font-size:11.5px; font-weight:700; cursor:pointer;">+ Tag perso</button>
     </div>
     <div id="keywordsContainer"></div>
 
     <div style="margin-top:12px;">
-      <input type="text" id="workNoteInput" autocomplete="off" placeholder="Commentaire libre (optionnel)..." />
+      <input type="text" id="workNoteInput" autocomplete="off" placeholder="Ce qui t'a plu ou fait décrocher (optionnel)..." />
     </div>
 
     <div style="display:flex; gap:8px; margin-top:8px;">
-      <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen()">🔖 Mettre de côté</button>
+      <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen()">🔖 De côté</button>
       <button class="btn-primary" style="flex:2; margin-top:0;" onclick="saveWork()">Enregistrer ma note</button>
     </div>
   </div>
@@ -553,35 +616,45 @@
     "Canal+", "Paramount+", "Crunchyroll", "ADN", "Arte.tv", "MUBI", "Cinéma"
   ];
 
-  const KEYWORD_GROUPS = [
+  const BASE_KEYWORD_GROUPS = [
     {
-      name: "🎭 Narration & Écriture",
-      tags: ["Belle écriture", "Plot twist", "Rythme maîtrisé", "Fin mémorable", "Univers riche"]
+      name: "🎭 Écriture & Scénario",
+      tags: ["Belle écriture", "Plot twist", "Fin mémorable", "Dialogues ciselés", "Rythme maîtrisé", "Construction narrative"]
     },
     {
-      name: "❤️ Émotion, Peur & Psychologie",
-      tags: ["Grosse émotion", "Terrifiant", "Tension / Suspense", "Psychologie fine", "Personnages attachants"]
+      name: "❤️ Émotions & Ressenti",
+      tags: ["Grosse émotion", "Terrifiant", "Tension / Suspense", "Humour / Second degré", "Addictif", "Touchant / Poétique"]
     },
     {
-      name: "🎨 Esthétique & Technique",
-      tags: ["Direction Artistique (DA)", "Belles images / Photo", "Musique / BO", "Qualité effets spéciaux", "Mise en scène"]
+      name: "🧠 Personnages & Fond",
+      tags: ["Thème de l'œuvre", "Psychologie fine", "Personnages attachants", "Profondeur du propos", "Intensité dramatique"]
     },
     {
-      name: "✨ Singularité & Jeu",
-      tags: ["Casting / Jeu d'acteur", "Hors du commun", "Originalité", "Addictif", "Réalisation audacieuse"]
+      name: "🎨 Esthétique & Son",
+      tags: ["Claque visuelle", "Direction Artistique (DA)", "Musique / BO", "Ambiance / Atmosphère", "Décors & Costumes"]
+    },
+    {
+      name: "🎬 Réalisation & Technique",
+      tags: ["Mise en scène", "Qualité effets spéciaux", "Montage nerveux", "Réalisation audacieuse"]
+    },
+    {
+      name: "✨ Interprétation & Singularité",
+      tags: ["Casting / Jeu d'acteur", "Alchimie du duo/groupe", "Hors du commun", "Originalité", "Réconfortant / Feel-good"]
     }
   ];
 
-  const ALL_TAGS_FLAT = KEYWORD_GROUPS.flatMap(g => g.tags);
-
-  // --- CHARGEMENT SÉCURISÉ DE L'ÉTAT ---
   function loadSafeState() {
     const defaultObj = {
       tmdbKey: DEFAULT_TMDB_KEY,
+      geminiKey: "",
+      geminiInsight: "",
+      geminiLastRun: "",
       platforms: ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+"],
       works: [],
       unseen: [],
       actors: [],
+      customTags: [],
+      mutedSeasonIds: [],
       aiRecommendations: [],
       smartRecommendations: [],
       dismissed: []
@@ -592,26 +665,33 @@
       const parsed = JSON.parse(raw);
       return {
         tmdbKey: parsed.tmdbKey || DEFAULT_TMDB_KEY,
+        geminiKey: parsed.geminiKey || "",
+        geminiInsight: parsed.geminiInsight || "",
+        geminiLastRun: parsed.geminiLastRun || "",
         platforms: Array.isArray(parsed.platforms) ? parsed.platforms : defaultObj.platforms,
         works: Array.isArray(parsed.works) ? parsed.works : [],
         unseen: Array.isArray(parsed.unseen) ? parsed.unseen : [],
         actors: Array.isArray(parsed.actors) ? parsed.actors : [],
+        customTags: Array.isArray(parsed.customTags) ? parsed.customTags : [],
+        mutedSeasonIds: Array.isArray(parsed.mutedSeasonIds) ? parsed.mutedSeasonIds : [],
         aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : (Array.isArray(parsed.recommendations) ? parsed.recommendations : []),
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : []
       };
     } catch (e) {
-      console.error("Erreur lecture stockage:", e);
       return defaultObj;
     }
   }
 
   let state = loadSafeState();
+  let sessionHiddenTitles = new Set();
+  let seasonAlertsCache = [];
 
   let currentWorkDraft = null;
   let currentTagStates = {};
   let currentTotalSeasons = 0;
   let currentWatchedSeasons = [];
+  let currentAbandoned = false;
 
   let activeRecFilter = 'all';
   let activeWorkFilter = 'all';
@@ -632,7 +712,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2800);
+    setTimeout(() => t.style.display = 'none', 3200);
   }
 
   function updateHeaderStats() {
@@ -653,20 +733,202 @@
     }
   }
 
+  function openSeasonsTab() {
+    switchTab('collection');
+    const btn = document.getElementById('mode-btn-seasons');
+    setCollectionMode('seasons', btn);
+  }
+
   function setCollectionMode(mode, btn) {
     btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('catalogView').style.display = mode === 'catalog' ? 'block' : 'none';
     document.getElementById('myWorksView').style.display = mode === 'myworks' ? 'block' : 'none';
     document.getElementById('unseenView').style.display = mode === 'unseen' ? 'block' : 'none';
+    document.getElementById('seasonsView').style.display = mode === 'seasons' ? 'block' : 'none';
     if (mode === 'unseen') renderUnseen();
     if (mode === 'catalog') renderCatalogGrid();
+    if (mode === 'seasons') renderSeasonAlertsList();
   }
 
-  // --- MOTEUR DE RECOMMANDATION INTELLIGENT ---
+  // --- CONSTRUCTION DU DOSSIER ANALYTIQUE ADN ---
+  function computeQualitySignature() {
+    const tagScores = {};
+    const antiTags = {};
+
+    state.works.forEach(w => {
+      const weight = w.rating >= 9 ? 3 : w.rating >= 8 ? 2 : w.rating >= 6 ? 1 : -1;
+      (w.posTags || []).forEach(t => { tagScores[t] = (tagScores[t] || 0) + weight; });
+      (w.negTags || []).forEach(t => { antiTags[t] = (antiTags[t] || 0) + (w.abandoned ? 2 : 1); });
+    });
+
+    const topTags = Object.entries(tagScores).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const worstTags = Object.entries(antiTags).sort((a, b) => b[1] - a[1]);
+
+    return { topTags, worstTags };
+  }
+
+  function buildDNAPromptText(forDirectAPI = false) {
+    const dna = computeQualitySignature();
+    const topTagsStr = dna.topTags.slice(0, 12).map(([k, v]) => `${k} (+${v} pts)`).join(', ');
+    const worstTagsStr = dna.worstTags.map(([k, v]) => `${k} (${v}x déception)`).join(', ');
+
+    const idols = state.actors.filter(a => a.hearts === 3).map(a => a.name);
+    const loved = state.actors.filter(a => a.hearts === 2).map(a => a.name);
+    const liked = state.actors.filter(a => a.hearts === 1).map(a => a.name);
+
+    const masterpieces = state.works.filter(w => w.rating >= 8.5 && !w.abandoned).map(w =>
+      `★ ${w.title} (${w.rating}/10) | 👍 [${(w.posTags||[]).join(', ')}]${w.note ? ' | Avis: ' + w.note : ''}`
+    );
+    const likedWorks = state.works.filter(w => w.rating >= 7 && w.rating < 8.5 && !w.abandoned).map(w =>
+      `• ${w.title} (${w.rating}/10) | 👍 [${(w.posTags||[]).join(', ')}] ${(w.negTags||[]).length ? '| 👎 [' + w.negTags.join(', ') + ']' : ''}`
+    );
+    const mixedWorks = state.works.filter(w => w.rating > 5 && w.rating < 7 && !w.abandoned).map(w =>
+      `• ${w.title} (${w.rating}/10) | 👍 [${(w.posTags||[]).join(', ')}] | 👎 [${(w.negTags||[]).join(', ')}]`
+    );
+    const abandonedWorks = state.works.filter(w => w.abandoned).map(w => {
+      const sStopped = w.watchedSeasons?.length ? `arrêtée après S${Math.max(...w.watchedSeasons)}` : 'abandonnée';
+      return `🛑 ${w.title} (${w.rating}/10 - ${sStopped}) | 👎 Raisons du décrochage: [${(w.negTags||[]).join(', ')}] ${(w.posTags||[]).length ? '| 👍 Points sauvés: [' + w.posTags.join(', ') + ']' : ''}${w.note ? ' | Avis: ' + w.note : ''}`;
+    });
+    const dislikes = state.works.filter(w => w.rating <= 5 && !w.abandoned).map(w =>
+      `✕ ${w.title} (${w.rating}/10) | 👎 Déceptions: [${(w.negTags||[]).join(', ')}]${w.note ? ' | Avis: ' + w.note : ''}`
+    );
+
+    const unseenList = state.unseen.map(u => u.title);
+    const allSeen = state.works.map(w => w.title);
+
+    return `Agis comme un programmateur cinéma & séries ultra-pointu. Utilise la recherche Google pour vérifier les sorties récentes (2025-2026) et les notes presse/spectateurs réelles (Rotten Tomatoes, SensCritique) sur mes plateformes actives en France.
+Analyse finement CE QUI FAIT LA QUALITÉ D'UNE ŒUVRE À MES YEUX (qualité d'écriture, dialogues, jeu d'acteur, esthétique, émotion, rythme) et pourquoi j'abandonne certaines œuvres même dans des univers que j'aime.
+
+=== 1. SYNTHÈSE DE MES CRITÈRES D'EXIGENCE ===
+• Plateformes actives (France) : ${state.platforms.join(', ') || 'Toutes'}
+• Ce que je salue le plus (mots-clés pondérés) : ${topTagsStr || 'Non encore définis'}
+• Ce qui me fait décrocher / détester : ${worstTagsStr || 'Aucun'}
+• Acteurs IDOLES (❤️❤️❤️ - Alerte prioritaire) : ${idols.join(', ') || 'Aucun'}
+• Acteurs Valeurs sûres (❤️❤️) : ${loved.join(', ') || 'Aucun'}
+• Acteurs Intérêt (❤️) : ${liked.join(', ') || 'Aucun'}
+
+=== 2. SÉRIES ABANDONNÉES EN COURS DE ROUTE ===
+${abandonedWorks.join('\n') || 'Aucune'}
+
+=== 3. MES CHEFS-D'ŒUVRE & COUPS DE CŒUR (8.5 à 10/10) ===
+${masterpieces.join('\n') || 'Aucun encore'}
+
+=== 4. CE QUE J'AI BIEN AIMÉ (7 à 8/10) ===
+${likedWorks.join('\n') || 'Aucun encore'}
+
+=== 5. MES AVIS MITIGÉS (5.5 à 6.5/10) ===
+${mixedWorks.join('\n') || 'Aucun'}
+
+=== 6. MES DÉCEPTIONS (<= 5/10) ===
+${dislikes.join('\n') || 'Aucune'}
+
+=== 7. ŒUVRES MISES DE CÔTÉ (À remonter en priorité SI leur niveau d'écriture/réalisation colle à mon exigence) ===
+${unseenList.join(', ') || 'Aucune'}
+
+=== 8. EXCLUSIONS STRICTES (Déjà vues, abandonnées ou "Pas pour moi" - INTERDIT DE PROPOSER) ===
+${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
+
+=== FORMAT DE RÉPONSE OBLIGATOIRE ===
+Réponds UNIQUEMENT avec un objet JSON valide (sans texte avant ni après, ou dans un bloc \`\`\`json) respectant exactement cette structure :
+{
+  "insight": "Synthèse percutante en 3 phrases de ce qui définit mes goûts actuels et des pièges évités.",
+  "recommendations": [
+    {
+      "title": "Titre exact en français",
+      "originalTitle": "Exact Original English Title",
+      "year": "2026",
+      "type": "movie | tv | anime",
+      "score": 96,
+      "rtScore": "94%",
+      "scScore": "7.9/10",
+      "platform": "Plateforme exacte parmi mes abonnements en France",
+      "actors": ["Nom acteur favori si présent"],
+      "reason": "Explication précise reliant cette œuvre à mes critères d'exigence (écriture, jeu, esthétique...) et mes œuvres aimées."
+    }
+  ]
+}
+Propose exactement 8 recommandations variées (nouveautés récentes 2025-2026 + pépites méconnues + films/séries/animés selon mes goûts).`;
+  }
+
+  // --- CONNEXION DIRECTE AVEC L'API GOOGLE GEMINI + GOOGLE SEARCH GROUNDING ---
+  async function runGeminiDirectAnalysis() {
+    if (!state.geminiKey) {
+      showToast("🔑 Ajoute d'abord ta clé API Gemini dans Réglages !");
+      switchTab('sync');
+      return;
+    }
+
+    const btn = document.getElementById('geminiRunBtn');
+    const origText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "⏳ Analyse...";
+    showToast("✨ Gemini analyse ton ADN et croise avec les sorties & notes...");
+
+    const prompt = buildDNAPromptText(true);
+
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }]
+        })
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error.message || "Erreur API Gemini");
+      }
+
+      const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("Réponse Gemini non structurée.");
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      const recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : (Array.isArray(parsed) ? parsed : []);
+
+      // Enrichissement automatique avec les affiches HD et notes TMDB
+      for (let item of recs) {
+        if (state.tmdbKey) {
+          try {
+            const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
+            const tmdbData = await res.json();
+            const hit = (tmdbData.results || [])[0];
+            if (hit) {
+              if (hit.poster_path) item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
+              if (!item.originalTitle) item.originalTitle = hit.original_title || hit.original_name || item.title;
+              if (hit.vote_average) item.tmdbScore = hit.vote_average.toFixed(1);
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (parsed.insight) state.geminiInsight = parsed.insight;
+      state.geminiLastRun = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      state.aiRecommendations = recs;
+      sessionHiddenTitles.clear();
+
+      saveState();
+      renderRecommendations();
+      switchTab('foryou');
+      showToast(`✨ ${recs.length} sélections Gemini générées !`);
+    } catch (err) {
+      console.error(err);
+      alert("Erreur lors de l'analyse Gemini : " + err.message + "\n\nVérifie ta clé API dans Réglages.");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+
+  // --- MOTEUR DE RECOMMANDATION LOCAL DE SECOURS (SI PAS ENCORE LANCÉ GEMINI) ---
   async function refreshSmartRecs(manualTrigger = false) {
     if (!state.tmdbKey) return;
-    if (manualTrigger) showToast("Actualisation de tes sélections...");
+    if (manualTrigger) {
+      sessionHiddenTitles.clear();
+    }
 
     const seenTitles = new Set(state.works.map(w => (w.title || "").toLowerCase()));
     const dismissedSet = new Set(state.dismissed.map(d => (d || "").toLowerCase()));
@@ -677,7 +939,7 @@
 
     try {
       const topWorks = [...state.works]
-        .filter(w => w.rating >= 7.5 && w.tmdbId)
+        .filter(w => w.rating >= 7.5 && w.tmdbId && !w.abandoned)
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 5);
 
@@ -686,7 +948,7 @@
           const mediaEndpoint = w.type === 'movie' ? 'movie' : 'tv';
           const res = await fetch(`https://api.themoviedb.org/3/${mediaEndpoint}/${w.tmdbId}/recommendations?api_key=${state.tmdbKey}&language=fr-FR&page=1`);
           const data = await res.json();
-          (data.results || []).slice(0, 8).forEach(item => {
+          (data.results || []).slice(0, 6).forEach(item => {
             const title = item.title || item.name;
             if (!title || !item.poster_path) return;
             const key = title.toLowerCase();
@@ -695,25 +957,23 @@
             const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
             const type = isAnime ? 'anime' : (item.media_type || mediaEndpoint);
             const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+            const tmdbScore = item.vote_average ? item.vote_average.toFixed(1) : null;
             const isInRadar = Boolean(unseenMap[key]);
 
             if (!candidates.has(key)) {
               candidates.set(key, {
                 tmdbId: item.id,
                 title,
+                originalTitle: item.original_title || item.original_name || title,
                 year: date,
                 type,
+                tmdbScore,
                 score: Math.min(98, Math.round(82 + (item.vote_average || 7) * 1.5 + (isInRadar ? 5 : 0))),
                 poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
                 source: isInRadar ? 'radar' : 'auto',
-                reason: isInRadar
-                  ? `Mis de côté + proche de "${w.title}" (${w.rating}/10).`
-                  : `Parce que tu as noté "${w.title}" ${w.rating}/10 (${(w.posTags || []).slice(0, 2).join(', ') || 'coup de cœur'}).`,
+                reason: `Proche de "${w.title}" (${w.rating}/10).`,
                 actors: []
               });
-            } else {
-              const existing = candidates.get(key);
-              existing.score = Math.min(99, existing.score + 3);
             }
           });
         } catch (err) {}
@@ -722,7 +982,7 @@
       const priorityActors = [...state.actors]
         .filter(a => a.hearts >= 2 && a.id)
         .sort((a, b) => b.hearts - a.hearts)
-        .slice(0, 6);
+        .slice(0, 5);
 
       for (const actor of priorityActors) {
         try {
@@ -731,7 +991,7 @@
           const bestCredits = (data.cast || [])
             .filter(c => c.poster_path && (c.vote_count || 0) > 120)
             .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-            .slice(0, 5);
+            .slice(0, 4);
 
           bestCredits.forEach(item => {
             const title = item.title || item.name;
@@ -742,70 +1002,46 @@
             const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
             const type = isAnime ? 'anime' : item.media_type;
             const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-            const isInRadar = Boolean(unseenMap[key]);
+            const tmdbScore = item.vote_average ? item.vote_average.toFixed(1) : null;
 
-            if (candidates.has(key)) {
-              const existing = candidates.get(key);
-              if (!existing.actors.includes(actor.name)) existing.actors.push(actor.name);
-              existing.score = Math.min(99, existing.score + (actor.hearts === 3 ? 6 : 3));
-            } else {
+            if (!candidates.has(key)) {
               candidates.set(key, {
                 tmdbId: item.id,
                 title,
+                originalTitle: item.original_title || item.original_name || title,
                 year: date,
                 type,
+                tmdbScore,
                 score: actor.hearts === 3 ? 95 : 89,
                 poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
-                source: isInRadar ? 'radar' : 'auto',
+                source: unseenMap[key] ? 'radar' : 'auto',
                 actors: [actor.name],
-                reason: `${actor.hearts === 3 ? 'Avec ton idole' : 'Avec'} ${actor.name}${isInRadar ? ' (déjà dans ta liste de côté)' : ''}.`
+                reason: `${actor.hearts === 3 ? 'Avec ton idole' : 'Avec'} ${actor.name}.`
               });
             }
           });
         } catch (err) {}
       }
 
-      if (candidates.size < 6) {
-        const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR`);
-        const data = await res.json();
-        (data.results || []).filter(i => i.poster_path && (i.media_type === 'movie' || i.media_type === 'tv')).forEach(item => {
-          const title = item.title || item.name;
-          if (!title) return;
-          const key = title.toLowerCase();
-          if (seenTitles.has(key) || dismissedSet.has(key) || candidates.has(key)) return;
-          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
-          candidates.set(key, {
-            tmdbId: item.id,
-            title,
-            year: (item.release_date || item.first_air_date || "").slice(0, 4),
-            type: isAnime ? 'anime' : item.media_type,
-            score: 84,
-            poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
-            source: unseenMap[key] ? 'radar' : 'auto',
-            actors: [],
-            reason: state.works.length
-              ? "Tendance actuelle sélectionnée pour compléter tes découvertes."
-              : "Tendance de la semaine — note quelques œuvres pour personnaliser cet onglet à 100 % !"
-          });
-        });
-      }
-
       state.smartRecommendations = Array.from(candidates.values())
         .sort((a, b) => b.score - a.score)
-        .slice(0, 18);
+        .slice(0, 15);
 
       saveState();
       renderRecommendations();
-      if (manualTrigger) showToast(`✨ ${state.smartRecommendations.length} propositions à jour !`);
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) {}
   }
 
+  // --- RADAR NOUVELLES SAISONS DÉTACHÉ ---
   async function checkNewSeasonsRadar() {
     if (!state.tmdbKey) return;
     const alerts = [];
-    const trackedSeries = state.works.filter(w => (w.type === 'tv' || w.type === 'anime') && w.tmdbId && w.rating >= 6.5);
+    const trackedSeries = state.works.filter(w =>
+      (w.type === 'tv' || w.type === 'anime') &&
+      w.tmdbId &&
+      !w.abandoned &&
+      w.rating >= 6.5
+    );
 
     for (const s of trackedSeries) {
       try {
@@ -820,36 +1056,78 @@
           const unwatched = airedSeasons.filter(sec => !watched.includes(sec.season_number));
           if (unwatched.length > 0) {
             const nextNum = unwatched[0].season_number;
+            const isMuted = state.mutedSeasonIds.includes(s.id);
             alerts.push({
               workId: s.id,
               title: s.title,
               poster: s.poster,
               nextSeason: nextNum,
               totalAired: maxAired,
-              watchedCount: watched.length
+              watchedCount: watched.length,
+              isMuted
             });
           }
         }
       } catch (e) {}
     }
 
-    saveState();
-    const box = document.getElementById('seasonAlertsContainer');
-    if (!alerts.length) { box.innerHTML = ""; return; }
+    seasonAlertsCache = alerts;
+    const activeCount = alerts.filter(a => !a.isMuted).length;
 
-    box.innerHTML = alerts.map(a => `
-      <div class="season-alert">
-        <img src="${a.poster || 'https://via.placeholder.com/50x75?text=📺'}" />
-        <div style="flex:1;">
-          <div style="font-size:11px; font-weight:800; color:var(--accent); text-transform:uppercase;">🔔 Suite disponible</div>
-          <div style="font-size:14px; font-weight:700;">${a.title} — Saison ${a.nextSeason}</div>
-          <div style="font-size:11.5px; color:var(--text-muted);">Tu as coché ${a.watchedCount} saison(s) sur ${a.totalAired} sortie(s).</div>
+    document.getElementById('bellCount').textContent = activeCount;
+    document.getElementById('countSeasonsAlerts').textContent = activeCount;
+    const bellBtn = document.getElementById('headerBellBtn');
+    if (activeCount > 0) bellBtn.classList.add('has-alerts');
+    else bellBtn.classList.remove('has-alerts');
+
+    saveState();
+    renderSeasonAlertsList();
+  }
+
+  function toggleMuteSeasonAlert(workId) {
+    if (state.mutedSeasonIds.includes(workId)) {
+      state.mutedSeasonIds = state.mutedSeasonIds.filter(id => id !== workId);
+      showToast("🔔 Rappel réactivé");
+    } else {
+      state.mutedSeasonIds.push(workId);
+      showToast("🔕 Rappel masqué pour cette série");
+    }
+    saveState();
+    checkNewSeasonsRadar();
+  }
+
+  function renderSeasonAlertsList() {
+    const box = document.getElementById('seasonAlertsList');
+    if (!seasonAlertsCache.length) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">
+        Toutes tes séries actives sont à jour !
+      </div>`;
+      return;
+    }
+
+    box.innerHTML = seasonAlertsCache.map(a => `
+      <div class="work-item" style="${a.isMuted ? 'opacity:0.55;' : 'border-color:rgba(245,158,11,0.4);'}">
+        <img src="${a.poster || 'https://via.placeholder.com/60x90?text=📺'}" />
+        <div class="work-meta">
+          <div style="font-size:10px; font-weight:800; color:${a.isMuted ? 'var(--text-muted)' : 'var(--accent)'}; text-transform:uppercase;">
+            ${a.isMuted ? '🔕 Rappel masqué' : `🔔 Saison ${a.nextSeason} disponible`}
+          </div>
+          <h4>${a.title}</h4>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+            ${a.watchedCount} saison(s) cochée(s) sur ${a.totalAired} sortie(s)
+          </div>
         </div>
-        <button class="pill active" onclick="openEditWork(${a.workId})" style="font-size:11px;">Mettre à jour</button>
+        <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+          <button class="pill active" onclick="openEditWork(${a.workId})" style="font-size:11px; padding:5px 10px;">Saisons</button>
+          <button onclick="toggleMuteSeasonAlert(${a.workId})" style="background:none; border:none; color:var(--text-muted); font-size:11px; cursor:pointer;">
+            ${a.isMuted ? '🔔 Réactiver' : '🔕 Retirer'}
+          </button>
+        </div>
       </div>
     `).join('');
   }
 
+  // --- CATALOGUE RAPIDE ---
   async function loadCatalogCategory(cat, btn = null) {
     catalogCategory = cat;
     catalogPage = 1;
@@ -868,7 +1146,7 @@
 
   async function fetchCatalogPage() {
     const grid = document.getElementById('catalogGrid');
-    if (catalogPage === 1) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Chargement des nouveautés à noter...</div>`;
+    if (catalogPage === 1) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Chargement...</div>`;
 
     let url = "";
     if (catalogCategory === 'trending') {
@@ -890,14 +1168,17 @@
         .filter(i => (i.media_type === 'movie' || i.media_type === 'tv' || !i.media_type) && i.poster_path)
         .map(item => {
           const title = item.title || item.name;
+          const originalTitle = item.original_title || item.original_name || title;
           const date = (item.release_date || item.first_air_date || "").slice(0, 4);
           const isAnime = catalogCategory === 'anime' || ((item.genre_ids || []).includes(16) && item.original_language === 'ja');
           const type = isAnime ? 'anime' : (item.media_type || (catalogCategory === 'top_movie' ? 'movie' : 'tv'));
           return {
             tmdbId: item.id,
             title,
+            originalTitle,
             year: date,
             type,
+            tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
           };
         })
@@ -924,13 +1205,16 @@
         .filter(i => (i.media_type === 'movie' || i.media_type === 'tv') && i.poster_path)
         .map(item => {
           const title = item.title || item.name;
+          const originalTitle = item.original_title || item.original_name || title;
           const date = (item.release_date || item.first_air_date || "").slice(0, 4);
           const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
           return {
             tmdbId: item.id,
             title,
+            originalTitle,
             year: date,
             type: isAnime ? 'anime' : item.media_type,
+            tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
           };
         });
@@ -971,12 +1255,13 @@
           <div class="cat-poster-wrap" onclick="openAddFromCatalog(${item.originalIdx})">
             <img src="${item.poster}" loading="lazy" />
             <span class="cat-badge">${typeLabel}</span>
+            ${item.tmdbScore ? `<span class="cat-score">⭐ ${item.tmdbScore}</span>` : ''}
           </div>
           <div class="cat-body">
             <div class="cat-title">${item.title}</div>
             <div class="cat-actions">
               <button class="cat-btn-rate" onclick="openAddFromCatalog(${item.originalIdx})">+ Noter</button>
-              <button class="cat-btn-unseen" onclick="toggleUnseenFromCatalog(${item.originalIdx})" title="Mettre de côté / Pas encore vu">🔖</button>
+              <button class="cat-btn-unseen" onclick="toggleUnseenFromCatalog(${item.originalIdx})" title="Mettre de côté">🔖</button>
             </div>
           </div>
         </div>
@@ -1001,7 +1286,6 @@
     ];
     saveState();
     renderCatalogGrid();
-    refreshSmartRecs(false);
     showToast(`🔖 "${item.title}" mis de côté !`);
   }
 
@@ -1009,7 +1293,7 @@
     const list = document.getElementById('unseenList');
     if (!state.unseen.length) {
       list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">
-        Aucune œuvre mise de côté.<br>Utilise le bouton <strong>🔖 Mettre de côté</strong> dans "Pour Toi" ou dans le catalogue !
+        Aucune œuvre mise de côté.
       </div>`;
       return;
     }
@@ -1018,7 +1302,7 @@
         <img src="${u.poster || 'https://via.placeholder.com/60x90?text=🔖'}" />
         <div class="work-meta">
           <h4>${u.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${u.year || ''}</span></h4>
-          <div style="font-size:11px; color:#60A5FA; margin-top:3px;">Mis de côté • Actif dans ton radar</div>
+          <div style="font-size:11px; color:#60A5FA; margin-top:3px;">Mis de côté • Analysé par Gemini</div>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="pill active" onclick="rateFromUnseen(${idx})" style="font-size:11px;">Noter</button>
@@ -1051,6 +1335,7 @@
       </div>`;
     }).join('');
     document.getElementById('tmdbKeyInput').value = state.tmdbKey || "";
+    document.getElementById('geminiKeyInput').value = state.geminiKey || "";
   }
 
   function togglePlatform(p) {
@@ -1069,6 +1354,12 @@
     showToast("Clé TMDB enregistrée !");
   }
 
+  function saveGeminiKey(val) {
+    state.geminiKey = val.trim();
+    saveState();
+    showToast("✨ Clé API Gemini enregistrée !");
+  }
+
   let workSearchTimer;
   function searchWorksTMDB(query) {
     clearTimeout(workSearchTimer);
@@ -1082,11 +1373,12 @@
         const items = (data.results || []).filter(i => i.media_type === 'movie' || i.media_type === 'tv').slice(0, 6);
         box.innerHTML = items.map(item => {
           const title = item.title || item.name;
+          const originalTitle = item.original_title || item.original_name || title;
           const date = (item.release_date || item.first_air_date || "").slice(0, 4);
           const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
           const type = isAnime ? 'anime' : item.media_type;
           const poster = item.poster_path ? `https://image.tmdb.org/t/p/w200${item.poster_path}` : '';
-          const payload = JSON.stringify({ tmdbId: item.id, title, year: date, type, poster }).replace(/'/g, "&apos;");
+          const payload = JSON.stringify({ tmdbId: item.id, title, originalTitle, year: date, type, poster }).replace(/'/g, "&apos;");
           return `<div class="ac-item" onclick='selectWorkDraft(${payload})'>
             <img src="${poster || 'https://via.placeholder.com/40x60?text=?'}" />
             <div>
@@ -1111,12 +1403,32 @@
     document.getElementById('previewMeta').textContent = obj.year || 'Fiche sélectionnée';
     document.getElementById('workTypeSelect').value = obj.type || 'movie';
 
+    currentAbandoned = existingWork ? Boolean(existingWork.abandoned) : false;
+    updateAbandonedUI();
+
     if (obj.type === 'tv' || obj.type === 'anime') {
       await loadSeasonsForDraft(obj.tmdbId, existingWork ? existingWork.watchedSeasons : null);
     } else {
       document.getElementById('seasonsPickerBox').style.display = 'none';
       currentTotalSeasons = 0;
       currentWatchedSeasons = [];
+    }
+  }
+
+  function toggleAbandonedState() {
+    currentAbandoned = !currentAbandoned;
+    updateAbandonedUI();
+  }
+
+  function updateAbandonedUI() {
+    const btn = document.getElementById('abandonedToggleBtn');
+    const icon = document.getElementById('abandonedCheckIcon');
+    if (currentAbandoned) {
+      btn.classList.add('active');
+      icon.textContent = '🛑 OUI';
+    } else {
+      btn.classList.remove('active');
+      icon.textContent = '⬜';
     }
   }
 
@@ -1187,13 +1499,37 @@
     renderSeasonsPicker();
   }
 
+  function getAllGroupsWithCustom() {
+    const groups = [...BASE_KEYWORD_GROUPS];
+    if (state.customTags && state.customTags.length > 0) {
+      groups.push({ name: "🏷️ Mes Tags Persos", tags: state.customTags });
+    }
+    return groups;
+  }
+
+  function addCustomKeyword() {
+    const name = prompt("Nom du nouveau mot-clé personnalisé :");
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    if (!state.customTags.includes(clean)) {
+      state.customTags.push(clean);
+      saveState();
+    }
+    currentTagStates[clean] = 'pos';
+    renderKeywordSelector();
+  }
+
   function renderKeywordSelector() {
+    const groups = getAllGroupsWithCustom();
+    const flat = groups.flatMap(g => g.tags);
+    window._currentFlatTags = flat;
+
     const container = document.getElementById('keywordsContainer');
-    container.innerHTML = KEYWORD_GROUPS.map(g => `
+    container.innerHTML = groups.map(g => `
       <div class="tag-group-title">${g.name}</div>
       <div class="tags-wrap">
         ${g.tags.map(tag => {
-          const idx = ALL_TAGS_FLAT.indexOf(tag);
+          const idx = flat.indexOf(tag);
           const st = currentTagStates[tag];
           const cls = st === 'pos' ? 'pos' : st === 'neg' ? 'neg' : '';
           const prefix = st === 'pos' ? '👍 ' : st === 'neg' ? '👎 ' : '';
@@ -1204,7 +1540,7 @@
   }
 
   function cycleTagByIndex(idx) {
-    const tag = ALL_TAGS_FLAT[idx];
+    const tag = (window._currentFlatTags || [])[idx];
     if (!tag) return;
     if (!currentTagStates[tag]) currentTagStates[tag] = 'pos';
     else if (currentTagStates[tag] === 'pos') currentTagStates[tag] = 'neg';
@@ -1217,6 +1553,8 @@
     currentTagStates = {};
     currentTotalSeasons = 0;
     currentWatchedSeasons = [];
+    currentAbandoned = false;
+    updateAbandonedUI();
     document.getElementById('workSearchInput').value = prefillTitle;
     document.getElementById('workNoteInput').value = "";
     document.getElementById('ratingSlider').value = 8;
@@ -1259,7 +1597,6 @@
     saveState();
     closeAddModal();
     renderCatalogGrid();
-    refreshSmartRecs(false);
     showToast(`🔖 "${obj.title}" mis de côté !`);
   }
 
@@ -1275,12 +1612,14 @@
       id: Date.now(),
       tmdbId: currentWorkDraft ? currentWorkDraft.tmdbId : null,
       title: currentWorkDraft ? currentWorkDraft.title : rawTitle,
+      originalTitle: currentWorkDraft ? (currentWorkDraft.originalTitle || currentWorkDraft.title) : rawTitle,
       year: currentWorkDraft ? currentWorkDraft.year : "",
       type,
       poster: currentWorkDraft ? currentWorkDraft.poster : "",
       rating: parseFloat(document.getElementById('ratingSlider').value),
       posTags,
       negTags,
+      abandoned: (type === 'tv' || type === 'anime') ? currentAbandoned : false,
       totalSeasons: (type === 'tv' || type === 'anime') ? currentTotalSeasons : 0,
       watchedSeasons: (type === 'tv' || type === 'anime') ? [...currentWatchedSeasons] : [],
       note: document.getElementById('workNoteInput').value.trim(),
@@ -1298,9 +1637,9 @@
     renderWorks();
     renderCatalogGrid();
     renderUnseen();
-    showToast(`"${work.title}" enregistré (${work.rating}/10) !`);
+    renderRecommendations();
+    showToast(work.abandoned ? `🛑 "${work.title}" marqué comme abandonné` : `"${work.title}" enregistré (${work.rating}/10) !`);
 
-    await refreshSmartRecs(false);
     await checkNewSeasonsRadar();
   }
 
@@ -1323,12 +1662,13 @@
   function renderWorks() {
     const list = document.getElementById('worksList');
     let filtered = state.works;
-    if (activeWorkFilter === 'top') filtered = filtered.filter(w => w.rating >= 8);
+    if (activeWorkFilter === 'top') filtered = filtered.filter(w => w.rating >= 8 && !w.abandoned);
+    else if (activeWorkFilter === 'dropped') filtered = filtered.filter(w => w.abandoned);
     else if (activeWorkFilter !== 'all') filtered = filtered.filter(w => w.type === activeWorkFilter);
 
     if (!filtered.length) {
       list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:32px 16px;">
-        Aucune œuvre dans cette catégorie.<br>Utilise <strong>⚡ À noter</strong> ou le bouton <strong>+</strong> !
+        Aucune œuvre dans cette catégorie.
       </div>`;
       return;
     }
@@ -1336,12 +1676,14 @@
     list.innerHTML = filtered.map(w => {
       const seasonBadge = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons && w.watchedSeasons.length
         ? `<span class="mini-tag season">📺 S${w.watchedSeasons.join(', S')}</span>` : '';
+      const droppedBadge = w.abandoned ? `<span class="mini-tag dropped">🛑 Abandonnée</span>` : '';
       return `
-      <div class="work-item">
+      <div class="work-item" style="${w.abandoned ? 'border-color:rgba(239,68,68,0.3);' : ''}">
         <img src="${w.poster || 'https://via.placeholder.com/60x90?text=🎬'}" />
         <div class="work-meta">
           <h4>${w.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${w.year || ''}</span></h4>
           <div class="work-tags-mini">
+            ${droppedBadge}
             ${seasonBadge}
             ${(w.posTags || []).map(t => `<span class="mini-tag pos">👍 ${t}</span>`).join('')}
             ${(w.negTags || []).map(t => `<span class="mini-tag neg">👎 ${t}</span>`).join('')}
@@ -1397,7 +1739,6 @@
     state.actors.unshift(actor);
     saveState();
     renderActors();
-    refreshSmartRecs(false);
     showToast(`${actor.name} ajouté !`);
   }
 
@@ -1407,7 +1748,6 @@
     actor.hearts = (actor.hearts === level) ? 0 : level;
     saveState();
     renderActors();
-    refreshSmartRecs(false);
   }
 
   function removeActor(id) {
@@ -1468,7 +1808,7 @@
     state.aiRecommendations.forEach(r => {
       if (!r || !r.title) return;
       const k = r.title.toLowerCase();
-      if (!seen.has(k)) {
+      if (!seen.has(k) && !sessionHiddenTitles.has(k)) {
         seen.add(k);
         combined.push({ ...r, isAI: true });
       }
@@ -1477,12 +1817,18 @@
     state.smartRecommendations.forEach(r => {
       if (!r || !r.title) return;
       const k = r.title.toLowerCase();
-      if (!seen.has(k)) {
+      if (!seen.has(k) && !sessionHiddenTitles.has(k)) {
         seen.add(k);
         combined.push({ ...r, isAI: false });
       }
     });
     return combined;
+  }
+
+  function hideRecTemporarily(title) {
+    sessionHiddenTitles.add(title.toLowerCase());
+    renderRecommendations();
+    showToast(`Masqué temporairement`);
   }
 
   function saveRecForLater(title) {
@@ -1493,6 +1839,7 @@
         {
           tmdbId: rec.tmdbId || null,
           title: rec.title,
+          originalTitle: rec.originalTitle || rec.title,
           year: rec.year || "",
           type: rec.type || "movie",
           poster: rec.poster || "",
@@ -1516,13 +1863,23 @@
     state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
     saveState();
     renderRecommendations();
-    showToast(`✕ "${title}" retiré ("Pas pour moi")`);
-    if (getCombinedRecommendations().length < 4) {
-      refreshSmartRecs(false);
-    }
+    showToast(`👎 "${title}" exclu définitivement`);
   }
 
   function renderRecommendations() {
+    const insightBox = document.getElementById('geminiInsightContainer');
+    if (state.geminiInsight) {
+      insightBox.innerHTML = `<div class="gemini-insight-box">
+        <div class="gemini-insight-head">
+          <span>✨ Analyse Gemini de ton ADN</span>
+          <span>${state.geminiLastRun || ''}</span>
+        </div>
+        <div>${state.geminiInsight}</div>
+      </div>`;
+    } else {
+      insightBox.innerHTML = "";
+    }
+
     const container = document.getElementById('recommendationsList');
     let list = getCombinedRecommendations();
     if (activeRecFilter !== 'all') list = list.filter(r => r.type === activeRecFilter);
@@ -1530,32 +1887,38 @@
     if (!list.length) {
       container.innerHTML = `<div class="card" style="text-align:center; padding:32px 16px;">
         <div style="font-size:28px; margin-bottom:8px;">✨</div>
-        <strong>Toutes tes propositions actuelles ont été triées !</strong>
+        <strong>Prêt pour tes sélections Gemini</strong>
         <p style="font-size:13px; color:var(--text-muted); margin:8px 0 14px;">
-          Actualise le radar pour charger de nouvelles suggestions basées sur tes dernières notes.
+          Appuie sur <strong>✨ Lancer Gemini</strong> pour analyser tes notes, croiser avec les nouveautés et notes presse/spectateurs, et remplir cet onglet.
         </p>
-        <button class="btn-primary" onclick="refreshSmartRecs(true)">🔄 Générer de nouvelles propositions</button>
+        <button class="btn-primary" style="background: linear-gradient(135deg, #6366F1, #8B5CF6); color:#fff;" onclick="runGeminiDirectAnalysis()">✨ Générer mes sélections avec Gemini</button>
       </div>`;
       return;
     }
 
     container.innerHTML = list.map(r => {
-      const q = encodeURIComponent(r.title);
+      const qFr = encodeURIComponent(r.title);
+      const qOrig = encodeURIComponent(r.originalTitle || r.title);
       const safeTitle = r.title.replace(/'/g, "\\'");
-      const rtUrl = `https://www.rottentomatoes.com/search?search=${q}`;
-      const scUrl = `https://www.senscritique.com/recherche?query=${q}`;
-      const ytUrl = `https://www.youtube.com/results?search_query=${q}+bande+annonce+vf`;
-      const castUrl = `https://www.google.com/search?q=${q}+casting`;
+
+      const rtUrl = `https://www.rottentomatoes.com/search?search=${qOrig}`;
+      const scUrl = `https://www.senscritique.com/recherche?query=${qFr}`;
+      const ytUrl = `https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf`;
+      const castUrl = `https://www.google.com/search?q=${qFr}+casting`;
       const typeLabel = r.type === 'anime' ? 'Animé' : r.type === 'tv' ? 'Série' : 'Film';
 
       return `<div class="rec-card">
+        <button class="rec-temp-close" onclick="hideRecTemporarily('${safeTitle}')" title="Retirer temporairement">✕</button>
         <div class="rec-top">
           <img class="rec-poster" src="${r.poster || 'https://via.placeholder.com/100x150?text=🎬'}" />
           <div class="rec-info">
             <div class="rec-badges">
-              <span class="badge badge-score">${r.score || 92}% Affinité</span>
-              ${r.isAI ? `<span class="badge badge-ai">🤖 Gemini / Muse</span>` : ''}
-              ${r.source === 'radar' ? `<span class="badge badge-radar">🔖 Mis de côté</span>` : ''}
+              <span class="badge badge-score">${r.score || 92}% ADN</span>
+              ${r.tmdbScore ? `<span class="badge badge-tmdb">⭐ TMDB ${r.tmdbScore}/10</span>` : ''}
+              ${r.rtScore ? `<span class="badge badge-tmdb">🍅 ${r.rtScore}</span>` : ''}
+              ${r.scScore ? `<span class="badge badge-tmdb">🎬 SC ${r.scScore}</span>` : ''}
+              ${r.isAI ? `<span class="badge badge-ai">✨ Gemini</span>` : ''}
+              ${r.source === 'radar' ? `<span class="badge badge-radar">🔖 De côté</span>` : ''}
               <span class="badge badge-type">${typeLabel} ${r.year ? '• ' + r.year : ''}</span>
               ${r.platform ? `<span class="badge badge-plat">${r.platform}</span>` : ''}
             </div>
@@ -1565,130 +1928,60 @@
           </div>
         </div>
         <div class="rec-links">
-          <a class="ext-link" href="${rtUrl}" target="_blank">🍅 Rotten Tomatoes</a>
+          <a class="ext-link" href="${rtUrl}" target="_blank">🍅 Rotten (${r.originalTitle && r.originalTitle !== r.title ? r.originalTitle : 'VO'})</a>
           <a class="ext-link" href="${scUrl}" target="_blank">🎬 SensCritique</a>
           <a class="ext-link" href="${ytUrl}" target="_blank">▶️ Bande-annonce</a>
           <a class="ext-link" href="${castUrl}" target="_blank">👥 Casting Google</a>
         </div>
         <div class="rec-actions">
           <button class="btn-seen" onclick="openAddModal('${safeTitle}')">✓ Déjà vu / Noter</button>
-          <button class="btn-later" onclick="saveRecForLater('${safeTitle}')">🔖 Mettre de côté</button>
-          <button class="btn-dismiss" onclick="dismissRec('${safeTitle}')">✕ Pas pour moi</button>
+          <button class="btn-later" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
+          <button class="btn-dismiss" onclick="dismissRec('${safeTitle}')">👎 Pas pour moi</button>
         </div>
       </div>`;
     }).join('');
   }
 
   function copyDNAPrompt() {
-    const tagScores = {};
-    const antiTags = {};
-
-    state.works.forEach(w => {
-      const weight = w.rating >= 9 ? 3 : w.rating >= 8 ? 2 : w.rating >= 6 ? 1 : -1;
-      (w.posTags || []).forEach(t => { tagScores[t] = (tagScores[t] || 0) + weight; });
-      (w.negTags || []).forEach(t => { antiTags[t] = (antiTags[t] || 0) + 1; });
-    });
-
-    const topTags = Object.entries(tagScores)
-      .filter(([, v]) => v > 0)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 7)
-      .map(([k, v]) => `${k} (+${v} pts)`);
-
-    const worstTags = Object.entries(antiTags)
-      .sort((a, b) => b[1] - a[1])
-      .map(([k, v]) => `${k} (${v}x)`);
-
-    const idols = state.actors.filter(a => a.hearts === 3).map(a => a.name);
-    const loved = state.actors.filter(a => a.hearts === 2).map(a => a.name);
-    const liked = state.actors.filter(a => a.hearts === 1).map(a => a.name);
-
-    const favorites = state.works.filter(w => w.rating >= 8).map(w => {
-      const sInfo = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons?.length
-        ? ` | Saisons vues: S${w.watchedSeasons.join(', S')}/${w.totalSeasons || '?'}` : '';
-      return `${w.title} (${w.rating}/10${sInfo} - [${(w.posTags||[]).join(', ')}])`;
-    });
-
-    const dislikes = state.works.filter(w => w.rating <= 5).map(w => `${w.title} (${w.rating}/10 - Déceptions: [${(w.negTags||[]).join(', ')}])`);
-    const unseenList = state.unseen.map(u => u.title);
-    const allSeen = state.works.map(w => w.title);
-
-    const prompt = `Analyse mon profil CinéADN ci-dessous et propose-moi 8 recommandations ultra-ciblées (mix de pépites méconnues, valeurs sûres, suites de séries et nouveautés récentes) disponibles sur mes plateformes actives en France.
-
-=== MON PROFIL ADN ===
-• Plateformes actives (France) : ${state.platforms.join(', ') || 'Toutes'}
-• Critères ADN dominants : ${topTags.join(', ') || 'Non encore définis'}
-• Critères repoussoirs : ${worstTags.join(', ') || 'Aucun'}
-• Acteurs IDOLES (❤️❤️❤️ - Alerte prioritaire) : ${idols.join(', ') || 'Aucun'}
-• Acteurs Valeurs sûres (❤️❤️) : ${loved.join(', ') || 'Aucun'}
-• Acteurs Intérêt (❤️) : ${liked.join(', ') || 'Aucun'}
-
-=== MES COUPS DE CŒUR (8-10/10) ===
-${favorites.join('\n') || 'Aucun encore'}
-
-=== ŒUVRES MISES DE CÔTÉ / PAS ENCORE VUES (À recommander en priorité SI elles matchent avec mes goûts) ===
-${unseenList.join(', ') || 'Aucune'}
-
-=== MES DÉCEPTIONS (<= 5/10) ===
-${dislikes.join('\n') || 'Aucune'}
-
-=== EXCLUSIONS STRICTES (Déjà notés ou "Pas pour moi" - NE PAS PROPOSER) ===
-${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
-
-=== FORMAT DE RÉPONSE OBLIGATOIRE ===
-1. Fais-moi d'abord une analyse synthétique de mes goûts et signale si une série que j'aime a une nouvelle saison sortie.
-2. Termine IMPÉRATIVEMENT par un bloc de code JSON valide (entre \`\`\`json et \`\`\`) respectant strictement cette structure pour que je puisse l'importer dans mon application :
-\`\`\`json
-[
-  {
-    "title": "Titre exact en français",
-    "year": "2025",
-    "type": "movie | tv | anime",
-    "score": 96,
-    "platform": "Plateforme exacte parmi mes abonnements",
-    "actors": ["Nom acteur favori si présent"],
-    "reason": "Explication personnalisée reliée à mes mots-clés et œuvres aimées."
-  }
-]
-\`\`\``;
-
+    const prompt = buildDNAPromptText(false);
     navigator.clipboard.writeText(prompt).then(() => {
-      showToast("✅ Profil ADN copié ! Colle-le dans Gemini ou Muse.");
+      showToast("✅ Profil ADN complet copié !");
     });
   }
 
   async function importAIRecommendations() {
     const raw = document.getElementById('aiJsonInput').value.trim();
-    if (!raw) { showToast("Colle d'abord le JSON de l'IA !"); return; }
+    if (!raw) { showToast("Colle d'abord le JSON !"); return; }
 
     try {
-      const match = raw.match(/\[[\s\S]*\]/);
+      const match = raw.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
       const parsed = JSON.parse(match ? match[0] : raw);
-      if (!Array.isArray(parsed)) throw new Error("Format invalide");
+      const recs = Array.isArray(parsed.recommendations) ? parsed.recommendations : (Array.isArray(parsed) ? parsed : []);
 
-      showToast("Récupération des affiches HD...");
-
-      for (let item of parsed) {
+      for (let item of recs) {
         if (state.tmdbKey && !item.poster) {
           try {
             const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
             const data = await res.json();
             const hit = (data.results || [])[0];
-            if (hit && hit.poster_path) {
-              item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
+            if (hit) {
+              if (hit.poster_path) item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
+              if (!item.originalTitle) item.originalTitle = hit.original_title || hit.original_name || item.title;
+              if (!item.tmdbScore && hit.vote_average) item.tmdbScore = hit.vote_average.toFixed(1);
             }
           } catch (e) {}
         }
       }
 
-      state.aiRecommendations = parsed;
+      if (parsed.insight) state.geminiInsight = parsed.insight;
+      state.aiRecommendations = recs;
       saveState();
       document.getElementById('aiJsonInput').value = "";
       renderRecommendations();
       switchTab('foryou');
-      showToast(`✨ ${parsed.length} recommandations IA chargées !`);
+      showToast(`✨ ${recs.length} recommandations chargées !`);
     } catch (e) {
-      alert("Le format collé n'est pas un JSON valide. Copie bien le bloc ```json ... ``` envoyé par Gemini ou Muse.");
+      alert("Format JSON invalide.");
     }
   }
 
@@ -1710,6 +2003,8 @@ ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
         state = JSON.parse(e.target.result);
         if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
         if (!state.unseen) state.unseen = [];
+        if (!state.customTags) state.customTags = [];
+        if (!state.mutedSeasonIds) state.mutedSeasonIds = [];
         if (!state.aiRecommendations) state.aiRecommendations = [];
         if (!state.smartRecommendations) state.smartRecommendations = [];
         saveState();
@@ -1726,7 +2021,9 @@ ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
     renderRecommendations();
     renderWorks();
     renderActors();
-    refreshSmartRecs(false);
+    if (!state.aiRecommendations.length && !state.smartRecommendations.length) {
+      refreshSmartRecs(false);
+    }
     checkNewSeasonsRadar();
   }
 
