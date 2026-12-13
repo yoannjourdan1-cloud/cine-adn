@@ -1220,8 +1220,32 @@
   }
   // --- FICHE DÉTAILLÉE AU CLIC SUR L'AFFICHE ---
   let detailItem=null, detailContext='', detailRef=null, detailToken=0, detailHistoryPushed=false;
+  let currentTrailerKey='';
+  // Arrête et décharge complètement tout média intégré de la fiche.
+  // Masquer la fiche ne suffit pas : une iframe YouTube en display:none
+  // continue de jouer en audio. On la retire donc du DOM.
+  function stopDetailMedia(){
+    document.querySelectorAll('#detailModal iframe, #detailModal video, #detailModal audio').forEach(el=>{
+      try{
+        if(el.tagName==='IFRAME') el.src='about:blank';
+        else { el.pause(); el.removeAttribute('src'); el.load(); }
+      }catch(e){}
+      el.remove();
+    });
+    const box=document.getElementById('trailerBox');
+    if(box&&currentTrailerKey){
+      const key=currentTrailerKey;
+      box.innerHTML=`<button class="trailer-play" onclick="playTrailer('${esc(key)}')" aria-label="Lire la bande-annonce YouTube">
+        <img src="https://i.ytimg.com/vi/${esc(key)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()" />
+        <span class="play">▶</span><b>Bande-annonce</b></button>`;
+    }
+    currentTrailerKey='';
+  }
   function openDetail(item,context,ref){
     if(!item) return;
+    // Ouverture d'une autre fiche : aucun média de la précédente ne survit.
+    stopDetailMedia();
+    document.getElementById('detailContent').innerHTML='';
     detailItem=item; detailContext=context||''; detailRef=ref;
     const modal=document.getElementById('detailModal');
     modal.classList.add('open');
@@ -1240,9 +1264,12 @@
   function openDetailFromWork(id){openDetail(state.works.find(w=>w.id===id),'work',id);}
   function closeDetail(fromPopstate){
     const modal=document.getElementById('detailModal');
-    if(!modal.classList.contains('open')) return;
+    // Même si la fiche semble déjà fermée, aucun média ne doit survivre.
+    stopDetailMedia();
+    if(!modal.classList.contains('open')) { document.getElementById('detailContent').innerHTML=''; return; }
     detailToken++;
     modal.classList.remove('open');
+    document.getElementById('detailContent').innerHTML='';
     document.body.style.overflow='';
     detailItem=null; detailContext=''; detailRef=null;
     if(detailHistoryPushed&&!fromPopstate){
@@ -1300,8 +1327,11 @@
     }
   }
   function playTrailer(key){
+    stopDetailMedia();
     const box=document.getElementById('trailerBox');
-    if(box) box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="Bande-annonce YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    if(!box) return;
+    currentTrailerKey=key;
+    box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="Bande-annonce YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   }
   function renderDetail(extra,status){
     const item=detailItem; if(!item) return;
@@ -1541,6 +1571,9 @@
     renderRecommendations();
   }
   function switchTab(tab) {
+    // Changement d'onglet : fermer la fiche et couper tout média en cours.
+    if (document.getElementById('detailModal').classList.contains('open')) closeDetail(false);
+    else stopDetailMedia();
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
@@ -1565,6 +1598,8 @@
   }
 
   function setCollectionMode(mode, btn) {
+    if (document.getElementById('detailModal').classList.contains('open')) closeDetail(false);
+    else stopDetailMedia();
     if (btn && btn.parentElement) {
       btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
@@ -3030,8 +3065,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&currentTab==='foryou') refreshForYou(false);
+    if(document.hidden) stopDetailMedia();
+    else if(currentTab==='foryou') refreshForYou(false);
   });
+  window.addEventListener('pagehide',()=>stopDetailMedia());
   window.addEventListener('pageshow',()=>{
     if(currentTab==='foryou') refreshForYou(false);
   });
