@@ -219,6 +219,48 @@
     .syn-wrap.expanded .syn-short { display:none; }
     @media (max-width:480px){ .rec-tools{grid-template-columns:1fr 1fr;} .rec-tools select:last-child{grid-column:span 2;} .rec-poster{width:82px;height:123px;} .rec-actions button{font-size:10.5px;padding:11px 1px;} }
 
+
+    /* Cartes luxe — maquette validée le 13/12/2026 */
+    .lux-card{position:relative;overflow:hidden;margin-bottom:18px;border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 38px rgba(0,0,0,.34);animation:luxRise .55s cubic-bezier(.22,.8,.3,1) both}
+    @keyframes luxRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .lux-hero{position:relative;height:205px;overflow:hidden;background:linear-gradient(140deg,#312e81,#7c2d12 82%)}
+    .lux-hero.compact{height:168px}
+    .lux-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transform:scale(1.01);transition:transform .6s ease}
+    .lux-card:hover .lux-hero img{transform:scale(1.045)}
+    .lux-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,14,.16),rgba(5,7,14,0) 42%,rgba(5,7,14,.88) 100%)}
+    .lux-glass{position:absolute;z-index:3;top:12px;max-width:62%;padding:6px 11px;border-radius:999px;background:rgba(8,10,18,.48);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lux-glass.left{left:12px}.lux-glass.right{right:12px;max-width:38%;color:#f2c879;border-color:rgba(232,192,122,.48);font-weight:800}
+    .lux-hero-text{position:absolute;z-index:2;left:16px;right:16px;bottom:14px;text-shadow:0 2px 14px rgba(0,0,0,.72)}
+    .lux-title{font-size:21px;line-height:1.16;font-weight:800;letter-spacing:-.02em}
+    .lux-meta{margin-top:4px;font-size:12.5px;color:rgba(255,255,255,.84);font-weight:550}
+    .lux-body{padding:14px 15px 15px}
+    .lux-genre{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+    .rec-synopsis,.cat-synopsis,.work-synopsis{font-size:13.5px;line-height:1.5;color:rgba(243,244,246,.84);display:block;overflow:visible}
+    .syn-wrap .syn-full{display:block;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s ease,opacity .3s ease}
+    .syn-wrap.expanded .syn-full{max-height:520px;opacity:1}
+    .syn-wrap.expanded .syn-short{display:none}
+    .syn-toggle{margin-top:5px;color:#e8c07a;font-size:12.5px}
+    .why-box{margin:12px 0 0;padding:11px 13px;border-radius:15px;background:rgba(232,192,122,.085);border:1px solid rgba(232,192,122,.16);border-left:3px solid #e8c07a}
+    .why-box.discovery{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08);border-left-color:rgba(255,255,255,.24)}
+    .why-head{display:none}
+    .why-points{gap:5px}.why-point{gap:9px;font-size:13px;line-height:1.42;color:#f3f4f6}
+    .why-ico{flex:0 0 20px;width:20px;height:20px;background:none;border-radius:0;font-size:14px}
+    .why-type{display:none}
+    .lux-scores{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .lux-scores span{font-size:11.5px;font-weight:650;color:rgba(243,244,246,.78);background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.08);padding:5px 9px;border-radius:999px}
+    .lux-actions{display:flex;gap:8px;margin-top:14px}
+    .lux-act{min-height:44px;border-radius:14px;padding:10px 8px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .13s ease,background .2s ease;color:var(--text);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+    .lux-act:active{transform:scale(.96)}
+    .lux-act.primary{flex:1.35;background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#211806;border:none;box-shadow:0 8px 20px rgba(217,168,78,.2)}
+    .lux-act.secondary{flex:1.1}
+    .lux-act.icon{flex:0 0 48px;color:rgba(243,244,246,.78);font-size:15px}
+    .lux-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .lux-tags span{font-size:11.5px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(243,244,246,.78)}
+    .lux-tags .pos{background:rgba(16,185,129,.13);color:#a7f3d0}.lux-tags .neg{background:rgba(239,68,68,.13);color:#fecaca}
+    .lux-note{margin-top:10px;font-size:12.5px;color:var(--text-muted);font-style:italic}
+    .catalog-grid{gap:16px}
+    @media (prefers-reduced-motion:reduce){.lux-card{animation:none}.lux-hero img,.syn-wrap .syn-full{transition:none}}
+
     /* Search Input & Dropdown */
     .search-box { position: relative; margin-bottom: 14px; }
     input[type="text"], input[type="search"], textarea {
@@ -806,14 +848,21 @@
   }
   function platformBadge(item){
     const p=item && item.platform;
-    if(p) return `<span class="plat-badge">📺 ${esc(p)}</span>`;
-    if(item && item.platformCheckedAt) return `<span class="plat-badge unknown">📺 Pas en abonnement FR (à vérifier)</span>`;
-    return `<span class="plat-badge unknown">📺 Plateforme à vérifier</span>`;
+    if(p) return esc(p);
+    if(item && item.platformCheckedAt) return 'Pas en abonnement FR';
+    return 'Plateforme à vérifier';
   }
-  function synopsisHtml(item,cls){
-    const t=(item&&(item.synopsis||item.overview))||'';
-    return t?`<div class="${cls||'rec-synopsis'}">${esc(t)}</div>`:`<div class="${cls||'rec-synopsis'}">Synopsis à vérifier.</div>`;
+  function luxHero(item,left,right,meta,onclick,compact){
+    const poster=item&&item.poster?String(item.poster):'';
+    return `<div class="lux-hero ${compact?'compact':''}" ${onclick?`onclick="${onclick}" style="cursor:pointer"`:''}>
+      ${poster?`<img src="${esc(poster)}" loading="lazy" alt="" onerror="this.remove()" />`:''}
+      ${left?`<div class="lux-glass left">${left}</div>`:''}
+      ${right?`<div class="lux-glass right">${right}</div>`:''}
+      <div class="lux-hero-text"><div class="lux-title">${esc(item.title||'')}</div>${meta?`<div class="lux-meta">${meta}</div>`:''}</div>
+    </div>`;
   }
+  function luxType(item){return item.type==='anime'?'Animé':item.type==='tv'?'Série':'Film';}
+  function synopsisHtml(item,cls){ return synopsisBlock(item); }
   function openSnooze(item){
     if(!item) return;
     snoozeTarget={title:item.title,originalTitle:item.originalTitle||item.title};
@@ -968,7 +1017,7 @@
   }
   function whyHtml(r){
     const m=whyModel(r);
-    return `<div class="why-box ${m.kind==='discovery'?'discovery':''}"><div class="why-head">${esc(m.head)}</div><div class="why-points">${m.points.map(p=>`<div class="why-point"><span class="why-ico">${p.ico}</span><span><span class="why-type">${esc(p.type)}</span>${esc(p.text)}</span></div>`).join('')}</div></div>`;
+    return `<div class="why-box ${m.kind==='discovery'?'discovery':''}" aria-label="${esc(m.head)}"><div class="why-points">${m.points.map(p=>`<div class="why-point"><span class="why-ico" aria-hidden="true">${p.ico}</span><span>${esc(p.text)}</span></div>`).join('')}</div></div>`;
   }
   function durationLabel(r){
     const rt=Number(r.runtime)||0;
@@ -1566,27 +1615,22 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       </div>`;
       return;
     }
-    grid.innerHTML = visibleItems.map(item => {
-      const typeLabel = item.type === 'anime' ? 'Animé' : item.type === 'tv' ? 'Série' : 'Film';
+    grid.innerHTML = visibleItems.map((item,idx) => {
       const real = catalogItems[item.originalIdx];
+      const meta=[luxType(item),item.year].filter(Boolean).map(esc).join(' · ');
       return `
-        <div class="cat-card">
-          <div class="cat-poster-wrap" onclick="openAddFromCatalog(${item.originalIdx})">
-            <img src="${esc(item.poster)}" loading="lazy" />
-            <span class="cat-badge">${typeLabel}</span>
-            ${item.tmdbScore ? `<span class="cat-score">⭐ ${esc(item.tmdbScore)}</span>` : ''}
-          </div>
-          <div class="cat-body">
-            <div class="cat-title">${esc(item.title)} <span style="font-weight:400;color:var(--text-muted);font-size:12px;">${esc(item.year||'')}</span></div>
-            <div>${platformBadge(real)} ${genreLabel(item)?`<span style="font-size:11px;color:var(--text-muted);">${esc(genreLabel(item))}</span>`:''}</div>
-            ${synopsisHtml(item,'cat-synopsis')}
-            <div class="cat-actions" style="margin-top:auto;">
-              <button class="cat-btn-rate" onclick="openAddFromCatalog(${item.originalIdx})">+ Noter</button>
-              <button class="cat-btn-unseen" onclick="toggleUnseenFromCatalog(${item.originalIdx})" title="Mettre de côté">🔖</button>
-              <button class="cat-btn-unseen" onclick="openSnoozeFromCatalog(${item.originalIdx})">⏸ Pas maintenant</button>
+        <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
+          ${luxHero(item,platformBadge(real),item.tmdbScore?`TMDB ${esc(item.tmdbScore)}`:'',meta,`openAddFromCatalog(${item.originalIdx})`,true)}
+          <div class="lux-body">
+            ${genreLabel(item)?`<div class="lux-genre">${esc(genreLabel(item))}</div>`:''}
+            ${synopsisHtml(item)}
+            <div class="lux-actions">
+              <button class="lux-act primary" onclick="openAddFromCatalog(${item.originalIdx})">✓ Noter</button>
+              <button class="lux-act secondary" onclick="toggleUnseenFromCatalog(${item.originalIdx})">🔖 De côté</button>
+              <button class="lux-act icon" onclick="openSnoozeFromCatalog(${item.originalIdx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
             </div>
           </div>
-        </div>`;
+        </article>`;
     }).join('');
     enrichList(visibleItems.map(i=>catalogItems[i.originalIdx]), ()=>renderCatalogGrid(showAlreadyHandled));
   }
@@ -1618,21 +1662,22 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">Aucune œuvre mise de côté.</div>`;
       return;
     }
-    list.innerHTML = state.unseen.map((u, idx) => `
-      <div class="work-item">
-        <img src="${esc(u.poster || 'https://via.placeholder.com/60x90?text=🔖')}" />
-        <div class="work-meta">
-          <h4>${esc(u.title)} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${esc(u.year || '')}</span></h4>
-          <div style="margin:4px 0;">${platformBadge(u)}</div>
-          ${synopsisHtml(u,'work-synopsis')}
-          <div style="font-size:11px; color:#60A5FA; margin-top:3px;">Mis de côté • Transmis à l'IA</div>
+    list.innerHTML = state.unseen.map((u, idx) => {
+      const meta=[luxType(u),u.year].filter(Boolean).map(esc).join(' · ');
+      return `
+      <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
+        ${luxHero(u,platformBadge(u),'',meta,`rateFromUnseen(${idx})`,true)}
+        <div class="lux-body">
+          ${genreLabel(u)?`<div class="lux-genre">${esc(genreLabel(u))}</div>`:''}
+          ${synopsisHtml(u)}
+          <div class="lux-actions">
+            <button class="lux-act primary" onclick="rateFromUnseen(${idx})">✓ Noter</button>
+            <button class="lux-act icon" onclick="openSnoozeFromUnseen(${idx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
+            <button class="lux-act icon" onclick="removeUnseen(${idx})" title="Retirer de la liste" aria-label="Retirer de la liste">✕</button>
+          </div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <button class="pill active" onclick="rateFromUnseen(${idx})" style="font-size:11px;">Noter</button>
-          <button class="pill" onclick="openSnoozeFromUnseen(${idx})" style="font-size:11px;">⏸ Pas maintenant</button>
-          <button onclick="removeUnseen(${idx})" style="background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:4px;">✕</button>
-        </div>
-      </div>`).join('');
+      </article>`;
+    }).join('');
     enrichList(state.unseen, ()=>{saveState();renderUnseen();});
   }
 
@@ -2009,34 +2054,29 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       return;
     }
 
-    list.innerHTML = filtered.map(w => {
-      const seasonBadge = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons && w.watchedSeasons.length
-        ? `<span class="mini-tag season">📺 S${w.watchedSeasons.join(', S')}</span>` : '';
-      const droppedBadge = w.abandoned ? `<span class="mini-tag dropped">🛑 Abandonnée</span>` : '';
+    list.innerHTML = filtered.map((w,idx) => {
+      const meta=[luxType(w),w.year].filter(Boolean).map(esc).join(' · ');
+      const tags=[
+        w.abandoned?'<span class="neg">Abandonnée</span>':'',
+        ((w.type==='tv'||w.type==='anime')&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'',
+        ...(w.posTags||[]).map(t=>`<span class="pos">${esc(t)}</span>`),
+        ...(w.negTags||[]).map(t=>`<span class="neg">${esc(t)}</span>`)
+      ].filter(Boolean).join('');
       return `
-      <div class="work-item" style="${w.abandoned ? 'border-color:rgba(239,68,68,0.3);' : ''}">
-        <img src="${w.poster || 'https://via.placeholder.com/60x90?text=🎬'}" />
-        <div class="work-meta">
-          <h4>${w.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${w.year || ''}</span></h4>
-          <div class="work-tags-mini">
-            ${droppedBadge}
-            ${seasonBadge}
-            ${(w.posTags || []).map(t => `<span class="mini-tag pos">👍 ${t}</span>`).join('')}
-            ${(w.negTags || []).map(t => `<span class="mini-tag neg">👎 ${t}</span>`).join('')}
-          </div>
-          <div style="margin-top:4px;">${platformBadge(w)}</div>
-          ${w.synopsis ? synopsisHtml(w,'work-synopsis') : ''}
-          ${w.note ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">"${esc(w.note)}"</div>` : ''}
-        </div>
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-          <div class="rating-pill">${w.rating}/10</div>
-          <div style="display:flex; gap:8px;">
-            <button onclick="openEditWork(${w.id})" style="background:none; border:none; color:var(--accent); font-size:11px; cursor:pointer;">Éditer</button>
-            <button onclick="deleteWork(${w.id})" style="background:none; border:none; color:var(--text-muted); font-size:11px; cursor:pointer;">Suppr.</button>
+      <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms${w.abandoned?';border-color:rgba(239,68,68,.35)':''}">
+        ${luxHero(w,platformBadge(w),`${esc(w.rating)}/10`,meta,`openEditWork(${w.id})`,true)}
+        <div class="lux-body">
+          ${genreLabel(w)?`<div class="lux-genre">${esc(genreLabel(w))}</div>`:''}
+          ${w.synopsis?synopsisHtml(w):''}
+          ${tags?`<div class="lux-tags">${tags}</div>`:''}
+          ${w.note?`<div class="lux-note">« ${esc(w.note)} »</div>`:''}
+          <div class="lux-actions">
+            <button class="lux-act primary" onclick="openEditWork(${w.id})">Éditer</button>
+            <button class="lux-act secondary" onclick="deleteWork(${w.id})">Supprimer</button>
           </div>
         </div>
-      </div>
-    `}).join('');
+      </article>`;
+    }).join('');
   }
 
   let actorSearchTimer;
@@ -2305,45 +2345,25 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
     window._renderedRecs = list;
     container.innerHTML = list.map((r, recIdx) => {
-      const qFr = encodeURIComponent(r.title);
-      const qOrig = encodeURIComponent(r.originalTitle || r.title);
       const safeTitle = r.title.replace(/'/g, "\\'");
-
-      const rtUrl = `https://www.rottentomatoes.com/search?search=${qOrig}`;
-      const scUrl = `https://www.senscritique.com/recherche?query=${qFr}`;
-      const ytUrl = `https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf`;
-      const castUrl = `https://www.google.com/search?q=${qFr}+casting`;
-      const typeLabel = r.type === 'anime' ? 'Animé' : r.type === 'tv' ? 'Série' : 'Film';
-
       const dur=durationLabel(r);
-      const scores=[r.rtScore?`🍅 RT ${esc(r.rtScore)}`:'',r.scScore?`🎬 SensCritique ${esc(r.scScore)}`:'',r.tmdbScore?`⭐ TMDB ${esc(r.tmdbScore)}/10`:''].filter(Boolean);
-      return `<div class="rec-card">
-        <button class="rec-temp-close" onclick="openSnoozeFromRec(${recIdx})" title="Pas maintenant">⏸</button>
-        <div class="rec-top">
-          <img class="rec-poster" src="${r.poster || 'https://via.placeholder.com/100x150?text=🎬'}" />
-          <div class="rec-info">
-            <div class="rec-rank">#${recIdx+1} · ${r.score || 92}% ADN${r.isAI?' · 🤖 Lot Pistache':' · ⚡ Auto-Radar'}${r.source==='radar'?' · 🔖 De côté':''}</div>
-            <div class="rec-title">${esc(r.title)}</div>
-            <div class="rec-meta">${typeLabel}${r.year?' · '+esc(r.year):''}${dur?' · ⏱️ '+esc(dur):''}${genreLabel(r)?' · '+esc(genreLabel(r)):''}</div>
-            <div style="margin:4px 0 6px;">${platformBadge(r)}</div>
-            ${synopsisBlock(r)}
-            ${whyHtml(r)}
-            ${scores.length?`<div class="rec-scores">${scores.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+      const meta=[luxType(r),r.year,dur].filter(Boolean).map(esc).join(' · ');
+      const scores=[r.rtScore?`RT ${esc(r.rtScore)}`:'',r.scScore?`SensCritique ${esc(r.scScore)}`:'',r.tmdbScore?`TMDB ${esc(r.tmdbScore)}/10`:''].filter(Boolean);
+      return `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
+        ${luxHero(r,platformBadge(r),`ADN ${esc(r.score||92)}`,meta,'',false)}
+        <div class="lux-body">
+          ${synopsisBlock(r)}
+          ${whyHtml(r)}
+          ${genreLabel(r)?`<div class="lux-genre" style="margin-top:11px;margin-bottom:0">${esc(genreLabel(r))}</div>`:''}
+          ${scores.length?`<div class="lux-scores">${scores.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+          <div class="lux-actions">
+            <button class="lux-act primary" onclick="openAddModal('${safeTitle}')">✓ Noter</button>
+            <button class="lux-act secondary" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
+            <button class="lux-act icon" onclick="openSnoozeFromRec(${recIdx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
+            <button class="lux-act icon" onclick="dismissRec('${safeTitle}')" title="Jamais" aria-label="Jamais">✕</button>
           </div>
         </div>
-        <div class="rec-links">
-          <a class="ext-link" href="${rtUrl}" target="_blank">🍅 Rotten Tomatoes</a>
-          <a class="ext-link" href="${scUrl}" target="_blank">🎬 SensCritique</a>
-          <a class="ext-link" href="${ytUrl}" target="_blank">▶️ Bande-annonce</a>
-          <a class="ext-link" href="${castUrl}" target="_blank">👥 Casting</a>
-        </div>
-        <div class="rec-actions">
-          <button class="btn-seen" onclick="openAddModal('${safeTitle}')">✓ Noter</button>
-          <button class="btn-later" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
-          <button class="btn-dismiss" onclick="openSnoozeFromRec(${recIdx})">⏸ Pas maint.</button>
-          <button class="btn-never" onclick="dismissRec('${safeTitle}')">✕ Jamais</button>
-        </div>
-      </div>`;
+      </article>`;
     }).join('');
     const underlying=[...state.aiRecommendations,...state.smartRecommendations];
     enrichList(underlying, ()=>{saveState();renderRecommendations();});
