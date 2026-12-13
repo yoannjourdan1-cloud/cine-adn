@@ -189,7 +189,7 @@
       font-size: 11.5px; font-weight: 600; padding: 9px; border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .rec-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--border); }
+    .rec-actions { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); }
     .rec-actions button {
       background: transparent; border: none; padding: 11px 4px;
       font-size: 11.5px; font-weight: 600; cursor: pointer;
@@ -197,6 +197,27 @@
     .btn-seen { color: var(--green); border-right: 1px solid var(--border) !important; }
     .btn-later { color: #60A5FA; border-right: 1px solid var(--border) !important; }
     .btn-dismiss { color: #F87171; }
+    .btn-never { color: #9CA3AF; }
+    .rec-rank { font-size:11px; font-weight:800; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; margin-bottom:3px; }
+    .rec-meta { font-size:11.5px; color:var(--text-muted); margin:2px 0 6px; }
+    .rec-scores { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:11px; color:var(--text-muted); }
+    .rec-scores span { background:rgba(255,255,255,.05); border:1px solid var(--border); padding:3px 7px; border-radius:999px; font-weight:600; }
+    .why-box { margin-top:9px; background:linear-gradient(160deg, rgba(139,92,246,.13), rgba(245,158,11,.06)); border:1px solid rgba(139,92,246,.28); border-radius:12px; padding:9px 10px; }
+    .why-box.discovery { background:rgba(255,255,255,.035); border-color:var(--border); }
+    .why-head { font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#C4B5FD; margin-bottom:7px; }
+    .why-box.discovery .why-head { color:var(--text-muted); }
+    .why-points { display:flex; flex-direction:column; gap:6px; }
+    .why-point { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; line-height:1.35; color:#E5E7EB; }
+    .why-ico { flex:0 0 24px; width:24px; height:24px; display:grid; place-items:center; border-radius:8px; background:rgba(255,255,255,.07); font-size:13px; }
+    .why-type { display:block; font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
+    .rec-tools { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:7px; margin-bottom:12px; }
+    .rec-tools select { width:100%; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 7px; font-size:12px; font-weight:600; font-family:inherit; }
+    .syn-wrap { margin-top:2px; }
+    .syn-toggle { background:none; border:none; color:var(--accent); font-size:11.5px; font-weight:700; cursor:pointer; padding:3px 0 0; font-family:inherit; }
+    .syn-full { display:none; }
+    .syn-wrap.expanded .syn-full { display:block; }
+    .syn-wrap.expanded .syn-short { display:none; }
+    @media (max-width:480px){ .rec-tools{grid-template-columns:1fr 1fr;} .rec-tools select:last-child{grid-column:span 2;} .rec-poster{width:82px;height:123px;} .rec-actions button{font-size:10.5px;padding:11px 1px;} }
 
     /* Search Input & Dropdown */
     .search-box { position: relative; margin-bottom: 14px; }
@@ -422,6 +443,21 @@
       <button class="pill" id="frec-anime" onclick="filterRecs('anime', this)">Animés (0)</button>
       <button class="pill" id="frec-recent" onclick="filterRecs('recent', this)">🆕 2025-2026</button>
       <button class="pill" id="frec-top" onclick="filterRecs('top', this)">🔥 95%+</button>
+    </div>
+
+    <div class="rec-tools">
+      <select id="recPlatformFilter" onchange="setRecPlatform(this.value)" aria-label="Filtrer par plateforme"><option value="all">📺 Toutes plateformes</option></select>
+      <select id="recDurationFilter" onchange="setRecDuration(this.value)" aria-label="Filtrer par durée">
+        <option value="all">⏱️ Toutes durées</option>
+        <option value="short">⏱️ Format court</option>
+        <option value="long">⏱️ Long format</option>
+      </select>
+      <select id="recSort" onchange="setRecSort(this.value)" aria-label="Trier les propositions">
+        <option value="relevance">🎯 Pertinence</option>
+        <option value="rating">⭐ Meilleures notes</option>
+        <option value="recent">🆕 Plus récents</option>
+        <option value="short">⏱️ Plus courts</option>
+      </select>
     </div>
 
     <div id="recommendationsList"></div>
@@ -738,6 +774,9 @@
   let currentAbandoned = false;
 
   let activeRecFilter = 'all';
+  let activeRecPlatform = 'all';
+  let activeRecDuration = 'all';
+  let activeRecSort = 'relevance';
   let activeWorkFilter = 'all';
   let activeActorFilter = 'all';
 
@@ -818,12 +857,15 @@
         const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
         if(hit){item.tmdbId=hit.id;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.genreIds&&hit.genre_ids){item.genreIds=hit.genre_ids;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
       }
-      if(item.tmdbId&&!item.synopsis){
+      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined)){
         const ep=item.type==='movie'?'movie':'tv';
         const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
         const d=await res.json();
-        if(d.overview){item.synopsis=d.overview;changed=true;}
+        if(d.overview&&!item.synopsis){item.synopsis=d.overview;changed=true;}
         if(d.genres&&!item.genreIds){item.genreIds=d.genres.map(g=>g.id);changed=true;}
+        const rt=d.runtime||((d.episode_run_time||[])[0])||0;
+        if(item.runtime!==rt){item.runtime=rt;changed=true;}
+        if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;}
       }
       const fresh=item.platformCheckedAt&&(Date.now()-new Date(item.platformCheckedAt).getTime()<7*86400000);
       if(item.tmdbId&&!item.platform&&!fresh){
@@ -842,7 +884,7 @@
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||(!it.platform&&!it.platformCheckedAt))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||(!it.platform&&!it.platformCheckedAt))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -855,6 +897,89 @@
     } finally { enriching=false; }
     if(changed&&onDone) onDone();
   }
+
+  const GENERIC_WHY = ['belles images','belle écriture','belle ecriture','grosse émotion','grosse emotion','casting','jeu d\'acteur','direction artistique','musique','bande-son','bande son','qualité d\'écriture','qualite d\'ecriture','personnages attachants','univers riche','mise en scène','mise en scene','claque visuelle','psychologie fine','addictif','émotion','emotion'];
+  function isGenericWhyPoint(t){
+    const low=String(t||'').toLowerCase().trim();
+    if(low.length<28 && GENERIC_WHY.some(g=>low.includes(g))) return true;
+    // Un point qui ne nomme rien de concret (ni œuvre, ni personne, ni thème précis) est écarté.
+    return GENERIC_WHY.some(g=>low===g||low==='pour '+g||low==='pour ses '+g||low==='pour son '+g);
+  }
+  function classifyWhyPoint(text,r){
+    const low=String(text||'').toLowerCase();
+    const idol=(state.actors||[]).find(a=>a.hearts===3&&low.includes(a.name.toLowerCase()));
+    if(idol) return {ico:'❤️',type:'Actrice / acteur idol'};
+    const sure=(state.actors||[]).find(a=>a.hearts===2&&low.includes(a.name.toLowerCase()));
+    if(sure) return {ico:'⭐',type:'Valeur sûre'};
+    if(/créat|creat|réalis|realis|scénar|scenar|showrunner|auteur|autrice|par le même|par la même|même équipe|meme equipe/.test(low)) return {ico:'🎬',type:'Créateur'};
+    if(/structure|narration|chronolog|huis clos|mini-série|mini-serie|format|épisodes courts|episodes courts|une saison|anthologie/.test(low)) return {ico:'🧩',type:'Structure'};
+    if(/ton |angoisse|tension|mélancol|melancol|humour noir|atmosphère|atmosphere|surnaturel qui monte|terreur|malaise/.test(low)) return {ico:'🌫️',type:'Ton'};
+    if(/univers|monde |dystopie|science-fiction|fantastique|mythologie/.test(low)) return {ico:'🌍',type:'Univers'};
+    if(/nouveauté|nouveaute|acclam|festival|prix |sortie récente|sortie recente|phénomène|phenomene/.test(low)) return {ico:'🆕',type:'Nouveauté'};
+    if(/deuil|famille|amour|romance|identité|identite|mémoire|memoire|religion|politique|survie|vengeance|enfance|adolescence|guerre|crime|thème|theme/.test(low)) return {ico:'🎯',type:'Thème'};
+    return {ico:'🎯',type:'Point commun'};
+  }
+  function synopsisBlock(r){
+    const t=String((r&&(r.synopsis||r.overview))||'').trim();
+    if(!t) return `<div class="rec-synopsis">Synopsis à vérifier.</div>`;
+    if(t.length<=190) return `<div class="rec-synopsis" style="-webkit-line-clamp:unset;">${esc(t)}</div>`;
+    let cut=t.slice(0,190); const sp=cut.lastIndexOf(' '); if(sp>120) cut=cut.slice(0,sp);
+    return `<div class="syn-wrap"><div class="rec-synopsis syn-short" style="-webkit-line-clamp:unset;">${esc(cut)}…</div><div class="rec-synopsis syn-full" style="-webkit-line-clamp:unset;">${esc(t)}</div><button class="syn-toggle" onclick="toggleSynopsis(this)" aria-expanded="false">Lire la suite ▾</button></div>`;
+  }
+  function toggleSynopsis(btn){
+    const wrap=btn.closest('.syn-wrap'); if(!wrap) return;
+    const open=wrap.classList.toggle('expanded');
+    btn.textContent=open?'Replier ▴':'Lire la suite ▾';
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  function whyModel(r){
+    const raw=Array.isArray(r.matchPoints)?r.matchPoints.map(x=>String(x||'').trim()).filter(Boolean):[];
+    const concrete=raw.filter(t=>!isGenericWhyPoint(t));
+    if(concrete.length>=2){
+      return {kind:'match',head:'Pourquoi pour toi',points:concrete.slice(0,3).map(t=>({...classifyWhyPoint(t,r),text:t}))};
+    }
+    const reason=r.reason||''; const low=reason.toLowerCase();
+    const loved=(state.works||[]).filter(w=>w.rating>=7.5&&!w.abandoned);
+    const mentioned=loved.filter(w=>w.title&&low.includes(w.title.toLowerCase()));
+    const followed=(r.actors||[]).map(a=>({name:a,actor:(state.actors||[]).find(x=>x.name.toLowerCase()===String(a).toLowerCase())})).filter(x=>x.actor&&x.actor.hearts>=2);
+    const themes=['horreur surnaturelle','deuil','famille','musique','romance','thriller','crime','guerre','enfance','adolescence','religion','politique','survie','vengeance','identité','mémoire','science-fiction','fantastique','dystopie','surnaturel','comédie noire'];
+    const themeHits=themes.filter(t=>low.includes(t));
+    const derived=[];
+    followed.forEach(x=>derived.push({ico:x.actor.hearts===3?'❤️':'⭐',type:x.actor.hearts===3?'Actrice / acteur idol':'Valeur sûre',text:`Avec ${x.name}`}));
+    mentioned.slice(0,1).forEach(w=>derived.push({ico:'🔗',type:'Œuvre aimée',text:`Lien revendiqué avec « ${w.title} », noté ${w.rating}/10`}));
+    if(themeHits.length) derived.push({ico:'🎯',type:'Thème',text:themeHits.slice(0,3).map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(' · ')});
+    if(r.sourceWork){
+      const pts=[{ico:'🔗',type:'Proche d\'un coup de cœur',text:`Recommandé à partir de « ${r.sourceWork} », que tu as noté ${r.sourceRating||''}/10`}];
+      if(genreLabel(r)) pts.push({ico:'🎭',type:'Genre',text:genreLabel(r)});
+      if(r.tmdbScore) pts.push({ico:'⭐',type:'Note TMDB',text:`${r.tmdbScore}/10`});
+      return {kind:'source',head:'Pourquoi ce titre',points:pts.slice(0,3)};
+    }
+    const derivedStrong=(followed.length&&themeHits.length)||(followed.length&&mentioned.length)||(mentioned.length&&themeHits.length>=2);
+    if(derivedStrong&&derived.length>=2) return {kind:'match',head:'Pourquoi pour toi',points:derived.slice(0,3)};
+    const facts=[];
+    followed.forEach(x=>facts.push({ico:x.actor.hearts===3?'❤️':'⭐',type:x.actor.hearts===3?'Actrice / acteur idol':'Valeur sûre',text:`Avec ${x.name}`}));
+    if(parseInt(r.year||'0')>=2025) facts.push({ico:'🆕',type:'Nouveauté',text:`Sortie récente (${r.year})`});
+    if(r.rtScore) facts.push({ico:'🍅',type:'Rotten Tomatoes',text:String(r.rtScore)});
+    if(r.scScore) facts.push({ico:'🎬',type:'SensCritique',text:String(r.scScore)});
+    if(!r.rtScore&&r.tmdbScore) facts.push({ico:'⭐',type:'Note TMDB',text:`${r.tmdbScore}/10`});
+    if(genreLabel(r)) facts.push({ico:'🎭',type:'Genre',text:genreLabel(r)});
+    if(!facts.length) facts.push({ico:'✨',type:'Découverte',text:'Sélection du lot, à tester sans parallèle revendiqué'});
+    return {kind:'discovery',head:'Découverte — sans parallèle direct',points:facts.slice(0,3)};
+  }
+  function whyHtml(r){
+    const m=whyModel(r);
+    return `<div class="why-box ${m.kind==='discovery'?'discovery':''}"><div class="why-head">${esc(m.head)}</div><div class="why-points">${m.points.map(p=>`<div class="why-point"><span class="why-ico">${p.ico}</span><span><span class="why-type">${esc(p.type)}</span>${esc(p.text)}</span></div>`).join('')}</div></div>`;
+  }
+  function durationLabel(r){
+    const rt=Number(r.runtime)||0;
+    if(!rt) return '';
+    const base=rt>=60?`${Math.floor(rt/60)}h${String(rt%60).padStart(2,'0')}`:`${rt} min`;
+    return r.type==='movie'?base:`${base}/ép.${r.seasons?` · ${r.seasons} saison${r.seasons>1?'s':''}`:''}`;
+  }
+  function setRecPlatform(v){activeRecPlatform=v;renderRecommendations();}
+  function setRecDuration(v){activeRecDuration=v;renderRecommendations();}
+  function setRecSort(v){activeRecSort=v;renderRecommendations();}
+
   function honestReason(r){
     if(Array.isArray(r.matchPoints)&&r.matchPoints.length>=2) return r.matchPoints.slice(0,3).join(' · ');
     const reason=r.reason||'';
@@ -2137,6 +2262,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const container = document.getElementById('recommendationsList');
     if (!container) return;
 
+    const platSel=document.getElementById('recPlatformFilter');
+    if(platSel){
+      const plats=[...new Set([...(state.platforms||[]),...allList.map(r=>r.platform).filter(Boolean)])];
+      platSel.innerHTML='<option value="all">📺 Toutes plateformes</option>'+plats.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+      platSel.value=plats.includes(activeRecPlatform)?activeRecPlatform:'all';
+      if(platSel.value==='all') activeRecPlatform='all';
+    }
     let list = allList;
     if (activeRecFilter === 'movie' || activeRecFilter === 'tv' || activeRecFilter === 'anime') {
       list = list.filter(r => r.type === activeRecFilter);
@@ -2145,6 +2277,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     } else if (activeRecFilter === 'top') {
       list = list.filter(r => (r.score || 0) >= 95);
     }
+    if(activeRecPlatform!=='all') list=list.filter(r=>r.platform===activeRecPlatform);
+    if(activeRecDuration==='short') list=list.filter(r=>Number(r.runtime)>0&&Number(r.runtime)<=100);
+    if(activeRecDuration==='long') list=list.filter(r=>Number(r.runtime)>100);
+    const ratingOf=r=>Math.max(parseInt(r.rtScore||'0')||0,(parseFloat(r.scScore||'0')||0)*10,(parseFloat(r.tmdbScore||'0')||0)*10);
+    list=[...list].sort((a,b)=>{
+      if(activeRecSort==='rating') return ratingOf(b)-ratingOf(a)||b._adj-a._adj;
+      if(activeRecSort==='recent') return (parseInt(b.year||'0')-parseInt(a.year||'0'))||b._adj-a._adj;
+      if(activeRecSort==='short') return ((Number(a.runtime)||9999)-(Number(b.runtime)||9999))||b._adj-a._adj;
+      return b._adj-a._adj;
+    });
 
     if (!list.length) {
       container.innerHTML = `<div class="card" style="text-align:center; padding:32px 16px;">
@@ -2173,37 +2315,33 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const castUrl = `https://www.google.com/search?q=${qFr}+casting`;
       const typeLabel = r.type === 'anime' ? 'Animé' : r.type === 'tv' ? 'Série' : 'Film';
 
+      const dur=durationLabel(r);
+      const scores=[r.rtScore?`🍅 RT ${esc(r.rtScore)}`:'',r.scScore?`🎬 SensCritique ${esc(r.scScore)}`:'',r.tmdbScore?`⭐ TMDB ${esc(r.tmdbScore)}/10`:''].filter(Boolean);
       return `<div class="rec-card">
         <button class="rec-temp-close" onclick="openSnoozeFromRec(${recIdx})" title="Pas maintenant">⏸</button>
         <div class="rec-top">
           <img class="rec-poster" src="${r.poster || 'https://via.placeholder.com/100x150?text=🎬'}" />
           <div class="rec-info">
-            <div class="rec-badges">
-              <span class="badge badge-score">${r.score || 92}% ADN</span>
-              ${r.tmdbScore ? `<span class="badge badge-tmdb">⭐ TMDB ${r.tmdbScore}/10</span>` : ''}
-              ${r.rtScore ? `<span class="badge badge-tmdb">🍅 ${r.rtScore}</span>` : ''}
-              ${r.scScore ? `<span class="badge badge-tmdb">🎬 SC ${r.scScore}</span>` : ''}
-              ${r.isAI ? `<span class="badge badge-ai">🤖 IA</span>` : `<span class="badge badge-auto">⚡ Auto</span>`}
-              ${r.source === 'radar' ? `<span class="badge badge-radar">🔖 De côté</span>` : ''}
-              <span class="badge badge-type">${typeLabel} ${r.year ? '• ' + esc(r.year) : ''}</span>
-            </div>
+            <div class="rec-rank">#${recIdx+1} · ${r.score || 92}% ADN${r.isAI?' · 🤖 Lot Pistache':' · ⚡ Auto-Radar'}${r.source==='radar'?' · 🔖 De côté':''}</div>
             <div class="rec-title">${esc(r.title)}</div>
-            <div style="margin:4px 0;">${platformBadge(r)} ${genreLabel(r)?`<span style="font-size:11px;color:var(--text-muted);">${esc(genreLabel(r))}</span>`:''}</div>
-            ${synopsisHtml(r,'rec-synopsis')}
-            ${(r.actors && r.actors.length) ? `<div style="font-size:11.5px; color:#FB7185; font-weight:600; margin-top:4px;">❤️ Avec : ${esc(r.actors.join(', '))}</div>` : ''}
-            <div class="rec-reason">💡 <strong>Pourquoi :</strong> ${esc(honestReason(r))}</div>
+            <div class="rec-meta">${typeLabel}${r.year?' · '+esc(r.year):''}${dur?' · ⏱️ '+esc(dur):''}${genreLabel(r)?' · '+esc(genreLabel(r)):''}</div>
+            <div style="margin:4px 0 6px;">${platformBadge(r)}</div>
+            ${synopsisBlock(r)}
+            ${whyHtml(r)}
+            ${scores.length?`<div class="rec-scores">${scores.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
           </div>
         </div>
         <div class="rec-links">
-          <a class="ext-link" href="${rtUrl}" target="_blank">🍅 Rotten (${r.originalTitle && r.originalTitle !== r.title ? r.originalTitle : 'VO'})</a>
+          <a class="ext-link" href="${rtUrl}" target="_blank">🍅 Rotten Tomatoes</a>
           <a class="ext-link" href="${scUrl}" target="_blank">🎬 SensCritique</a>
           <a class="ext-link" href="${ytUrl}" target="_blank">▶️ Bande-annonce</a>
-          <a class="ext-link" href="${castUrl}" target="_blank">👥 Casting Google</a>
+          <a class="ext-link" href="${castUrl}" target="_blank">👥 Casting</a>
         </div>
         <div class="rec-actions">
-          <button class="btn-seen" onclick="openAddModal('${safeTitle}')">✓ Déjà vu / Noter</button>
+          <button class="btn-seen" onclick="openAddModal('${safeTitle}')">✓ Noter</button>
           <button class="btn-later" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
-          <button class="btn-dismiss" onclick="openSnoozeFromRec(${recIdx})">⏸ Pas maintenant</button>
+          <button class="btn-dismiss" onclick="openSnoozeFromRec(${recIdx})">⏸ Pas maint.</button>
+          <button class="btn-never" onclick="dismissRec('${safeTitle}')">✕ Jamais</button>
         </div>
       </div>`;
     }).join('');
