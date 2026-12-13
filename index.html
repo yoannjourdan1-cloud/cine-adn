@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.9" />
+  <meta name="cineadn-version" content="2026-12-13.10" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -706,7 +706,7 @@
   <section id="tab-actors" class="tab-view">
     <div class="card">
       <div class="section-title">Ajouter un acteur ou une actrice</div>
-      <div class="section-sub">Note de 1 à 5 : 5 = idol · 4 = valeur sûre · 3 = j’aime bien · 1-2 = malus léger. Les acteurs notés depuis une fiche apparaissent ici.</div>
+      <div class="section-sub">Note de 1 à 5 : 5★ = idol (+14 ADN) · 4★ = valeur sûre (+9) · 3★ = j’aime bien (+4) · 2★ = malus léger (−4) · 1★ = malus fort (−14). Les acteurs notés depuis une fiche apparaissent ici.</div>
       <div class="search-box" style="margin-bottom:0">
         <input type="search" id="actorSearchInput" name="actor_lookup_q" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Rechercher (ex: Carrie Coon, Mads Mikkelsen...)" oninput="searchActorsTMDB(this.value)" />
         <div id="actorSearchResults" class="autocomplete-list" style="display:none;"></div>
@@ -718,7 +718,7 @@
       <button class="pill" onclick="filterActors(5, this)">5/5 Idoles</button>
       <button class="pill" onclick="filterActors(4, this)">4/5 Valeurs sûres</button>
       <button class="pill" onclick="filterActors(3, this)">3/5 J’aime bien</button>
-      <button class="pill" onclick="filterActors('low', this)">1-2/5</button>
+      <button class="pill" onclick="filterActors('low', this)">1-2/5 Malus</button>
       <select onchange="setActorSort(this.value)" aria-label="Trier le Casting"><option value="rating">Trier : note décroissante</option><option value="name">Trier : nom</option></select>
     </div>
 
@@ -735,7 +735,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.9 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.10 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -885,7 +885,7 @@
 
 <div class="modal-backdrop" id="refusalModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">Pourquoi ce refus ?</h3><button onclick="closeRefusal()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub" id="refusalTitle"></div><div class="reason-grid"><button onclick="applyRefusal('genre')">Pas mon genre</button><button onclick="applyRefusal('lent')">Trop lent</button><button onclick="applyRefusal('deja-vu')">Déjà vu ailleurs</button><button onclick="applyRefusal('casting')">Casting / exécution</button><button onclick="applyRefusal('ton')">Le ton ne me parle pas</button><button onclick="applyRefusal('autre')">Autre / sans raison</button></div></div></div>
 <div class="modal-backdrop" id="adnModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="adnTitle">Score ADN</h3><button onclick="document.getElementById('adnModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="adnLines"></div><p class="section-sub" style="margin-top:12px">Le score affiché est exactement celui qui trie la liste. Tes notes déplacent les poids.</p></div></div>
-<div class="modal-backdrop" id="actorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="actorRateName">Noter</h3><button onclick="document.getElementById('actorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5 = idol · 4 = valeur sûre · 3 = j’aime bien · 1-2 = malus léger. Il apparaîtra dans l’onglet Casting.</div><div class="express-rates" id="actorRateButtons"></div><button class="btn-secondary" onclick="rateActor(0)">Retirer ma note</button></div></div>
+<div class="modal-backdrop" id="actorRateModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800" id="actorRateName">Noter</h3><button onclick="document.getElementById('actorRateModal').classList.remove('open')" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div class="section-sub">5★ = idol (+14 ADN) · 4★ = valeur sûre (+9) · 3★ = j’aime bien (+4) · 2★ = malus léger (−4) · 1★ = malus fort (−14). Il apparaîtra dans l’onglet Casting.</div><div class="express-rates" id="actorRateButtons"></div><button class="btn-secondary" onclick="rateActor(0)">Retirer ma note</button></div></div>
 <div class="modal-backdrop" id="expressModal"><div class="modal-sheet"><div class="modal-header"><h3 style="font-size:17px;font-weight:800">⚡ Notation express</h3><button onclick="closeExpressRating()" aria-label="Fermer" style="background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer">✕</button></div><div id="expressBody"></div></div></div>
 <script>
   const DEFAULT_TMDB_KEY = "8f3f6a0398d0bad0e3550ae57de74672";
@@ -1575,7 +1575,7 @@
     const item=detailItem; if(!item) return;
     const meta=[luxType(item),item.year,durationLabel(item)].filter(Boolean).map(esc).join(' · ');
     const scores=[];
-    scores.push(`<span class="gold"><button class="adn-btn" onclick="showAdnForDetail()">ADN ${computeAdn(item).score}</button></span>`);
+    scores.push(`<span class="gold"><button class="adn-btn" data-detail-adn onclick="showAdnForDetail()">ADN ${computeAdn(item).score}</button></span>`);
     if(detailContext==='work'&&item.rating) scores.push(`<span class="gold">Ta note ${esc(item.rating)}/10</span>`);
     scores.push(`<span>${platformBadge(item)}</span>`);
     if(item.rtScore) scores.push(`<span>RT ${esc(item.rtScore)}</span>`);
@@ -3014,7 +3014,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     Object.values(state.actorRatings||{}).forEach(r=>{if(!r||!r.name)return;const k=normalizeTitleKey(r.name);const cur=map.get(k)||{id:r.id||('name-'+k),name:r.name,photo:r.photo||'',hearts:0};cur.photo=cur.photo||r.photo||'';cur.id=cur.id||r.id;map.set(k,cur);});
     return [...map.values()];
   }
-  function actorLevelLabel(r){return r>=5?'Idol':r>=4?'Valeur sûre':r>=3?'J’aime bien':r>=1?'Malus léger':'Non noté';}
+  function actorLevelLabel(r){return r>=5?'Idol · +14 ADN':r>=4?'Valeur sûre · +9 ADN':r>=3?'J’aime bien · +4 ADN':r===2?'Malus léger · −4 ADN':r===1?'Malus fort · −14 ADN':'Non noté';}
   function renderActors(){
     const grid=document.getElementById('actorsGrid'); if(!grid)return;
     let list=allCastingPeople().map(a=>({...a,_rating:actorRating(a.name)}));
@@ -3620,19 +3620,43 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     });
     const combos=[['surnaturel','deuil','Surnaturel + deuil'],['angoisse','musique','Angoisse + belles images/musique'],['drame','musique','Drame consensus + musique'],['magie','deuil','Magie + deuil']];
     combos.forEach(([a,b,label])=>{if(present[a]&&present[b]){score+=4;lines.push({label:'Combinaison que tu aimes : '+label,pts:4});}});
-    // Acteurs : note 1-5 prioritaire, sinon listes connues
-    const actorNames=[...(item.actors||[])];
-    let actorPts=0,actorLabel='';
-    actorNames.forEach(name=>{
+    // Acteurs : échelle progressive validée avec Yoann (13/12/2026).
+    // 5★ bonus fort (+14, niveau idol), 4★ bonus net inférieur (+9,
+    // niveau valeur sûre), 3★ petit bonus (+4), 2★ malus léger (-4),
+    // 1★ malus fort (-14, symétrique du 5★) qui fait visiblement
+    // descendre l'œuvre. Par acteur, la note en étoiles prime sur les
+    // listes idol/valeur sûre (pas de double comptage). Plusieurs
+    // acteurs notés se cumulent, plafonnés à +18 / -18 pour ne pas
+    // écraser les thèmes. Avant, seul le meilleur acteur comptait :
+    // un 4★ ajouté à une œuvre déjà portée par un autre acteur ne
+    // changeait donc rien au score.
+    const ACTOR_PTS={5:14,4:9,3:4,2:-4,1:-14};
+    const normTxt=' '+normalizeTitleKey(txt)+' ';
+    const candidates=new Map();
+    (item.actors||[]).forEach(n=>{if(n)candidates.set(normalizeTitleKey(n),n);});
+    const knownActors=[...Object.values(state.actorRatings||{}).map(r=>r&&r.name),...(state.actors||[]).map(a=>a&&a.name),
+      'Florence Pugh','Zendaya','Toni Collette','Elisabeth Moss','Timothée Chalamet','Nicole Kidman','Michelle Pfeiffer'];
+    knownActors.forEach(n=>{
+      if(!n)return; const k=normalizeTitleKey(n);
+      if(!candidates.has(k)&&normTxt.includes(' '+k+' '))candidates.set(k,n);
+    });
+    const actorHits=[];
+    candidates.forEach((name,k)=>{
       const r=actorRating(name); const low=String(name).toLowerCase();
       let pts=0,label='';
-      if(r>=5){pts=12;label=name+' · idol 5/5';}else if(r===4){pts=8;label=name+' · valeur sûre 4/5';}
-      else if(r===3){pts=4;label=name+' · j’aime bien 3/5';}else if(r===2){pts=-3;label=name+' · 2/5';}else if(r===1){pts=-6;label=name+' · 1/5';}
-      else if(ADN_IDOLS.includes(low)){pts=12;label=name+' · idol';}
-      else if(ADN_SURES.includes(low)){pts=8;label=name+' · valeur sûre';}
-      if(Math.abs(pts)>Math.abs(actorPts)){actorPts=pts;actorLabel=label;}
+      if(r>=1&&r<=5){pts=ACTOR_PTS[r];label=(r>=3?'Acteur que tu aimes : ':r===2?'Acteur que tu aimes peu : ':'Acteur que tu n’aimes pas : ')+name+' '+'★'.repeat(r)+'☆'.repeat(5-r);}
+      else if(ADN_IDOLS.includes(low)){pts=14;label='Actrice / acteur idol : '+name;}
+      else if(ADN_SURES.includes(low)){pts=9;label='Valeur sûre : '+name;}
+      if(pts)actorHits.push({name,pts,label});
     });
-    if(actorPts){score+=actorPts;lines.push({label:actorLabel,pts:actorPts});}
+    actorHits.sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
+    let posLeft=18,negLeft=-18;
+    actorHits.forEach(h=>{
+      let applied=0;
+      if(h.pts>0){applied=Math.min(h.pts,posLeft);posLeft-=applied;}
+      else{applied=Math.max(h.pts,negLeft);negLeft-=applied;}
+      if(applied){score+=applied;lines.push({label:h.label,pts:applied});}
+    });
     ADN_CREATORS.forEach(c=>{if(txt.includes(c)){score+=8;lines.push({label:'Créateur que tu aimes : '+c.replace(/\b\w/g,x=>x.toUpperCase()),pts:8});}});
     const year=parseInt(item.year||'0'); const nowY=new Date().getFullYear();
     if(year){const d=nowY-year; const pts=d<=0?8:d===1?6:d===2?4:d<=5?2:0; if(pts){score+=pts;lines.push({label:'Nouveauté priorisée ('+year+')',pts});}}
@@ -3736,7 +3760,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // Etoiles mises a jour en place dans la fiche, sans recharger TMDB
     // (le rechargement pouvait faire disparaitre le casting hors-ligne).
     document.querySelectorAll('[data-cast-stars]').forEach(el=>{if(el.getAttribute('data-cast-stars')===key){el.textContent=n>0?('★'.repeat(n)+'☆'.repeat(5-n)+' '+n+'/5'):'☆ Noter 1-5';el.style.color=n>0?'':'var(--text-muted)';}});
-    showToast(n>0?`⭐ ${name} : ${n}/5 · visible dans l’onglet Casting`:`Note retirée pour ${name}`);
+    // Le badge ADN de la fiche ouverte se met à jour tout de suite :
+    // avant, il gardait l'ancien score jusqu'à réouverture de la fiche,
+    // d'où l'impression que noter un acteur ne changeait rien.
+    if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent='ADN '+computeAdn(detailItem).score;}
+    const ptsTxt={5:'+14 ADN',4:'+9 ADN',3:'+4 ADN',2:'−4 ADN',1:'−14 ADN'}[n]||'';
+    showToast(n>0?`⭐ ${name} : ${n}/5 · ${ptsTxt} sur ses œuvres · onglet Casting`:`Note retirée pour ${name}`);
   }
   // Notation express : la note ne fait plus avancer automatiquement.
   // Yoann reste sur la fiche, peut cocher TOUS les mots-cles, puis choisit
@@ -3906,7 +3935,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.9';
+  const APP_VERSION='2026-12-13.10';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
