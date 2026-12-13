@@ -700,7 +700,7 @@
         aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : (Array.isArray(parsed.recommendations) ? parsed.recommendations : []),
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
-        pistacheSyncUrl: parsed.pistacheSyncUrl || "",
+        pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || ""
       };
     } catch (e) {
@@ -1818,12 +1818,22 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderRecommendations();
   }
 
+  function normalizeTitleKey(t) {
+    return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
   function getCombinedRecommendations() {
     const combined = [];
     const seen = new Set();
+    // Ne jamais reproposer une œuvre déjà notée, mise de côté ou exclue,
+    // même si un nouveau lot la contient (titre français ou original).
+    const excluded = new Set();
+    (state.works || []).forEach(w => { excluded.add(normalizeTitleKey(w.title)); excluded.add(normalizeTitleKey(w.originalTitle)); });
+    (state.unseen || []).forEach(u => { excluded.add(normalizeTitleKey(u.title)); excluded.add(normalizeTitleKey(u.originalTitle)); });
+    (state.dismissed || []).forEach(d => excluded.add(normalizeTitleKey(d)));
+    const isExcluded = r => excluded.has(normalizeTitleKey(r.title)) || excluded.has(normalizeTitleKey(r.originalTitle));
 
     state.aiRecommendations.forEach(r => {
-      if (!r || !r.title) return;
+      if (!r || !r.title || isExcluded(r)) return;
       const k = r.title.toLowerCase();
       if (!seen.has(k) && !sessionHiddenTitles.has(k)) {
         seen.add(k);
@@ -1834,7 +1844,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // Le relais Auto-Radar complète uniquement s'il reste moins de 8 cartes IA visibles
     if (combined.length < 8) {
       state.smartRecommendations.forEach(r => {
-        if (!r || !r.title) return;
+        if (!r || !r.title || isExcluded(r)) return;
         const k = r.title.toLowerCase();
         if (!seen.has(k) && !sessionHiddenTitles.has(k)) {
           seen.add(k);
@@ -2089,7 +2099,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const recs = Array.isArray(data.recommendations) ? data.recommendations : (Array.isArray(data) ? data : []);
       if (!recs.length) throw new Error("Lot vide");
       document.getElementById('aiJsonInput').value = JSON.stringify(data);
-      await importAIRecommendations(false);
+      // Mode ajout : le nouveau lot complète le réservoir sans écraser
+      // les propositions restantes ni toucher aux notes et mises de côté.
+      await importAIRecommendations(true);
       state.pistacheSyncVersion = version || new Date().toISOString();
       saveState();
       if (statusEl) statusEl.textContent = "✅ Lot Pistache importé : " + recs.length + " propositions (" + new Date().toLocaleString('fr-FR') + ").";
