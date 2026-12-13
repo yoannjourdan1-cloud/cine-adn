@@ -10,9 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
   <title>CinéADN • Mon Radar IA</title>
 
-  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
-  <link id="apple-icon" rel="apple-touch-icon" href="" />
-  <link id="pwa-manifest" rel="manifest" href="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -47,7 +45,6 @@
       line-height: 1.45;
     }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 30;
       background: rgba(11, 13, 20, 0.88);
@@ -71,13 +68,11 @@
       box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
     }
 
-    /* Main Container */
     main { max-width: 720px; margin: 0 auto; padding: 16px; }
     .tab-view { display: none; animation: fadeIn 0.2s ease; }
     .tab-view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Pills & Filters */
     .filter-bar {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px;
       scrollbar-width: none;
@@ -90,7 +85,6 @@
     }
     .pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-    /* Cards */
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px; margin-bottom: 14px;
@@ -98,7 +92,6 @@
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
     .section-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
 
-    /* Season Alert Banner */
     .season-alert {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(139, 92, 246, 0.18));
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -107,7 +100,6 @@
     }
     .season-alert img { width: 48px; height: 72px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 
-    /* Quick Catalog Grid */
     .catalog-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
     }
@@ -117,7 +109,6 @@
     .cat-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; display: flex; flex-direction: column;
-      transition: opacity 0.2s, transform 0.2s;
     }
     .cat-poster-wrap { position: relative; aspect-ratio: 2/3; background: var(--surface-2); cursor: pointer; }
     .cat-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -140,7 +131,6 @@
       font-size: 10px; font-weight: 600; cursor: pointer;
     }
 
-    /* Recommendation Card */
     .rec-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; margin-bottom: 16px;
@@ -187,7 +177,6 @@
     .btn-later { color: #60A5FA; border-right: 1px solid var(--border) !important; }
     .btn-dismiss { color: var(--text-muted); }
 
-    /* Search Input & Dropdown */
     .search-box { position: relative; margin-bottom: 14px; }
     input[type="text"], input[type="search"], textarea {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
@@ -208,7 +197,6 @@
     .ac-item img { width: 38px; height: 54px; border-radius: 6px; object-fit: cover; background: #000; }
     .ac-item-actor img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
 
-    /* Collection Grid */
     .work-item {
       display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 10px; align-items: center;
@@ -226,7 +214,6 @@
       font-size: 14px; padding: 6px 10px; border-radius: 10px; flex-shrink: 0;
     }
 
-    /* Seasons Picker in Modal */
     .seasons-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin: 10px 0;
@@ -240,7 +227,6 @@
       background: var(--purple-soft); border-color: var(--purple); color: #E9D5FF;
     }
 
-    /* Actors Grid */
     .actors-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
     }
@@ -271,7 +257,6 @@
       font-size: 11px; cursor: pointer;
     }
 
-    /* Platforms Grid */
     .platforms-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
     }
@@ -284,7 +269,6 @@
       border-color: var(--accent); background: var(--accent-soft); color: #fff;
     }
 
-    /* Buttons */
     .btn-primary {
       width: 100%; background: linear-gradient(135deg, var(--accent), #D97706);
       color: #000; border: none; padding: 13px; border-radius: 12px;
@@ -296,7 +280,6 @@
       font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
     }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: rgba(15, 18, 28, 0.95); backdrop-filter: blur(16px);
@@ -317,7 +300,6 @@
       margin-top: -20px; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -340,7 +322,6 @@
     .kw-chip.pos { background: var(--green-soft); border-color: var(--green); color: #6EE7B7; font-weight: 600; }
     .kw-chip.neg { background: var(--red-soft); border-color: var(--red); color: #FCA5A5; font-weight: 600; }
 
-    /* Slider */
     .slider-box {
       background: var(--surface); padding: 14px; border-radius: 14px; margin: 12px 0;
       border: 1px solid var(--border);
@@ -349,7 +330,6 @@
     .score-display { font-size: 22px; font-weight: 800; color: var(--accent); }
     input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; }
 
-    /* Toast */
     .toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
       background: #1F2937; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -365,7 +345,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 œuvre • 0 talent</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span>
     </div>
   </div>
   <button class="btn-sync-top" onclick="switchTab('sync')">🤖 Sync IA</button>
@@ -399,7 +379,6 @@
       <button class="pill" onclick="setCollectionMode('unseen', this)">🔖 Mis de côté (<span id="countUnseen">0</span>)</button>
     </div>
 
-    <!-- VUE CATALOGUE RAPIDE (UNIQUEMENT CE QUI N'EST PAS ENCORE NOTÉ) -->
     <div id="catalogView">
       <div class="search-box" style="margin-bottom:10px;">
         <input type="search" id="quickCatalogSearch" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Rechercher un titre à noter ou mettre de côté..." oninput="searchCatalogDirect(this.value)" />
@@ -414,7 +393,6 @@
       <button class="btn-secondary" id="loadMoreCatalogBtn" onclick="loadMoreCatalog()">Charger plus de nouveaux titres...</button>
     </div>
 
-    <!-- VUE MES OEUVRES NOTEES -->
     <div id="myWorksView" style="display:none;">
       <div class="filter-bar">
         <button class="pill active" onclick="filterWorks('all', this)">Toutes</button>
@@ -426,7 +404,6 @@
       <div id="worksList"></div>
     </div>
 
-    <!-- VUE MIS DE CÔTÉ / PAS VUS (RADAR) -->
     <div id="unseenView" style="display:none;">
       <div class="section-sub">Œuvres mises de côté pour plus tard ou repérées dans le catalogue : elles restent actives dans le radar pour tes futures sélections.</div>
       <div id="unseenList"></div>
@@ -536,7 +513,6 @@
       </select>
     </div>
 
-    <!-- SÉLECTEUR DE SAISONS VUES -->
     <div id="seasonsPickerBox" class="seasons-box" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:12.5px; font-weight:700;">📺 Saisons vues (<span id="seasonsTotalLabel">?</span> dispo)</span>
@@ -570,41 +546,6 @@
 </div>
 
 <script>
-  // --- GÉNÉRATION DU MANIFESTE PWA ---
-  (function setupPWA() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 512, 512);
-    grad.addColorStop(0, '#F59E0B');
-    grad.addColorStop(1, '#8B5CF6');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, 512, 512, 110);
-    ctx.fill();
-    ctx.font = '260px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🎬', 256, 275);
-    const pngIcon = canvas.toDataURL('image/png');
-    document.getElementById('apple-icon').href = pngIcon;
-
-    const manifest = {
-      name: "CinéADN • Mon Radar IA",
-      short_name: "CinéADN",
-      start_url: window.location.href,
-      display: "standalone",
-      background_color: "#0B0D14",
-      theme_color: "#0B0D14",
-      orientation: "portrait",
-      icons: [{ src: pngIcon, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-    document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
-  })();
-
-  // --- CONFIGURATION & DONNÉES DE RÉFÉRENCE ---
   const DEFAULT_TMDB_KEY = "8f3f6a0398d0bad0e3550ae57de74672";
 
   const PLATFORMS = [
@@ -633,22 +574,39 @@
 
   const ALL_TAGS_FLAT = KEYWORD_GROUPS.flatMap(g => g.tags);
 
-  // --- ÉTAT DE L'APPLICATION ---
-  let savedState = JSON.parse(localStorage.getItem('cineadn_state'));
-  let state = savedState || {
-    tmdbKey: DEFAULT_TMDB_KEY,
-    platforms: ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+"],
-    works: [],
-    unseen: [],
-    actors: [],
-    aiRecommendations: [],
-    smartRecommendations: [],
-    dismissed: []
-  };
-  if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
-  if (!state.unseen) state.unseen = [];
-  if (!state.aiRecommendations) state.aiRecommendations = state.recommendations || [];
-  if (!state.smartRecommendations) state.smartRecommendations = [];
+  // --- CHARGEMENT SÉCURISÉ DE L'ÉTAT ---
+  function loadSafeState() {
+    const defaultObj = {
+      tmdbKey: DEFAULT_TMDB_KEY,
+      platforms: ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+"],
+      works: [],
+      unseen: [],
+      actors: [],
+      aiRecommendations: [],
+      smartRecommendations: [],
+      dismissed: []
+    };
+    try {
+      const raw = localStorage.getItem('cineadn_state');
+      if (!raw) return defaultObj;
+      const parsed = JSON.parse(raw);
+      return {
+        tmdbKey: parsed.tmdbKey || DEFAULT_TMDB_KEY,
+        platforms: Array.isArray(parsed.platforms) ? parsed.platforms : defaultObj.platforms,
+        works: Array.isArray(parsed.works) ? parsed.works : [],
+        unseen: Array.isArray(parsed.unseen) ? parsed.unseen : [],
+        actors: Array.isArray(parsed.actors) ? parsed.actors : [],
+        aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : (Array.isArray(parsed.recommendations) ? parsed.recommendations : []),
+        smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
+        dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : []
+      };
+    } catch (e) {
+      console.error("Erreur lecture stockage:", e);
+      return defaultObj;
+    }
+  }
+
+  let state = loadSafeState();
 
   let currentWorkDraft = null;
   let currentTagStates = {};
@@ -664,7 +622,9 @@
   let catalogItems = [];
 
   function saveState() {
-    localStorage.setItem('cineadn_state', JSON.stringify(state));
+    try {
+      localStorage.setItem('cineadn_state', JSON.stringify(state));
+    } catch (e) {}
     updateHeaderStats();
   }
 
@@ -682,7 +642,6 @@
     document.getElementById('countUnseen').textContent = state.unseen.length;
   }
 
-  // --- NAVIGATION ---
   function switchTab(tab) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
@@ -704,112 +663,114 @@
     if (mode === 'catalog') renderCatalogGrid();
   }
 
-  // --- MOTEUR DE RECOMMANDATION INTELLIGENT INTÉGRÉ ("POUR TOI" TEMPS RÉEL) ---
+  // --- MOTEUR DE RECOMMANDATION INTELLIGENT ---
   async function refreshSmartRecs(manualTrigger = false) {
     if (!state.tmdbKey) return;
     if (manualTrigger) showToast("Actualisation de tes sélections...");
 
-    const seenTitles = new Set(state.works.map(w => w.title.toLowerCase()));
-    const dismissedSet = new Set(state.dismissed.map(d => d.toLowerCase()));
+    const seenTitles = new Set(state.works.map(w => (w.title || "").toLowerCase()));
+    const dismissedSet = new Set(state.dismissed.map(d => (d || "").toLowerCase()));
     const unseenMap = {};
-    state.unseen.forEach(u => { unseenMap[u.title.toLowerCase()] = u; });
+    state.unseen.forEach(u => { if (u.title) unseenMap[u.title.toLowerCase()] = u; });
 
     const candidates = new Map();
 
     try {
-      // 1. Recommandations basées sur tes coups de cœur (>= 7.5/10)
       const topWorks = [...state.works]
         .filter(w => w.rating >= 7.5 && w.tmdbId)
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 5);
 
       for (const w of topWorks) {
-        const mediaEndpoint = w.type === 'movie' ? 'movie' : 'tv';
-        const res = await fetch(`https://api.themoviedb.org/3/${mediaEndpoint}/${w.tmdbId}/recommendations?api_key=${state.tmdbKey}&language=fr-FR&page=1`);
-        const data = await res.json();
-        (data.results || []).slice(0, 8).forEach(item => {
-          const title = item.title || item.name;
-          if (!title || !item.poster_path) return;
-          const key = title.toLowerCase();
-          if (seenTitles.has(key) || dismissedSet.has(key)) return;
+        try {
+          const mediaEndpoint = w.type === 'movie' ? 'movie' : 'tv';
+          const res = await fetch(`https://api.themoviedb.org/3/${mediaEndpoint}/${w.tmdbId}/recommendations?api_key=${state.tmdbKey}&language=fr-FR&page=1`);
+          const data = await res.json();
+          (data.results || []).slice(0, 8).forEach(item => {
+            const title = item.title || item.name;
+            if (!title || !item.poster_path) return;
+            const key = title.toLowerCase();
+            if (seenTitles.has(key) || dismissedSet.has(key)) return;
 
-          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
-          const type = isAnime ? 'anime' : (item.media_type || mediaEndpoint);
-          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-          const isInRadar = Boolean(unseenMap[key]);
+            const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
+            const type = isAnime ? 'anime' : (item.media_type || mediaEndpoint);
+            const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+            const isInRadar = Boolean(unseenMap[key]);
 
-          if (!candidates.has(key)) {
-            candidates.set(key, {
-              tmdbId: item.id,
-              title,
-              year: date,
-              type,
-              score: Math.min(98, Math.round(82 + (item.vote_average || 7) * 1.5 + (isInRadar ? 5 : 0))),
-              poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
-              source: isInRadar ? 'radar' : 'auto',
-              reason: isInRadar
-                ? `Mis de côté + proche de "${w.title}" (${w.rating}/10).`
-                : `Parce que tu as noté "${w.title}" ${w.rating}/10 (${(w.posTags || []).slice(0, 2).join(', ') || 'coup de cœur'}).`,
-              actors: []
-            });
-          } else {
-            const existing = candidates.get(key);
-            existing.score = Math.min(99, existing.score + 3);
-          }
-        });
+            if (!candidates.has(key)) {
+              candidates.set(key, {
+                tmdbId: item.id,
+                title,
+                year: date,
+                type,
+                score: Math.min(98, Math.round(82 + (item.vote_average || 7) * 1.5 + (isInRadar ? 5 : 0))),
+                poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+                source: isInRadar ? 'radar' : 'auto',
+                reason: isInRadar
+                  ? `Mis de côté + proche de "${w.title}" (${w.rating}/10).`
+                  : `Parce que tu as noté "${w.title}" ${w.rating}/10 (${(w.posTags || []).slice(0, 2).join(', ') || 'coup de cœur'}).`,
+                actors: []
+              });
+            } else {
+              const existing = candidates.get(key);
+              existing.score = Math.min(99, existing.score + 3);
+            }
+          });
+        } catch (err) {}
       }
 
-      // 2. Projets de tes acteurs IDOLES (3 cœurs) et Valeurs sûres (2 cœurs)
       const priorityActors = [...state.actors]
         .filter(a => a.hearts >= 2 && a.id)
         .sort((a, b) => b.hearts - a.hearts)
         .slice(0, 6);
 
       for (const actor of priorityActors) {
-        const res = await fetch(`https://api.themoviedb.org/3/person/${actor.id}/combined_credits?api_key=${state.tmdbKey}&language=fr-FR`);
-        const data = await res.json();
-        const bestCredits = (data.cast || [])
-          .filter(c => c.poster_path && (c.vote_count || 0) > 120)
-          .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-          .slice(0, 5);
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/person/${actor.id}/combined_credits?api_key=${state.tmdbKey}&language=fr-FR`);
+          const data = await res.json();
+          const bestCredits = (data.cast || [])
+            .filter(c => c.poster_path && (c.vote_count || 0) > 120)
+            .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+            .slice(0, 5);
 
-        bestCredits.forEach(item => {
-          const title = item.title || item.name;
-          if (!title) return;
-          const key = title.toLowerCase();
-          if (seenTitles.has(key) || dismissedSet.has(key)) return;
+          bestCredits.forEach(item => {
+            const title = item.title || item.name;
+            if (!title) return;
+            const key = title.toLowerCase();
+            if (seenTitles.has(key) || dismissedSet.has(key)) return;
 
-          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
-          const type = isAnime ? 'anime' : item.media_type;
-          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-          const isInRadar = Boolean(unseenMap[key]);
+            const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
+            const type = isAnime ? 'anime' : item.media_type;
+            const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+            const isInRadar = Boolean(unseenMap[key]);
 
-          if (candidates.has(key)) {
-            const existing = candidates.get(key);
-            if (!existing.actors.includes(actor.name)) existing.actors.push(actor.name);
-            existing.score = Math.min(99, existing.score + (actor.hearts === 3 ? 6 : 3));
-          } else {
-            candidates.set(key, {
-              tmdbId: item.id,
-              title,
-              year: date,
-              type,
-              score: actor.hearts === 3 ? 95 : 89,
-              poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
-              source: isInRadar ? 'radar' : 'auto',
-              actors: [actor.name],
-              reason: `${actor.hearts === 3 ? 'Avec ton idole' : 'Avec'} ${actor.name}${isInRadar ? ' (déjà dans ta liste de côté)' : ''}.`
-            });
-          }
-        });
+            if (candidates.has(key)) {
+              const existing = candidates.get(key);
+              if (!existing.actors.includes(actor.name)) existing.actors.push(actor.name);
+              existing.score = Math.min(99, existing.score + (actor.hearts === 3 ? 6 : 3));
+            } else {
+              candidates.set(key, {
+                tmdbId: item.id,
+                title,
+                year: date,
+                type,
+                score: actor.hearts === 3 ? 95 : 89,
+                poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+                source: isInRadar ? 'radar' : 'auto',
+                actors: [actor.name],
+                reason: `${actor.hearts === 3 ? 'Avec ton idole' : 'Avec'} ${actor.name}${isInRadar ? ' (déjà dans ta liste de côté)' : ''}.`
+              });
+            }
+          });
+        } catch (err) {}
       }
 
-      // 3. Remplissage dynamique avec les pépites tendances si peu de résultats
       if (candidates.size < 6) {
         const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR`);
         const data = await res.json();
         (data.results || []).filter(i => i.poster_path && (i.media_type === 'movie' || i.media_type === 'tv')).forEach(item => {
           const title = item.title || item.name;
+          if (!title) return;
           const key = title.toLowerCase();
           if (seenTitles.has(key) || dismissedSet.has(key) || candidates.has(key)) return;
           const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
@@ -841,7 +802,6 @@
     }
   }
 
-  // --- RADAR NOUVELLES SAISONS (SÉRIES & ANIMÉS) ---
   async function checkNewSeasonsRadar() {
     if (!state.tmdbKey) return;
     const alerts = [];
@@ -890,7 +850,6 @@
     `).join('');
   }
 
-  // --- CATALOGUE DYNAMIQUE (RETIRE CE QUI EST DÉJÀ NOTÉ OU MIS DE CÔTÉ) ---
   async function loadCatalogCategory(cat, btn = null) {
     catalogCategory = cat;
     catalogPage = 1;
@@ -975,17 +934,16 @@
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
           };
         });
-      renderCatalogGrid(true); // En recherche directe, affiche même si déjà noté
+      renderCatalogGrid(true);
     }, 300);
   }
 
   function renderCatalogGrid(showAlreadyHandled = false) {
     const grid = document.getElementById('catalogGrid');
-    const seenSet = new Set(state.works.map(w => w.title.toLowerCase()));
-    const unseenSet = new Set(state.unseen.map(u => u.title.toLowerCase()));
-    const dismissedSet = new Set(state.dismissed.map(d => d.toLowerCase()));
+    const seenSet = new Set(state.works.map(w => (w.title || "").toLowerCase()));
+    const unseenSet = new Set(state.unseen.map(u => (u.title || "").toLowerCase()));
+    const dismissedSet = new Set(state.dismissed.map(d => (d || "").toLowerCase()));
 
-    // Filtre dynamiquement pour retirer tout ce qui a déjà été noté, mis de côté ou rejeté
     const visibleItems = catalogItems
       .map((item, originalIdx) => ({ ...item, originalIdx }))
       .filter(item => {
@@ -994,7 +952,6 @@
         return !seenSet.has(k) && !unseenSet.has(k) && !dismissedSet.has(k);
       });
 
-    // Si trop peu de cartes restent affichées (après avoir noté plusieurs œuvres), charge la page suivante automatiquement
     if (!showAlreadyHandled && visibleItems.length < 6 && catalogPage < 10) {
       loadMoreCatalog();
       return;
@@ -1085,7 +1042,6 @@
     renderCatalogGrid();
   }
 
-  // --- PLATEFORMES & RÉGLAGES ---
   function renderPlatforms() {
     const grid = document.getElementById('platformsGrid');
     grid.innerHTML = PLATFORMS.map(p => {
@@ -1113,7 +1069,6 @@
     showToast("Clé TMDB enregistrée !");
   }
 
-  // --- RECHERCHE TMDB DANS MODALE + GESTION DES SAISONS ---
   let workSearchTimer;
   function searchWorksTMDB(query) {
     clearTimeout(workSearchTimer);
@@ -1206,3 +1161,576 @@
     document.getElementById('seasonsTotalLabel').textContent = currentTotalSeasons;
     const container = document.getElementById('seasonsChipsContainer');
     let html = "";
+    for (let i = 1; i <= currentTotalSeasons; i++) {
+      const checked = currentWatchedSeasons.includes(i);
+      html += `<button type="button" class="season-chip ${checked ? 'checked' : ''}" onclick="toggleSeasonChip(${i})">${checked ? '✓ ' : ''}S${i}</button>`;
+    }
+    container.innerHTML = html;
+  }
+
+  function toggleSeasonChip(num) {
+    if (currentWatchedSeasons.includes(num)) {
+      currentWatchedSeasons = currentWatchedSeasons.filter(n => n !== num);
+    } else {
+      currentWatchedSeasons.push(num);
+      currentWatchedSeasons.sort((a, b) => a - b);
+    }
+    renderSeasonsPicker();
+  }
+
+  function toggleAllSeasons() {
+    if (currentWatchedSeasons.length === currentTotalSeasons) {
+      currentWatchedSeasons = [];
+    } else {
+      currentWatchedSeasons = Array.from({ length: currentTotalSeasons }, (_, i) => i + 1);
+    }
+    renderSeasonsPicker();
+  }
+
+  function renderKeywordSelector() {
+    const container = document.getElementById('keywordsContainer');
+    container.innerHTML = KEYWORD_GROUPS.map(g => `
+      <div class="tag-group-title">${g.name}</div>
+      <div class="tags-wrap">
+        ${g.tags.map(tag => {
+          const idx = ALL_TAGS_FLAT.indexOf(tag);
+          const st = currentTagStates[tag];
+          const cls = st === 'pos' ? 'pos' : st === 'neg' ? 'neg' : '';
+          const prefix = st === 'pos' ? '👍 ' : st === 'neg' ? '👎 ' : '';
+          return `<button type="button" class="kw-chip ${cls}" onclick="cycleTagByIndex(${idx})">${prefix}${tag}</button>`;
+        }).join('')}
+      </div>
+    `).join('');
+  }
+
+  function cycleTagByIndex(idx) {
+    const tag = ALL_TAGS_FLAT[idx];
+    if (!tag) return;
+    if (!currentTagStates[tag]) currentTagStates[tag] = 'pos';
+    else if (currentTagStates[tag] === 'pos') currentTagStates[tag] = 'neg';
+    else delete currentTagStates[tag];
+    renderKeywordSelector();
+  }
+
+  function openAddModal(prefillTitle = "") {
+    currentWorkDraft = prefillTitle ? { title: prefillTitle, year: "", type: "movie", poster: "" } : null;
+    currentTagStates = {};
+    currentTotalSeasons = 0;
+    currentWatchedSeasons = [];
+    document.getElementById('workSearchInput').value = prefillTitle;
+    document.getElementById('workNoteInput').value = "";
+    document.getElementById('ratingSlider').value = 8;
+    document.getElementById('ratingVal').textContent = "8";
+    document.getElementById('selectedWorkPreview').style.display = 'none';
+    document.getElementById('seasonsPickerBox').style.display = 'none';
+    renderKeywordSelector();
+    document.getElementById('addModal').classList.add('open');
+    if (prefillTitle) searchWorksTMDB(prefillTitle);
+  }
+
+  function openEditWork(workId) {
+    const w = state.works.find(item => item.id === workId);
+    if (!w) return;
+    currentTagStates = {};
+    (w.posTags || []).forEach(t => currentTagStates[t] = 'pos');
+    (w.negTags || []).forEach(t => currentTagStates[t] = 'neg');
+    document.getElementById('ratingSlider').value = w.rating;
+    document.getElementById('ratingVal').textContent = w.rating;
+    document.getElementById('workNoteInput').value = w.note || "";
+    renderKeywordSelector();
+    document.getElementById('addModal').classList.add('open');
+    selectWorkDraft(w, w);
+  }
+
+  function closeAddModal() {
+    document.getElementById('addModal').classList.remove('open');
+  }
+
+  function markCurrentDraftAsUnseen() {
+    const rawTitle = document.getElementById('workSearchInput').value.trim();
+    if (!rawTitle) { showToast("Indique un titre !"); return; }
+    const obj = currentWorkDraft || {
+      title: rawTitle,
+      year: "",
+      type: document.getElementById('workTypeSelect').value,
+      poster: ""
+    };
+    state.unseen = [obj, ...state.unseen.filter(u => u.title.toLowerCase() !== obj.title.toLowerCase())];
+    saveState();
+    closeAddModal();
+    renderCatalogGrid();
+    refreshSmartRecs(false);
+    showToast(`🔖 "${obj.title}" mis de côté !`);
+  }
+
+  async function saveWork() {
+    const rawTitle = document.getElementById('workSearchInput').value.trim();
+    if (!rawTitle) { showToast("Indique un titre !"); return; }
+
+    const posTags = Object.keys(currentTagStates).filter(k => currentTagStates[k] === 'pos');
+    const negTags = Object.keys(currentTagStates).filter(k => currentTagStates[k] === 'neg');
+    const type = document.getElementById('workTypeSelect').value;
+
+    const work = {
+      id: Date.now(),
+      tmdbId: currentWorkDraft ? currentWorkDraft.tmdbId : null,
+      title: currentWorkDraft ? currentWorkDraft.title : rawTitle,
+      year: currentWorkDraft ? currentWorkDraft.year : "",
+      type,
+      poster: currentWorkDraft ? currentWorkDraft.poster : "",
+      rating: parseFloat(document.getElementById('ratingSlider').value),
+      posTags,
+      negTags,
+      totalSeasons: (type === 'tv' || type === 'anime') ? currentTotalSeasons : 0,
+      watchedSeasons: (type === 'tv' || type === 'anime') ? [...currentWatchedSeasons] : [],
+      note: document.getElementById('workNoteInput').value.trim(),
+      addedAt: new Date().toISOString()
+    };
+
+    const key = work.title.toLowerCase();
+    state.works = [work, ...state.works.filter(w => w.title.toLowerCase() !== key)];
+    state.unseen = state.unseen.filter(u => u.title.toLowerCase() !== key);
+    state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
+    state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
+
+    saveState();
+    closeAddModal();
+    renderWorks();
+    renderCatalogGrid();
+    renderUnseen();
+    showToast(`"${work.title}" enregistré (${work.rating}/10) !`);
+
+    await refreshSmartRecs(false);
+    await checkNewSeasonsRadar();
+  }
+
+  function deleteWork(id) {
+    if (!confirm("Supprimer cette œuvre de ta collection ?")) return;
+    state.works = state.works.filter(w => w.id !== id);
+    saveState();
+    renderWorks();
+    renderCatalogGrid();
+    checkNewSeasonsRadar();
+  }
+
+  function filterWorks(type, btn) {
+    activeWorkFilter = type;
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderWorks();
+  }
+
+  function renderWorks() {
+    const list = document.getElementById('worksList');
+    let filtered = state.works;
+    if (activeWorkFilter === 'top') filtered = filtered.filter(w => w.rating >= 8);
+    else if (activeWorkFilter !== 'all') filtered = filtered.filter(w => w.type === activeWorkFilter);
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:32px 16px;">
+        Aucune œuvre dans cette catégorie.<br>Utilise <strong>⚡ À noter</strong> ou le bouton <strong>+</strong> !
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(w => {
+      const seasonBadge = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons && w.watchedSeasons.length
+        ? `<span class="mini-tag season">📺 S${w.watchedSeasons.join(', S')}</span>` : '';
+      return `
+      <div class="work-item">
+        <img src="${w.poster || 'https://via.placeholder.com/60x90?text=🎬'}" />
+        <div class="work-meta">
+          <h4>${w.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${w.year || ''}</span></h4>
+          <div class="work-tags-mini">
+            ${seasonBadge}
+            ${(w.posTags || []).map(t => `<span class="mini-tag pos">👍 ${t}</span>`).join('')}
+            ${(w.negTags || []).map(t => `<span class="mini-tag neg">👎 ${t}</span>`).join('')}
+          </div>
+          ${w.note ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">"${w.note}"</div>` : ''}
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          <div class="rating-pill">${w.rating}/10</div>
+          <div style="display:flex; gap:8px;">
+            <button onclick="openEditWork(${w.id})" style="background:none; border:none; color:var(--accent); font-size:11px; cursor:pointer;">Éditer</button>
+            <button onclick="deleteWork(${w.id})" style="background:none; border:none; color:var(--text-muted); font-size:11px; cursor:pointer;">Suppr.</button>
+          </div>
+        </div>
+      </div>
+    `}).join('');
+  }
+
+  let actorSearchTimer;
+  function searchActorsTMDB(query) {
+    clearTimeout(actorSearchTimer);
+    const box = document.getElementById('actorSearchResults');
+    if (!query || query.length < 2) { box.style.display = 'none'; return; }
+
+    actorSearchTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/search/person?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        const people = (data.results || []).slice(0, 5);
+        box.innerHTML = people.map(p => {
+          const photo = p.profile_path ? `https://image.tmdb.org/t/p/w200${p.profile_path}` : '';
+          const payload = JSON.stringify({ id: p.id, name: p.name, photo, hearts: 2 }).replace(/'/g, "&apos;");
+          return `<div class="ac-item ac-item-actor" onclick='addActor(${payload})'>
+            <img src="${photo || 'https://via.placeholder.com/45?text=👤'}" />
+            <div>
+              <div style="font-weight:600; font-size:13px;">${p.name}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${p.known_for_department || 'Acting'}</div>
+            </div>
+          </div>`;
+        }).join('');
+        box.style.display = people.length ? 'block' : 'none';
+      } catch (e) { console.error(e); }
+    }, 300);
+  }
+
+  function addActor(actor) {
+    document.getElementById('actorSearchResults').style.display = 'none';
+    document.getElementById('actorSearchInput').value = '';
+    document.getElementById('actorSearchInput').blur();
+    if (state.actors.some(a => a.name.toLowerCase() === actor.name.toLowerCase())) {
+      showToast("Déjà dans ta liste !");
+      return;
+    }
+    state.actors.unshift(actor);
+    saveState();
+    renderActors();
+    refreshSmartRecs(false);
+    showToast(`${actor.name} ajouté !`);
+  }
+
+  function setActorHearts(id, level) {
+    const actor = state.actors.find(a => a.id === id);
+    if (!actor) return;
+    actor.hearts = (actor.hearts === level) ? 0 : level;
+    saveState();
+    renderActors();
+    refreshSmartRecs(false);
+  }
+
+  function removeActor(id) {
+    state.actors = state.actors.filter(a => a.id !== id);
+    saveState();
+    renderActors();
+  }
+
+  function filterActors(level, btn) {
+    activeActorFilter = level;
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderActors();
+  }
+
+  function renderActors() {
+    const grid = document.getElementById('actorsGrid');
+    let list = state.actors;
+    if (activeActorFilter !== 'all') list = list.filter(a => a.hearts === activeActorFilter);
+
+    const labels = { 0: "Neutre", 1: "J'aime bien", 2: "Plaisir +", 3: "Idole" };
+
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
+        Aucun talent dans ce filtre. Recherche un acteur ci-dessus !
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(a => `
+      <div class="actor-card hearts-${a.hearts}">
+        <button class="del-actor" onclick="removeActor(${a.id})">✕</button>
+        <img src="${a.photo || 'https://via.placeholder.com/80?text=👤'}" />
+        <div class="actor-name">${a.name}</div>
+        <div class="hearts-row">
+          ${[1, 2, 3].map(lvl => `
+            <button class="heart-btn" onclick="setActorHearts(${a.id}, ${lvl})">
+              ${a.hearts >= lvl ? '❤️' : '🤍'}
+            </button>
+          `).join('')}
+        </div>
+        <div class="heart-label">${labels[a.hearts] || ''}</div>
+      </div>
+    `).join('');
+  }
+
+  function filterRecs(type, btn) {
+    activeRecFilter = type;
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderRecommendations();
+  }
+
+  function getCombinedRecommendations() {
+    const combined = [];
+    const seen = new Set();
+
+    state.aiRecommendations.forEach(r => {
+      if (!r || !r.title) return;
+      const k = r.title.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        combined.push({ ...r, isAI: true });
+      }
+    });
+
+    state.smartRecommendations.forEach(r => {
+      if (!r || !r.title) return;
+      const k = r.title.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        combined.push({ ...r, isAI: false });
+      }
+    });
+    return combined;
+  }
+
+  function saveRecForLater(title) {
+    const key = title.toLowerCase();
+    const rec = getCombinedRecommendations().find(r => r.title.toLowerCase() === key);
+    if (rec) {
+      state.unseen = [
+        {
+          tmdbId: rec.tmdbId || null,
+          title: rec.title,
+          year: rec.year || "",
+          type: rec.type || "movie",
+          poster: rec.poster || "",
+          addedAt: new Date().toISOString()
+        },
+        ...state.unseen.filter(u => u.title.toLowerCase() !== key)
+      ];
+    }
+    state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
+    state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
+    saveState();
+    renderRecommendations();
+    renderUnseen();
+    showToast(`🔖 "${title}" mis de côté pour plus tard !`);
+  }
+
+  function dismissRec(title) {
+    state.dismissed.push(title);
+    const key = title.toLowerCase();
+    state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
+    state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
+    saveState();
+    renderRecommendations();
+    showToast(`✕ "${title}" retiré ("Pas pour moi")`);
+    if (getCombinedRecommendations().length < 4) {
+      refreshSmartRecs(false);
+    }
+  }
+
+  function renderRecommendations() {
+    const container = document.getElementById('recommendationsList');
+    let list = getCombinedRecommendations();
+    if (activeRecFilter !== 'all') list = list.filter(r => r.type === activeRecFilter);
+
+    if (!list.length) {
+      container.innerHTML = `<div class="card" style="text-align:center; padding:32px 16px;">
+        <div style="font-size:28px; margin-bottom:8px;">✨</div>
+        <strong>Toutes tes propositions actuelles ont été triées !</strong>
+        <p style="font-size:13px; color:var(--text-muted); margin:8px 0 14px;">
+          Actualise le radar pour charger de nouvelles suggestions basées sur tes dernières notes.
+        </p>
+        <button class="btn-primary" onclick="refreshSmartRecs(true)">🔄 Générer de nouvelles propositions</button>
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(r => {
+      const q = encodeURIComponent(r.title);
+      const safeTitle = r.title.replace(/'/g, "\\'");
+      const rtUrl = `https://www.rottentomatoes.com/search?search=${q}`;
+      const scUrl = `https://www.senscritique.com/recherche?query=${q}`;
+      const ytUrl = `https://www.youtube.com/results?search_query=${q}+bande+annonce+vf`;
+      const castUrl = `https://www.google.com/search?q=${q}+casting`;
+      const typeLabel = r.type === 'anime' ? 'Animé' : r.type === 'tv' ? 'Série' : 'Film';
+
+      return `<div class="rec-card">
+        <div class="rec-top">
+          <img class="rec-poster" src="${r.poster || 'https://via.placeholder.com/100x150?text=🎬'}" />
+          <div class="rec-info">
+            <div class="rec-badges">
+              <span class="badge badge-score">${r.score || 92}% Affinité</span>
+              ${r.isAI ? `<span class="badge badge-ai">🤖 Gemini / Muse</span>` : ''}
+              ${r.source === 'radar' ? `<span class="badge badge-radar">🔖 Mis de côté</span>` : ''}
+              <span class="badge badge-type">${typeLabel} ${r.year ? '• ' + r.year : ''}</span>
+              ${r.platform ? `<span class="badge badge-plat">${r.platform}</span>` : ''}
+            </div>
+            <div class="rec-title">${r.title}</div>
+            ${(r.actors && r.actors.length) ? `<div style="font-size:11.5px; color:#FB7185; font-weight:600;">❤️ Avec : ${r.actors.join(', ')}</div>` : ''}
+            <div class="rec-reason">💡 ${r.reason}</div>
+          </div>
+        </div>
+        <div class="rec-links">
+          <a class="ext-link" href="${rtUrl}" target="_blank">🍅 Rotten Tomatoes</a>
+          <a class="ext-link" href="${scUrl}" target="_blank">🎬 SensCritique</a>
+          <a class="ext-link" href="${ytUrl}" target="_blank">▶️ Bande-annonce</a>
+          <a class="ext-link" href="${castUrl}" target="_blank">👥 Casting Google</a>
+        </div>
+        <div class="rec-actions">
+          <button class="btn-seen" onclick="openAddModal('${safeTitle}')">✓ Déjà vu / Noter</button>
+          <button class="btn-later" onclick="saveRecForLater('${safeTitle}')">🔖 Mettre de côté</button>
+          <button class="btn-dismiss" onclick="dismissRec('${safeTitle}')">✕ Pas pour moi</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function copyDNAPrompt() {
+    const tagScores = {};
+    const antiTags = {};
+
+    state.works.forEach(w => {
+      const weight = w.rating >= 9 ? 3 : w.rating >= 8 ? 2 : w.rating >= 6 ? 1 : -1;
+      (w.posTags || []).forEach(t => { tagScores[t] = (tagScores[t] || 0) + weight; });
+      (w.negTags || []).forEach(t => { antiTags[t] = (antiTags[t] || 0) + 1; });
+    });
+
+    const topTags = Object.entries(tagScores)
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 7)
+      .map(([k, v]) => `${k} (+${v} pts)`);
+
+    const worstTags = Object.entries(antiTags)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `${k} (${v}x)`);
+
+    const idols = state.actors.filter(a => a.hearts === 3).map(a => a.name);
+    const loved = state.actors.filter(a => a.hearts === 2).map(a => a.name);
+    const liked = state.actors.filter(a => a.hearts === 1).map(a => a.name);
+
+    const favorites = state.works.filter(w => w.rating >= 8).map(w => {
+      const sInfo = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons?.length
+        ? ` | Saisons vues: S${w.watchedSeasons.join(', S')}/${w.totalSeasons || '?'}` : '';
+      return `${w.title} (${w.rating}/10${sInfo} - [${(w.posTags||[]).join(', ')}])`;
+    });
+
+    const dislikes = state.works.filter(w => w.rating <= 5).map(w => `${w.title} (${w.rating}/10 - Déceptions: [${(w.negTags||[]).join(', ')}])`);
+    const unseenList = state.unseen.map(u => u.title);
+    const allSeen = state.works.map(w => w.title);
+
+    const prompt = `Analyse mon profil CinéADN ci-dessous et propose-moi 8 recommandations ultra-ciblées (mix de pépites méconnues, valeurs sûres, suites de séries et nouveautés récentes) disponibles sur mes plateformes actives en France.
+
+=== MON PROFIL ADN ===
+• Plateformes actives (France) : ${state.platforms.join(', ') || 'Toutes'}
+• Critères ADN dominants : ${topTags.join(', ') || 'Non encore définis'}
+• Critères repoussoirs : ${worstTags.join(', ') || 'Aucun'}
+• Acteurs IDOLES (❤️❤️❤️ - Alerte prioritaire) : ${idols.join(', ') || 'Aucun'}
+• Acteurs Valeurs sûres (❤️❤️) : ${loved.join(', ') || 'Aucun'}
+• Acteurs Intérêt (❤️) : ${liked.join(', ') || 'Aucun'}
+
+=== MES COUPS DE CŒUR (8-10/10) ===
+${favorites.join('\n') || 'Aucun encore'}
+
+=== ŒUVRES MISES DE CÔTÉ / PAS ENCORE VUES (À recommander en priorité SI elles matchent avec mes goûts) ===
+${unseenList.join(', ') || 'Aucune'}
+
+=== MES DÉCEPTIONS (<= 5/10) ===
+${dislikes.join('\n') || 'Aucune'}
+
+=== EXCLUSIONS STRICTES (Déjà notés ou "Pas pour moi" - NE PAS PROPOSER) ===
+${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
+
+=== FORMAT DE RÉPONSE OBLIGATOIRE ===
+1. Fais-moi d'abord une analyse synthétique de mes goûts et signale si une série que j'aime a une nouvelle saison sortie.
+2. Termine IMPÉRATIVEMENT par un bloc de code JSON valide (entre \`\`\`json et \`\`\`) respectant strictement cette structure pour que je puisse l'importer dans mon application :
+\`\`\`json
+[
+  {
+    "title": "Titre exact en français",
+    "year": "2025",
+    "type": "movie | tv | anime",
+    "score": 96,
+    "platform": "Plateforme exacte parmi mes abonnements",
+    "actors": ["Nom acteur favori si présent"],
+    "reason": "Explication personnalisée reliée à mes mots-clés et œuvres aimées."
+  }
+]
+\`\`\``;
+
+    navigator.clipboard.writeText(prompt).then(() => {
+      showToast("✅ Profil ADN copié ! Colle-le dans Gemini ou Muse.");
+    });
+  }
+
+  async function importAIRecommendations() {
+    const raw = document.getElementById('aiJsonInput').value.trim();
+    if (!raw) { showToast("Colle d'abord le JSON de l'IA !"); return; }
+
+    try {
+      const match = raw.match(/\[[\s\S]*\]/);
+      const parsed = JSON.parse(match ? match[0] : raw);
+      if (!Array.isArray(parsed)) throw new Error("Format invalide");
+
+      showToast("Récupération des affiches HD...");
+
+      for (let item of parsed) {
+        if (state.tmdbKey && !item.poster) {
+          try {
+            const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
+            const data = await res.json();
+            const hit = (data.results || [])[0];
+            if (hit && hit.poster_path) {
+              item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
+            }
+          } catch (e) {}
+        }
+      }
+
+      state.aiRecommendations = parsed;
+      saveState();
+      document.getElementById('aiJsonInput').value = "";
+      renderRecommendations();
+      switchTab('foryou');
+      showToast(`✨ ${parsed.length} recommandations IA chargées !`);
+    } catch (e) {
+      alert("Le format collé n'est pas un JSON valide. Copie bien le bloc ```json ... ``` envoyé par Gemini ou Muse.");
+    }
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cineadn-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        state = JSON.parse(e.target.result);
+        if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
+        if (!state.unseen) state.unseen = [];
+        if (!state.aiRecommendations) state.aiRecommendations = [];
+        if (!state.smartRecommendations) state.smartRecommendations = [];
+        saveState();
+        init();
+        showToast("Sauvegarde restaurée avec succès !");
+      } catch (err) { alert("Fichier invalide."); }
+    };
+    reader.readAsText(file);
+  }
+
+  function init() {
+    updateHeaderStats();
+    renderPlatforms();
+    renderRecommendations();
+    renderWorks();
+    renderActors();
+    refreshSmartRecs(false);
+    checkNewSeasonsRadar();
+  }
+
+  init();
+</script>
+</body>
+</html>
