@@ -306,6 +306,17 @@
     .detail-muted{font-size:13px;line-height:1.55;color:var(--text-muted)}
     .trailer-box{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.1)}
     .trailer-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    /* Plein écran maîtrisé par l'appli : le plein écran natif de l'iframe
+       YouTube piège l'utilisateur sur Android (aucun bouton de sortie
+       visible, retour imprévisible). Ici l'appli affiche elle-même la
+       vidéo sur tout l'écran, avec un gros bouton de retour toujours
+       visible et le retour Android qui revient d'abord à la fiche. */
+    .trailer-fs-btn{position:absolute;z-index:3;top:10px;right:10px;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(8,10,18,.62);backdrop-filter:blur(10px);color:#fff;font:inherit;font-size:13px;font-weight:750;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+    .trailer-fs-btn:active{transform:scale(.97)}
+    .trailer-box.trailer-fullscreen{position:fixed;inset:0;z-index:120;width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;border:0;background:#000}
+    .trailer-box.trailer-fullscreen .trailer-fs-btn{top:calc(14px + env(safe-area-inset-top));left:14px;right:auto;min-height:52px;padding:13px 18px;font-size:15px;background:rgba(8,10,18,.78)}
+    .trailer-fs-hint{display:none;position:absolute;z-index:3;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;padding:8px 13px;border-radius:999px;background:rgba(8,10,18,.62);backdrop-filter:blur(10px);color:rgba(255,255,255,.88);font-size:12px;font-weight:650;pointer-events:none}
+    @media (orientation:portrait){.trailer-box.trailer-fullscreen .trailer-fs-hint{display:block}}
     .trailer-play{position:absolute;inset:0;width:100%;border:0;cursor:pointer;color:#fff;font:inherit;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.72));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
     .trailer-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
     .trailer-play .play{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(220,38,38,.94);font-size:24px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
@@ -1221,10 +1232,57 @@
   // --- FICHE DÉTAILLÉE AU CLIC SUR L'AFFICHE ---
   let detailItem=null, detailContext='', detailRef=null, detailToken=0, detailHistoryPushed=false;
   let currentTrailerKey='';
+  // Plein écran bande-annonce maîtrisé par l'appli (voir CSS .trailer-fullscreen).
+  // Entrer en plein écran pousse une entrée d'historique : le premier retour
+  // Android sort du plein écran et reste sur la fiche, le second ferme la fiche.
+  let trailerFullscreen=false, trailerHistoryPushed=false, ignoreNextPopstate=false;
+  function updateTrailerFsBtn(){
+    const btn=document.getElementById('trailerFsBtn');
+    if(!btn) return;
+    btn.textContent=trailerFullscreen?'‹ Retour à la fiche':'⛶ Plein écran';
+    btn.setAttribute('aria-label',trailerFullscreen?'Quitter le plein écran et revenir à la fiche':'Regarder la bande-annonce en plein écran');
+  }
+  function exitTrailerFullscreenVisual(){
+    trailerFullscreen=false;
+    const box=document.getElementById('trailerBox');
+    if(box) box.classList.remove('trailer-fullscreen');
+    updateTrailerFsBtn();
+  }
+  // Retire l'entrée d'historique du plein écran quand on quitte la vidéo
+  // autrement que par le retour Android (fermeture fiche, onglet, arrière-plan),
+  // pour ne pas laisser un retour « dans le vide » ensuite.
+  function unwindTrailerHistory(){
+    if(!trailerHistoryPushed) return;
+    trailerHistoryPushed=false;
+    ignoreNextPopstate=true;
+    try{history.back();}catch(e){ignoreNextPopstate=false;}
+  }
+  function toggleTrailerFullscreen(){
+    const box=document.getElementById('trailerBox');
+    if(!box||!currentTrailerKey) return;
+    if(trailerFullscreen){
+      // Sortie par le bouton : on repasse par l'historique, le popstate
+      // fera la sortie visuelle, exactement comme le retour Android.
+      if(trailerHistoryPushed){ try{history.back();return;}catch(e){} }
+      exitTrailerFullscreenVisual();
+      trailerHistoryPushed=false;
+      return;
+    }
+    trailerFullscreen=true;
+    box.classList.add('trailer-fullscreen');
+    updateTrailerFsBtn();
+    try{history.pushState({cineadnTrailerFullscreen:true},'');trailerHistoryPushed=true;}
+    catch(e){trailerHistoryPushed=false;}
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&trailerFullscreen) toggleTrailerFullscreen();
+  });
   // Arrête et décharge complètement tout média intégré de la fiche.
   // Masquer la fiche ne suffit pas : une iframe YouTube en display:none
   // continue de jouer en audio. On la retire donc du DOM.
-  function stopDetailMedia(){
+  function stopDetailMedia(unwindHistory=true){
+    exitTrailerFullscreenVisual();
+    if(unwindHistory) unwindTrailerHistory();
     document.querySelectorAll('#detailModal iframe, #detailModal video, #detailModal audio').forEach(el=>{
       try{
         if(el.tagName==='IFRAME') el.src='about:blank';
@@ -1279,8 +1337,20 @@
       detailHistoryPushed=false;
     }
   }
-  window.addEventListener('popstate',()=>{
-    if(document.getElementById('detailModal').classList.contains('open')) closeDetail(true);
+  window.addEventListener('popstate',e=>{
+    if(ignoreNextPopstate){ignoreNextPopstate=false;return;}
+    // Premier retour en plein écran : sortir du plein écran, rester sur la fiche.
+    if(trailerFullscreen){
+      exitTrailerFullscreenVisual();
+      trailerHistoryPushed=false;
+      return;
+    }
+    if(!document.getElementById('detailModal').classList.contains('open')) return;
+    // Retour qui retombe sur l'entrée de la fiche : c'est l'entrée plein écran
+    // qui vient d'être dépilée (média déjà coupé entre-temps), on reste sur la fiche.
+    if(e.state&&e.state.cineadnDetail){trailerHistoryPushed=false;return;}
+    // Second retour : fermer la fiche et couper le média.
+    closeDetail(true);
   });
   function detailActionsHtml(){
     if(detailContext==='work') return `<div class="detail-actions">
@@ -1331,7 +1401,12 @@
     const box=document.getElementById('trailerBox');
     if(!box) return;
     currentTrailerKey=key;
-    box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="Bande-annonce YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    // Pas d'allowfullscreen et fs=0 : le plein écran natif YouTube est
+    // désactivé, seul le plein écran maîtrisé par l'appli est proposé,
+    // avec son bouton « ‹ Retour à la fiche » toujours visible.
+    box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0&fs=0&playsinline=1" title="Bande-annonce YouTube" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+      <button class="trailer-fs-btn" id="trailerFsBtn" onclick="toggleTrailerFullscreen()" aria-label="Regarder la bande-annonce en plein écran">⛶ Plein écran</button>
+      <div class="trailer-fs-hint">Tourne ton téléphone pour remplir l’écran · Retour pour revenir à la fiche</div>`;
   }
   function renderDetail(extra,status){
     const item=detailItem; if(!item) return;
@@ -3068,8 +3143,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(document.hidden) stopDetailMedia();
     else if(currentTab==='foryou') refreshForYou(false);
   });
-  window.addEventListener('pagehide',()=>stopDetailMedia());
+  // pagehide : couper le média sans toucher à l'historique pendant le départ ;
+  // l'entrée plein écran éventuelle est dépilée au retour (pageshow).
+  window.addEventListener('pagehide',()=>stopDetailMedia(false));
   window.addEventListener('pageshow',()=>{
+    if(trailerHistoryPushed&&!trailerFullscreen) unwindTrailerHistory();
     if(currentTab==='foryou') refreshForYou(false);
   });
   window.addEventListener('focus',()=>{
