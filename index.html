@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.15" />
+  <meta name="cineadn-version" content="2026-12-13.16" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -549,6 +549,11 @@
     .choice-row{display:flex;gap:7px;flex-wrap:wrap}.choice{border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer}
     .choice.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-color:transparent}
     .new-flow{margin:-4px 0 14px}
+    .new-flow-btn{border-color:rgba(232,192,122,.65)!important;background:linear-gradient(150deg,rgba(232,192,122,.22),rgba(139,92,246,.16))!important}
+    .update-banner{display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:linear-gradient(150deg,rgba(232,192,122,.28),rgba(139,92,246,.2));border:1px solid rgba(232,192,122,.7);color:var(--text);font-size:13.5px;line-height:1.45}
+    .update-banner.show{display:block}
+    .update-banner button{margin-top:8px;background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border:none;border-radius:999px;padding:9px 16px;font-weight:900;cursor:pointer;font:inherit}
+    .app-version-tag{font-size:10.5px;color:var(--text-muted);font-weight:700}
     .new-flow-btn{width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(255,255,255,.04));border:1px solid rgba(167,139,250,.4);border-radius:14px;color:var(--text);text-align:left;padding:10px 14px;cursor:pointer;font:inherit}
     .new-flow-btn:active{transform:scale(.995)}
     .new-flow-btn:disabled{opacity:.55;cursor:wait}
@@ -596,7 +601,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.16</span>
     </div>
   </div>
   <div class="header-actions">
@@ -610,6 +615,7 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
+    <div class="update-banner" id="updateBanner" role="alert"></div>
     <div class="tonight" id="tonightBox"><button class="tonight-head" id="tonightHead" onclick="toggleTonight()" aria-expanded="false" aria-controls="tonightBody"><span class="tonight-title">🌙 Ce soir</span><span class="sub">3 choix pour toi, en 3 questions</span><span class="tonight-toggle" id="tonightToggleLabel">Ouvrir ▾</span></button><div class="tonight-body" id="tonightBody">
       <div class="q-label">1 · Temps disponible</div><div class="choice-row">
         <button class="choice" onclick="setTonight('time','short',this)">Moins d’1 h 40</button><button class="choice active" onclick="setTonight('time','evening',this)">Une soirée</button><button class="choice" onclick="setTonight('time','episodes',this)">Quelques épisodes</button><button class="choice" onclick="setTonight('time','any',this)">Peu importe</button></div>
@@ -618,7 +624,7 @@
       <div class="q-label">3 · Format</div><div class="choice-row">
         <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
       <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div></div>
-    <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot</span><span class="nf-sub">Une vingtaine de propositions en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
+    <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot de propositions</span><span class="nf-sub">Une vingtaine de titres en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
     <div id="actorFilterBanner" style="display:none;margin-bottom:10px"></div><div class="platform-scope">
       <div class="platform-scope-text">
         <div class="platform-scope-title">Seulement mes plateformes</div>
@@ -761,7 +767,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.15 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.16 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -1016,6 +1022,7 @@
   let currentTagStates = {};
   let currentTotalSeasons = 0;
   let currentWatchedSeasons = [];
+  let currentSeasonsTouched = false;
   let currentAbandoned = false;
 
   let activeRecFilter = 'all';
@@ -1356,7 +1363,7 @@
         const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
         if(hit){item.tmdbId=hit.id;applyTmdbTypeData(item,hit);changed=true;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
       }
-      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt||!item.creatorsDetailed)){
+      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt||!item.creatorsDetailed||(Number(item.rating)>0&&!item.abandoned&&!hasExplicitManualSeasons(item)&&(!item.allCaughtUp||!Number(item.caughtUpSeason))&&(itemMediaType(item)==='tv'||item.type==='tv'||item.type==='anime')))){
         let ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
         let res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords,${ep==='tv'?'aggregate_credits':'credits'}`);
         if(!res.ok&&item.type==='anime'){
@@ -1369,7 +1376,7 @@
         const rt=d.runtime||((d.episode_run_time||[])[0])||0;
         if(item.runtime!==rt){item.runtime=rt;changed=true;}
         if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;}
-        if(isRatedTvWork(item)&&!item.abandoned&&!item.manualSeasonSelection&&(!item.allCaughtUp||!Number(item.caughtUpSeason))){
+        if(isRatedTvWork(item)&&!item.abandoned&&!hasExplicitManualSeasons(item)&&(!item.allCaughtUp||!Number(item.caughtUpSeason))){
           const aired=(d.seasons||[]).filter(sec=>sec.season_number>0&&sec.air_date&&new Date(sec.air_date)<=new Date());
           const totalAired=aired.length?Math.max(...aired.map(sec=>sec.season_number)):(d.number_of_seasons||0);
           if(totalAired&&markRatedSeriesAllCaughtUp(item,totalAired))changed=true;
@@ -1394,7 +1401,7 @@
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||(it.rating&&!it.creatorsDetailed)||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||(it.rating&&!it.creatorsDetailed)||needsPlatformCheck(it)||(isRatedTvWork(it)&&!it.abandoned&&!hasExplicitManualSeasons(it)&&(!it.allCaughtUp||!Number(it.caughtUpSeason))))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -2364,7 +2371,21 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // Exceptions respectées : série abandonnée, et sélection manuelle
   // explicite des saisons (manualSeasonSelection) faite dans la fiche.
   function isRatedTvWork(w){
-    return !!w && itemMediaType(w)==='tv' && Number(w.rating)>0;
+    if(!w || !(Number(w.rating)>0)) return false;
+    if(itemMediaType(w)==='tv') return true;
+    // Animé en saisons ou série dont le mediaType a été perdu dans un
+    // ancien lot/import : la présence de saisons prouve le format série.
+    if(Number(w.totalSeasons)>0 || Number(w.seasons)>0) return true;
+    if(Array.isArray(w.watchedSeasons) && w.watchedSeasons.length) return true;
+    if(w.type==='tv') return true;
+    return false;
+  }
+  // Une sélection manuelle n'est respectée que si Yoann a réellement
+  // touché aux pastilles de saisons (horodatage posé à ce moment-là).
+  // Les anciens manualSeasonSelection sans horodatage venaient du bug :
+  // ils sont ignorés et la série repasse en tout vu.
+  function hasExplicitManualSeasons(w){
+    return !!(w && w.manualSeasonSelection && w.manualSeasonSelectionAt);
   }
   function knownSeasonTotal(w){
     const watched=Array.isArray(w&&w.watchedSeasons)?w.watchedSeasons.map(Number).filter(n=>n>0):[];
@@ -2376,7 +2397,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // ou l'enrichissement TMDB, sans alerte, via caughtUpSeason=0).
   // Retourne true si quelque chose a changé.
   function markRatedSeriesAllCaughtUp(w,totalKnown,at){
-    if(!isRatedTvWork(w)||w.abandoned||w.manualSeasonSelection) return false;
+    if(!isRatedTvWork(w)||w.abandoned||hasExplicitManualSeasons(w)) return false;
     const total=Math.max(knownSeasonTotal(w),Number(totalKnown)||0);
     const before=JSON.stringify([w.watchedSeasons||null,w.allCaughtUp||false,w.caughtUpSeason||0,w.totalSeasons||0]);
     w.allCaughtUp=true;
@@ -2405,6 +2426,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     let changed=0;
     (state.works||[]).forEach(w=>{
       normalizeItemType(w);
+      if(w.manualSeasonSelection && !w.manualSeasonSelectionAt){ w.manualSeasonSelection=false; changed++; }
       if(isRatedTvWork(w)&&markRatedSeriesAllCaughtUp(w,knownSeasonTotal(w))) changed++;
     });
     const rated=(state.works||[]).filter(w=>Number(w.rating)>0);
@@ -2426,7 +2448,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const baseline=Number(w.caughtUpSeason)||0;
     return (airedSeasons||[]).filter(sec=>
       !watched.includes(sec.season_number) &&
-      (w.manualSeasonSelection || sec.season_number>baseline)
+      (hasExplicitManualSeasons(w) || sec.season_number>baseline)
     );
   }
 
@@ -2452,7 +2474,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           // Série notée sans référence posée (notation express, import,
           // migration) : on pose la référence sur la dernière saison
           // sortie SANS alerte. Seule une saison ultérieure alertera.
-          if (isRatedTvWork(s) && !s.abandoned && !s.manualSeasonSelection && (!s.allCaughtUp || !Number(s.caughtUpSeason))) {
+          if (isRatedTvWork(s) && !s.abandoned && !hasExplicitManualSeasons(s) && (!s.allCaughtUp || !Number(s.caughtUpSeason))) {
             markRatedSeriesAllCaughtUp(s, maxAired);
           }
           // Référence impossible (saison annoncée comptée trop tôt) :
@@ -3004,7 +3026,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     updateAbandonedUI();
 
     if (itemMediaType(obj) === 'tv') {
-      await loadSeasonsForDraft(obj.tmdbId, existingWork ? existingWork.watchedSeasons : null);
+      await loadSeasonsForDraft(obj.tmdbId, (existingWork && hasExplicitManualSeasons(existingWork)) ? existingWork.watchedSeasons : null);
     } else {
       document.getElementById('seasonsPickerBox').style.display = 'none';
       currentTotalSeasons = 0;
@@ -3084,6 +3106,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   function toggleSeasonChip(num) {
+    currentSeasonsTouched = true;
     if (currentWatchedSeasons.includes(num)) {
       currentWatchedSeasons = currentWatchedSeasons.filter(n => n !== num);
     } else {
@@ -3094,6 +3117,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   function toggleAllSeasons() {
+    currentSeasonsTouched = true;
     if (currentWatchedSeasons.length === currentTotalSeasons) {
       currentWatchedSeasons = [];
     } else {
@@ -3157,6 +3181,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     currentTagStates = {};
     currentTotalSeasons = 0;
     currentWatchedSeasons = [];
+    currentSeasonsTouched = false;
     currentAbandoned = false;
     updateAbandonedUI();
     document.getElementById('workSearchInput').value = prefillTitle;
@@ -3245,11 +3270,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // d'une saison dans la fiche (sélection manuelle respectée telle quelle).
     if (itemMediaType(work)==='tv' && !work.abandoned) {
       const allChecked = work.totalSeasons>0 && seasonRange(work.totalSeasons).every(n=>work.watchedSeasons.includes(n));
-      if (allChecked || work.totalSeasons===0) {
+      if (allChecked || work.totalSeasons===0 || !currentSeasonsTouched) {
         work.manualSeasonSelection=false;
+        delete work.manualSeasonSelectionAt;
         markRatedSeriesAllCaughtUp(work, work.totalSeasons);
       } else {
         work.manualSeasonSelection=true;
+        work.manualSeasonSelectionAt=new Date().toISOString();
         work.allCaughtUp=false;
         work.caughtUpSeason=Math.max(0,...work.watchedSeasons);
         work.caughtUpAt=new Date().toISOString();
@@ -3311,6 +3338,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function renderWorks() {
     const list = document.getElementById('worksList');
     if (!list) return;
+    try{ if(migrateRatedSeriesAllCaughtUp()) saveState(); }catch(e){}
     updateWorkFilterCounts();
     let filtered = state.works;
     if (activeWorkFilter === 'top') filtered = filtered.filter(w => w.rating >= 8 && !w.abandoned);
@@ -3328,7 +3356,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const meta=[luxType(w),w.year].filter(Boolean).map(esc).join(' · ');
       const tags=[
         w.abandoned?'<span class="neg">Abandonnée</span>':'',
-        (itemMediaType(w)==='tv'&&w.allCaughtUp)?`<span>📺 Tout vu${w.caughtUpSeason?` (S1–S${w.caughtUpSeason})`:''}</span>`:((itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'') ,
+        (isRatedTvWork(w)&&!w.abandoned&&!hasExplicitManualSeasons(w))?`<span>📺 Tout vu${w.caughtUpSeason?` (S1–S${w.caughtUpSeason})`:''}</span>`:((itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'') ,
         ...(w.posTags||[]).map(t=>`<span class="pos">${esc(t)}</span>`),
         ...(w.negTags||[]).map(t=>`<span class="neg">${esc(t)}</span>`)
       ].filter(Boolean).join('');
@@ -3795,7 +3823,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           ${state.onlyMyPlatforms&&inaccessibleRecs.length?`${inaccessibleRecs.length} titre${inaccessibleRecs.length>1?'s sont masqués':' est masqué'}, hors de tes plateformes. Désactive « Seulement mes plateformes » pour explorer, ou essaie une autre plateforme.`:'Essaie une autre plateforme, ajoute des idées ou actualise les propositions.'}
         </p>
         <div style="display:flex; gap:8px;">
-          <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="refreshSmartRecs(true)">Ajouter des idées</button>
+          <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="generateNewProposalFlow()">↻ Nouveau flot de propositions</button>
           <button class="btn-primary" style="flex:1; margin-top:0;" onclick="refreshForYou(true)">Actualiser</button>
         </div>
       </div>`;
@@ -3832,7 +3860,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           </div>
         </div>
       </article>`;
-    }).join('') + riskHtml(allList);
+    }).join('') + riskHtml(allList) + `<div class="new-flow" style="margin-top:18px"><button class="new-flow-btn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot de propositions</span><span class="nf-sub">Tu as fait le tour ? Génère une vingtaine de titres en plus.</span><span class="nf-go">Générer</span></button></div>`;
     enrichList(underlying, ()=>{saveState();renderRecommendations();});
   }
 
@@ -4601,7 +4629,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(expressEnrichStartedFor!==work.id){
       expressEnrichStartedFor=work.id;
       const workId=work.id;
-      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,creators:work.creators||w.creators,creatorsDetailed:work.creatorsDetailed||w.creatorsDetailed,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt,seasons:work.seasons||w.seasons});if(isRatedTvWork(w)&&!w.manualSeasonSelection&&!w.abandoned&&(!w.allCaughtUp||!Number(w.caughtUpSeason)))markRatedSeriesAllCaughtUp(w,knownSeasonTotal(w));saveState();renderWorks();}});
+      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,creators:work.creators||w.creators,creatorsDetailed:work.creatorsDetailed||w.creatorsDetailed,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt,seasons:work.seasons||w.seasons});if(isRatedTvWork(w)&&!hasExplicitManualSeasons(w)&&!w.abandoned&&(!w.allCaughtUp||!Number(w.caughtUpSeason)))markRatedSeriesAllCaughtUp(w,knownSeasonTotal(w));saveState();renderWorks();}});
     }
     return work;
   }
@@ -4660,31 +4688,61 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
   function snoozeExpressTitle(){const item=expressQueue[expressIdx];closeExpressRating();if(item)openSnooze(item);}
 
-  // Anti-cache : à l'ouverture (et au retour dans l'appli), on compare la
-  // version publiée à celle en cours. Si une plus récente existe, rechargement
-  // doux une seule fois par version, sans toucher aux données locales
-  // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.15';
+  // Anti-cache renforcé (13/12/2026 soir) : Yoann est resté bloqué sur
+  // une ancienne version sans le savoir (pas de bouton Nouveau flot,
+  // bug saisons déjà corrigé côté serveur). Causes : GitHub Pages sert
+  // parfois l'ancien fichier un moment, le navigateur garde la page en
+  // cache, et l'ancien garde-fou sessionStorage empêchait tout second
+  // rechargement. Nouveau comportement : comparaison numérique des
+  // versions, rechargement automatique une fois, et si la page servie
+  // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
+  // Jamais de rechargement pendant une notation en cours : le bandeau
+  // attend, les données locales ne sont jamais touchées.
+  const APP_VERSION='2026-12-13.16';
   let appVersionCheckAt=0;
+  let pendingAppVersion='';
+  function versionNumber(v){
+    const m=String(v||'').match(/(\d{4})-(\d{2})-(\d{2})\.(\d+)/);
+    return m?Number(m[1])*1000000+Number(m[2])*10000+Number(m[3])*100+Number(m[4]):0;
+  }
+  function showUpdateBanner(newVersion){
+    pendingAppVersion=newVersion;
+    const b=document.getElementById('updateBanner');
+    if(!b)return;
+    b.innerHTML='✨ <strong>Nouvelle version de CinéADN disponible</strong> ('+esc(newVersion)+'). Tu es encore sur la '+esc(APP_VERSION)+' : c\'est pour ça que certaines nouveautés ou corrections peuvent manquer. Tes notes sont conservées.<br><button type="button" onclick="forceAppUpdate()">Mettre à jour maintenant</button>';
+    b.classList.add('show');
+  }
+  function forceAppUpdate(){
+    try{sessionStorage.removeItem('cineadn_reloaded_'+pendingAppVersion);}catch(e){}
+    const target=new URL(location.href);
+    target.searchParams.delete('_vcheck');
+    target.searchParams.set('appv',pendingAppVersion||APP_VERSION);
+    target.searchParams.set('_fresh',String(Date.now()));
+    location.replace(target.toString());
+  }
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
-    if(Date.now()-appVersionCheckAt<5*60*1000)return;
+    if(Date.now()-appVersionCheckAt<60*1000)return;
     appVersionCheckAt=Date.now();
     try{
-      const url=new URL(location.href);
+      const url=new URL('index.html',location.href);
       url.searchParams.set('_vcheck',String(Date.now()));
       const res=await fetch(url.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
       if(!res.ok)return;
       const html=await res.text();
       const m=html.match(/name="cineadn-version" content="([^"]+)"/);
-      if(!m||m[1]===APP_VERSION)return;
-      if(document.querySelector('.modal-backdrop.open'))return;
-      const guard='cineadn_reloaded_'+m[1];
-      if(sessionStorage.getItem(guard))return;
-      sessionStorage.setItem(guard,'1');
+      if(!m||versionNumber(m[1])<=versionNumber(APP_VERSION))return;
+      const newVersion=m[1];
+      if(document.querySelector('.modal-backdrop.open')){showUpdateBanner(newVersion);return;}
+      const guard='cineadn_reloaded_'+newVersion;
+      let alreadyTried=false;
+      try{alreadyTried=!!sessionStorage.getItem(guard);}catch(e){}
+      if(alreadyTried){showUpdateBanner(newVersion);return;}
+      try{sessionStorage.setItem(guard,'1');}catch(e){}
       const target=new URL(location.href);
       target.searchParams.delete('_vcheck');
-      target.searchParams.set('appv',m[1]);
+      target.searchParams.set('appv',newVersion);
+      target.searchParams.set('_fresh',String(Date.now()));
       location.replace(target.toString());
     }catch(e){}
   }
