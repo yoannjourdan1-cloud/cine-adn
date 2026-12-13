@@ -481,6 +481,9 @@
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
+    /* Modales ouvertes depuis la fiche oeuvre (z-index 60) : elles doivent
+       passer DEVANT elle, sinon invisibles et incliquables. */
+    #actorRateModal, #adnModal { z-index: 90; }
     .modal-sheet {
       background: var(--bg); border-top: 1px solid var(--border);
       border-radius: 22px 22px 0 0; width: 100%; max-width: 640px;
@@ -1461,7 +1464,7 @@
       const creators=extra.creators&&extra.creators.length
         ? `<div class="detail-section"><h3>${extra.isTv?'Création':'Réalisation'}</h3><p class="detail-synopsis">${extra.creators.map(esc).join(' · ')}</p></div>`:'';
       const cast=extra.cast&&extra.cast.length
-        ? `<div class="cast-grid">${extra.cast.map(c=>`<div class="cast-card" onclick="openActorRating('${esc(c.name).replace(/'/g,"\\'")}',${c.id||'null'},'${esc(c.photo||'').replace(/'/g,"\\'")}')" title="Noter de 1 à 5">
+        ? `<div class="cast-grid">${(window._detailCast=extra.cast).map((c,ci)=>`<div class="cast-card" onclick="openActorRatingByIndex(${ci})" title="Noter de 1 à 5">
              ${c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cast-ph&quot;>👤</div>'" />`:'<div class="cast-ph">👤</div>'}
              <div class="cast-name">${esc(c.name)}</div>${c.role?`<div class="cast-role">${esc(c.role)}</div>`:''}${actorStarsHtml(c.name)}
            </div>`).join('')}</div><p class="detail-muted" style="margin-top:8px">Touche un acteur ou une actrice pour le noter de 1 à 5. Il apparaîtra dans l’onglet Casting.</p>`
@@ -2748,16 +2751,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     else if(activeActorFilter!=='all') list=list.filter(a=>a._rating===Number(activeActorFilter));
     list.sort((a,b)=>actorSort==='name'?a.name.localeCompare(b.name,'fr'):(b._rating-a._rating)||a.name.localeCompare(b.name,'fr'));
     if(!list.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">Aucun acteur dans ce filtre. Note un acteur depuis le casting d’une fiche, il apparaîtra ici.</div>';return;}
-    grid.innerHTML=list.map(a=>{
-      const safe=esc(a.name).replace(/'/g,"\'"); const photo=esc(a.photo||'').replace(/'/g,"\'");
+    window._castingPeople=list;
+    grid.innerHTML=list.map((a,ai)=>{
       const titles=getCombinedRecommendationsRaw().filter(r=>(r.actors||[]).some(x=>normalizeTitleKey(x)===normalizeTitleKey(a.name))).length;
       return `<div class="actor-card hearts-${a.hearts||0}">
-        <button class="del-actor" onclick="removeActorByName('${safe}')" aria-label="Retirer ${esc(a.name)}">✕</button>
+        <button class="del-actor" onclick="removeCastingPerson(${ai})" aria-label="Retirer ${esc(a.name)}">✕</button>
         <img src="${esc(a.photo||'https://via.placeholder.com/80?text=👤')}" alt="" onerror="this.src='https://via.placeholder.com/80?text=👤'" />
         <div class="actor-name">${esc(a.name)}</div>
-        <div class="actor-stars">${[1,2,3,4,5].map(n=>`<button onclick="openActorRating('${safe}',${typeof a.id==='number'?a.id:'null'},'${photo}');rateActor(${n})" aria-label="Noter ${esc(a.name)} ${n} sur 5">${a._rating>=n?'★':'☆'}</button>`).join('')}</div>
+        <div class="actor-stars">${[1,2,3,4,5].map(n=>`<button onclick="rateCastingPerson(${ai},${n})" aria-label="Noter ${esc(a.name)} ${n} sur 5">${a._rating>=n?'★':'☆'}</button>`).join('')}</div>
         <div class="heart-label">${a._rating?a._rating+'/5 · ':''}${actorLevelLabel(a._rating)}</div>
-        ${titles?`<button class="pill" style="margin-top:7px" onclick="showActorTitles('${safe}')">Titres proposés (${titles})</button>`:''}
+        ${titles?`<button class="pill" style="margin-top:7px" onclick="showCastingTitles(${ai})">Titres proposés (${titles})</button>`:''}
       </div>`;}).join('');
   }
   function removeActorByName(name){const snap=snapshotState();state.actors=(state.actors||[]).filter(a=>normalizeTitleKey(a.name)!==normalizeTitleKey(name));if(state.actorRatings)delete state.actorRatings[normalizeTitleKey(name)];saveState();renderActors();offerUndo(name+' retiré du Casting',snap);}
@@ -3163,7 +3166,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(a)return a.hearts>=3?5:a.hearts===2?4:a.hearts===1?3:0;
     return 0;
   }
-  function actorStarsHtml(name){const r=actorRating(name);return r?`<div class="cast-stars">${'★'.repeat(r)}${'☆'.repeat(5-r)} ${r}/5</div>`:'<div class="cast-stars" style="color:var(--text-muted)">☆ Noter 1-5</div>';}
+  function actorStarsHtml(name){const r=actorRating(name);const k=esc(normalizeTitleKey(name));return r?`<div class="cast-stars" data-cast-stars="${k}">${'★'.repeat(r)}${'☆'.repeat(5-r)} ${r}/5</div>`:`<div class="cast-stars" data-cast-stars="${k}" style="color:var(--text-muted)">☆ Noter 1-5</div>`;}
   function computeAdn(item){
     if(!item)return{score:0,lines:[]};
     const txt=adnText(item); const lines=[]; let score=26;
@@ -3256,6 +3259,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
   // Acteurs 1-5, onglet Casting existant
   let actorRateTarget=null;
+  function openActorRatingByIndex(i){const c=(window._detailCast||[])[i];if(c)openActorRating(c.name,c.id||null,c.photo||'');}
+  function rateCastingPerson(i,n){const a=(window._castingPeople||[])[i];if(!a)return;actorRateTarget={name:a.name,id:typeof a.id==='number'?a.id:null,photo:a.photo||''};rateActor(n);}
+  function removeCastingPerson(i){const a=(window._castingPeople||[])[i];if(a)removeActorByName(a.name);}
+  function showCastingTitles(i){const a=(window._castingPeople||[])[i];if(a)showActorTitles(a.name);}
   function openActorRating(name,id,photo){
     actorRateTarget={name,id:id||null,photo:photo||''};
     document.getElementById('actorRateName').textContent=name;
@@ -3270,10 +3277,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     let a=(state.actors||[]).find(x=>normalizeTitleKey(x.name)===key);
     if(!a&&n>0){a={id:id||('name-'+key),name,photo,hearts:0};state.actors.unshift(a);}
     if(a){a.hearts=n>=5?3:n>=4?2:n>=3?1:0;if(photo)a.photo=photo;if(id)a.id=id;}
+    // Effet ADN immediat : l'acteur note compte dans le score de l'oeuvre
+    // ouverte et des propositions qui le citent.
+    if(detailItem&&n>0){detailItem.actors=detailItem.actors||[];if(!detailItem.actors.some(x=>normalizeTitleKey(x)===key))detailItem.actors.push(name);}
+    [...(state.aiRecommendations||[]),...(state.smartRecommendations||[])].forEach(r=>{if(detailItem&&normalizeTitleKey(r.title)===normalizeTitleKey(detailItem.title)){r.actors=r.actors||[];if(n>0&&!r.actors.some(x=>normalizeTitleKey(x)===key))r.actors.push(name);}});
     saveState(); renderActors(); renderRecommendations();
     document.getElementById('actorRateModal').classList.remove('open');
+    // Etoiles mises a jour en place dans la fiche, sans recharger TMDB
+    // (le rechargement pouvait faire disparaitre le casting hors-ligne).
+    document.querySelectorAll('[data-cast-stars]').forEach(el=>{if(el.getAttribute('data-cast-stars')===key){el.textContent=n>0?('★'.repeat(n)+'☆'.repeat(5-n)+' '+n+'/5'):'☆ Noter 1-5';el.style.color=n>0?'':'var(--text-muted)';}});
     showToast(n>0?`⭐ ${name} : ${n}/5 · visible dans l’onglet Casting`:`Note retirée pour ${name}`);
-    if(detailItem&&document.getElementById('detailModal').classList.contains('open'))loadDetailData(detailItem,detailToken);
   }
   // Notation express
   let expressQueue=[],expressIdx=0,expressTags=new Set();
