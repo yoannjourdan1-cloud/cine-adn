@@ -118,16 +118,16 @@
 
     /* Quick Catalog Grid */
     .catalog-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px;
     }
     @media (min-width: 600px) {
-      .catalog-grid { grid-template-columns: repeat(4, 1fr); }
+      .catalog-grid { grid-template-columns: repeat(2, 1fr); }
     }
     .cat-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column;
+      overflow: hidden; display: flex; flex-direction: row; min-height:150px;
     }
-    .cat-poster-wrap { position: relative; aspect-ratio: 2/3; background: var(--surface-2); cursor: pointer; }
+    .cat-poster-wrap { position: relative; width:96px; flex:0 0 96px; aspect-ratio: 2/3; background: var(--surface-2); cursor: pointer; }
     .cat-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cat-badge {
       position: absolute; top: 6px; left: 6px; background: rgba(11, 13, 20, 0.85);
@@ -138,8 +138,8 @@
       position: absolute; bottom: 6px; right: 6px; background: rgba(11, 13, 20, 0.88);
       color: var(--accent); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
     }
-    .cat-body { padding: 7px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-    .cat-title { font-size: 11px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .cat-body { padding: 10px; flex: 1; min-width:0; display: flex; flex-direction: column; gap: 6px; }
+    .cat-title { font-size: 14px; font-weight: 700; line-height: 1.25; }
     .cat-actions { display: flex; gap: 4px; }
     .cat-btn-rate {
       flex: 1; background: var(--accent-soft); color: var(--accent);
@@ -381,6 +381,12 @@
     input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; }
 
     /* Toast */
+    .cat-synopsis,.rec-synopsis,.work-synopsis { font-size:12px; color:var(--text-muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .plat-badge { display:inline-flex; align-items:center; gap:4px; background:var(--accent-soft); color:var(--accent); border:1px solid rgba(245,158,11,.35); font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; }
+    .plat-badge.unknown { background:rgba(255,255,255,.06); color:var(--text-muted); border-color:var(--border); font-weight:600; }
+    .snooze-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .snooze-options button { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:13px 8px; font-size:13px; font-weight:700; cursor:pointer; }
+    .snooze-options button.danger { color:#F87171; }
     .toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
       background: #1F2937; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -415,6 +421,7 @@
     <div class="stock-strip">
       <span id="stockStatusLabel" style="color:var(--text-muted);">Réservoir IA : 0 fiche</span>
       <div style="display:flex; gap:6px;">
+        <button class="pill" onclick="shuffleRecommendations()" style="padding:4px 10px; font-size:11px;">🔀 Mélanger</button>
         <button class="pill" onclick="refreshSmartRecs(true)" style="padding:4px 10px; font-size:11px; border-color:var(--purple); color:#C4B5FD;">🔄 + Auto-Radar</button>
         <button class="pill active" onclick="switchTab('sync')" style="padding:4px 10px; font-size:11px;">🤖 Sync 35 IA</button>
       </div>
@@ -446,6 +453,7 @@
         <input type="search" id="quickCatalogSearch" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Rechercher un titre à noter ou mettre de côté..." oninput="searchCatalogDirect(this.value)" />
       </div>
       <div class="filter-bar">
+        <button class="pill" onclick="shuffleCatalog()">🔀 Mélanger</button>
         <button class="pill active" onclick="loadCatalogCategory('trending', this)">🔥 Tendances</button>
         <button class="pill" onclick="loadCatalogCategory('top_tv', this)">📺 Séries Cultes</button>
         <button class="pill" onclick="loadCatalogCategory('top_movie', this)">🎬 Films Cultes</button>
@@ -586,6 +594,8 @@
       <div style="flex:1;">
         <div id="previewTitle" style="font-weight:700; font-size:14px;"></div>
         <div id="previewMeta" style="font-size:12px; color:var(--text-muted);"></div>
+        <div id="previewPlatform" style="margin-top:4px;"></div>
+        <div id="previewSynopsis" class="work-synopsis" style="margin-top:4px;"></div>
       </div>
       <select id="workTypeSelect" onchange="handleTypeChange(this.value)" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:6px; border-radius:8px; font-size:12px;">
         <option value="movie">Film</option>
@@ -627,6 +637,20 @@
     <div style="display:flex; gap:8px; margin-top:8px;">
       <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen()">🔖 De côté</button>
       <button class="btn-primary" style="flex:2; margin-top:0;" onclick="saveWork()">Enregistrer ma note</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="snoozeModal">
+  <div class="modal-sheet">
+    <div class="modal-header"><h3 style="font-size:17px; font-weight:800;">⏸ Pas maintenant</h3>
+    <button onclick="closeSnooze()" style="background:none; border:none; color:var(--text-muted); font-size:22px; cursor:pointer;">✕</button></div>
+    <div class="section-sub" id="snoozeTitle"></div>
+    <div class="snooze-options">
+      <button onclick="applySnooze(7)">Revoir dans 7 jours</button>
+      <button onclick="applySnooze(15)">Revoir dans 15 jours</button>
+      <button onclick="applySnooze(30)">Revoir dans 30 jours</button>
+      <button class="danger" onclick="applySnooze(0)">Ne plus proposer</button>
     </div>
   </div>
 </div>
@@ -680,6 +704,7 @@
       aiRecommendations: [],
       smartRecommendations: [],
       dismissed: [],
+      snoozed: [],
       pistacheSyncUrl: "./cineadn-propositions.json",
       pistacheSyncVersion: ""
     };
@@ -700,6 +725,7 @@
         aiRecommendations: Array.isArray(parsed.aiRecommendations) ? parsed.aiRecommendations : (Array.isArray(parsed.recommendations) ? parsed.recommendations : []),
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
+        snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [],
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || ""
       };
@@ -734,6 +760,154 @@
     updateHeaderStats();
   }
 
+  let sessionRecSeed = Math.random().toString(36).slice(2);
+  let snoozeTarget = null;
+  const enrichAttempted = new Set();
+  let enriching = false;
+  const GENRE_NAMES = {28:'Action',12:'Aventure',16:'Animation',35:'Comédie',80:'Crime',99:'Documentaire',18:'Drame',10751:'Famille',14:'Fantastique',36:'Histoire',27:'Horreur',10402:'Musique',9648:'Mystère',10749:'Romance',878:'Science-fiction',10770:'Téléfilm',53:'Thriller',10752:'Guerre',37:'Western',10759:'Action & aventure',10762:'Jeunesse',10763:'Actualités',10764:'Téléréalité',10765:'SF & fantastique',10766:'Soap',10767:'Talk-show',10768:'Guerre & politique'};
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function shuffleArray(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+  function genreLabel(item){return (item.genreIds||item.genre_ids||[]).map(id=>GENRE_NAMES[id]).filter(Boolean).slice(0,3).join(' · ');}
+  function isSnoozed(item){
+    if(!item) return false;
+    const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
+    return (state.snoozed||[]).some(x=>new Date(x.until)>new Date() && (keys.includes(normalizeTitleKey(x.title))||keys.includes(normalizeTitleKey(x.originalTitle))));
+  }
+  function platformBadge(item){
+    const p=item && item.platform;
+    if(p) return `<span class="plat-badge">📺 ${esc(p)}</span>`;
+    if(item && item.platformCheckedAt) return `<span class="plat-badge unknown">📺 Pas en abonnement FR (à vérifier)</span>`;
+    return `<span class="plat-badge unknown">📺 Plateforme à vérifier</span>`;
+  }
+  function synopsisHtml(item,cls){
+    const t=(item&&(item.synopsis||item.overview))||'';
+    return t?`<div class="${cls||'rec-synopsis'}">${esc(t)}</div>`:`<div class="${cls||'rec-synopsis'}">Synopsis à vérifier.</div>`;
+  }
+  function openSnooze(item){
+    if(!item) return;
+    snoozeTarget={title:item.title,originalTitle:item.originalTitle||item.title};
+    document.getElementById('snoozeTitle').textContent=`« ${item.title} » disparaîtra de tes listes, puis reviendra au hasard après le délai choisi.`;
+    document.getElementById('snoozeModal').classList.add('open');
+  }
+  function closeSnooze(){document.getElementById('snoozeModal').classList.remove('open');snoozeTarget=null;}
+  function applySnooze(days){
+    if(!snoozeTarget) return;
+    const t=snoozeTarget; closeSnooze();
+    const keys=[normalizeTitleKey(t.title),normalizeTitleKey(t.originalTitle)];
+    state.snoozed=(state.snoozed||[]).filter(x=>!keys.includes(normalizeTitleKey(x.title))&&!keys.includes(normalizeTitleKey(x.originalTitle)));
+    if(days>0){
+      const until=new Date(Date.now()+days*86400000);
+      state.snoozed.push({...t,until:until.toISOString()});
+      showToast(`⏸ « ${t.title} » reviendra après le ${until.toLocaleDateString('fr-FR')}`);
+    } else {
+      if(!state.dismissed.some(d=>normalizeTitleKey(d)===keys[0])) state.dismissed.push(t.title);
+      showToast(`👎 « ${t.title} » ne sera plus proposé`);
+    }
+    // Retirer des mises de côté : l'œuvre reviendra via le catalogue / les propositions.
+    state.unseen=state.unseen.filter(u=>!keys.includes(normalizeTitleKey(u.title))&&!keys.includes(normalizeTitleKey(u.originalTitle)));
+    saveState(); renderCatalogGrid(); renderRecommendations(); renderUnseen();
+  }
+  function openSnoozeFromCatalog(idx){openSnooze(catalogItems[idx]);}
+  function openSnoozeFromUnseen(idx){openSnooze(state.unseen[idx]);}
+  function openSnoozeFromRec(idx){openSnooze((window._renderedRecs||[])[idx]);}
+  function shuffleCatalog(){catalogItems=shuffleArray(catalogItems);renderCatalogGrid();}
+  function shuffleRecommendations(){sessionRecSeed=Math.random().toString(36).slice(2);renderRecommendations();showToast('🔀 Ordre mélangé');}
+  function mapProviderName(n){
+    const m={'Disney Plus':'Disney+','Amazon Prime Video':'Prime Video','HBO Max':'Max (HBO)','Max':'Max (HBO)','Canal+ Séries':'Canal+','Apple TV Plus':'Apple TV+','Paramount Plus':'Paramount+'};
+    return m[n]||n;
+  }
+  async function enrichItem(item){
+    if(!item||!state.tmdbKey) return false;
+    let changed=false;
+    try{
+      if(!item.tmdbId){
+        const res=await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
+        const data=await res.json();
+        const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
+        if(hit){item.tmdbId=hit.id;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.genreIds&&hit.genre_ids){item.genreIds=hit.genre_ids;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
+      }
+      if(item.tmdbId&&!item.synopsis){
+        const ep=item.type==='movie'?'movie':'tv';
+        const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
+        const d=await res.json();
+        if(d.overview){item.synopsis=d.overview;changed=true;}
+        if(d.genres&&!item.genreIds){item.genreIds=d.genres.map(g=>g.id);changed=true;}
+      }
+      const fresh=item.platformCheckedAt&&(Date.now()-new Date(item.platformCheckedAt).getTime()<7*86400000);
+      if(item.tmdbId&&!item.platform&&!fresh){
+        const ep=item.type==='movie'?'movie':'tv';
+        const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}/watch/providers?api_key=${state.tmdbKey}`);
+        const d=await res.json();
+        const flat=((d.results||{}).FR||{}).flatrate||[];
+        const names=[...new Set(flat.map(x=>mapProviderName(x.provider_name)))];
+        const mine=names.filter(n=>state.platforms.includes(n));
+        item.platform=(mine[0]||names[0]||null);
+        item.platformCheckedAt=new Date().toISOString();
+        changed=true;
+      }
+    }catch(e){}
+    return changed;
+  }
+  async function enrichList(items,onDone){
+    if(enriching) return;
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||(!it.platform&&!it.platformCheckedAt))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    if(!todo.length) return;
+    enriching=true; let changed=false;
+    try{
+      for(let i=0;i<todo.length;i+=6){
+        const batch=todo.slice(i,i+6);
+        batch.forEach(it=>enrichAttempted.add(normalizeTitleKey(it.title)));
+        const r=await Promise.all(batch.map(enrichItem));
+        if(r.some(Boolean)) changed=true;
+      }
+    } finally { enriching=false; }
+    if(changed&&onDone) onDone();
+  }
+  function honestReason(r){
+    if(Array.isArray(r.matchPoints)&&r.matchPoints.length>=2) return r.matchPoints.slice(0,3).join(' · ');
+    const reason=r.reason||'';
+    const low=reason.toLowerCase();
+    const loved=state.works.filter(w=>w.rating>=7.5&&!w.abandoned);
+    const mentioned=loved.filter(w=>w.title&&low.includes(w.title.toLowerCase()));
+    const actorNames=(r.actors||[]).filter(a=>state.actors.some(x=>x.name.toLowerCase()===String(a).toLowerCase()&&x.hearts>=2));
+    const themes=['horreur','famille','deuil','musique','romance','amour','thriller','crime','guerre','enfance','adolescence','religion','politique','survie','vengeance','identité','mémoire','science-fiction','fantastique','dystopie','surnaturel','comédie','drame'];
+    const themeHits=themes.filter(t=>low.includes(t));
+    if(r.sourceWork){
+      const bits=[`Recommandé par TMDB à partir de « ${r.sourceWork} », que tu as noté ${r.sourceRating||''}/10`];
+      if(genreLabel(r)) bits.push(genreLabel(r));
+      if(r.tmdbScore) bits.push(`note TMDB ${r.tmdbScore}/10`);
+      return bits.join(' · ');
+    }
+    const strong=(mentioned.length&&themeHits.length>=2)||(actorNames.length&&themeHits.length)||(mentioned.length&&actorNames.length);
+    if(strong&&reason) return reason;
+    const bits=[];
+    if(actorNames.length) bits.push(`Avec ${actorNames.join(', ')}`);
+    if(r.rtScore) bits.push(`Rotten Tomatoes ${r.rtScore}`);
+    if(r.scScore) bits.push(`SensCritique ${r.scScore}`);
+    if(!r.rtScore&&r.tmdbScore) bits.push(`note TMDB ${r.tmdbScore}/10`);
+    if(genreLabel(r)) bits.push(genreLabel(r));
+    if(parseInt(r.year||'0')>=2025) bits.push('nouveauté récente');
+    if(!bits.length) bits.push('découverte de la sélection');
+    return `Découverte à tester, sans parallèle direct revendiqué : ${bits.join(' · ')}.`;
+  }
+  function adjustedScore(r){
+    let s=Number(r.score)||80;
+    (r.actors||[]).forEach(a=>{const x=state.actors.find(y=>y.name.toLowerCase()===String(a).toLowerCase());if(x)s+=x.hearts===3?6:x.hearts===2?3:1;});
+    if(r.platform&&state.platforms.includes(r.platform)) s+=3;
+    if(parseInt(r.rtScore||'0')>=90)s+=2;
+    if(parseFloat(r.scScore||'0')>=7)s+=2;
+    if(parseInt(r.year||'0')>=2025)s+=1;
+    const dna=computeQualitySignature();
+    const txt=((r.reason||'')+' '+(r.synopsis||'')).toLowerCase();
+    let tagBonus=0;
+    dna.topTags.slice(0,8).forEach(([t])=>{if(txt.includes(t.toLowerCase().split(' /')[0]))tagBonus+=0.5;});
+    s+=Math.min(3,tagBonus);
+    dna.worstTags.slice(0,5).forEach(([t])=>{if(txt.includes(t.toLowerCase().split(' /')[0]))s-=1;});
+    let h=0;const seed=sessionRecSeed+normalizeTitleKey(r.title);
+    for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))%997;
+    return s+(h%70)/10;
+  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     if (!t) return;
@@ -762,6 +936,9 @@
     if (navBtn) navBtn.classList.add('active');
     if (tab === 'collection' && catalogItems.length === 0) {
       loadCatalogCategory('trending');
+    } else if (tab === 'collection') {
+      catalogItems = shuffleArray(catalogItems);
+      renderCatalogGrid();
     }
   }
 
@@ -867,7 +1044,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 === CONSIGNES POUR LE LOT DE 35 RÉSULTATS ===
 1. Fais-moi d'abord une analyse concise de mon profil critique.
 2. Termine IMPÉRATIVEMENT par un bloc \`\`\`json contenant un objet valide avec exactement **35 recommandations** (ex: 18 films, 14 séries, 3 animés — mix de nouveautés 2025-2026, valeurs sûres et pépites méconnues).
-3. Garde chaque champ "reason" percutant et concis (1 à 2 phrases max, ~130 caractères) pour que les 35 fiches tiennent intégralement sans coupure :
+3. Garde chaque champ "reason" percutant et concis (1 à 2 phrases max, ~130 caractères) pour que les 35 fiches tiennent intégralement sans coupure.
+4. "synopsis" obligatoire : 2-3 phrases factuelles sur l'histoire, sans spoiler.
+5. "matchPoints" obligatoire : au moins 2 correspondances concrètes et vérifiables (même créateur/acteur, thème, ton, structure, univers). INTERDIT de justifier par un seul mot-clé qualité générique (belles images, belle écriture, émotion...) ou par un parallèle hasardeux. Sans parallèle solide, écris honnêtement "découverte" et la raison factuelle (nouveauté acclamée, acteur idol...).
+6. "platform" obligatoire : plateforme exacte d'abonnement en France, ou "à vérifier" si incertain.
 \`\`\`json
 {
   "insight": "Synthèse en 3 phrases de ce qui définit mes goûts actuels et des pièges évités.",
@@ -882,7 +1062,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       "scScore": "7.9/10",
       "platform": "Plateforme exacte en France",
       "actors": ["Acteur favori si présent"],
-      "reason": "Lien précis avec mes critères d'exigence et œuvres aimées."
+      "synopsis": "De quoi parle l'œuvre, en 2-3 phrases.",
+      "matchPoints": ["Correspondance concrète 1", "Correspondance concrète 2"],
+      "reason": "Lien précis, fondé sur les matchPoints."
     }
   ]
 }
@@ -900,6 +1082,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
     const seenTitles = new Set(state.works.map(w => (w.title || "").toLowerCase()));
     const dismissedSet = new Set(state.dismissed.map(d => (d || "").toLowerCase()));
+    const snoozedSet = new Set((state.snoozed||[]).filter(x=>new Date(x.until)>new Date()).map(x=>(x.title||'').toLowerCase()));
     const aiSet = new Set(state.aiRecommendations.map(r => (r.title || "").toLowerCase()));
     const unseenMap = {};
     state.unseen.forEach(u => { if (u.title) unseenMap[u.title.toLowerCase()] = u; });
@@ -908,21 +1091,23 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
     try {
       // 1. Proches de tes coups de cœur (>= 7.5/10, non abandonnés)
-      const topWorks = [...state.works]
-        .filter(w => w.rating >= 7.5 && w.tmdbId && !w.abandoned)
-        .sort((a, b) => b.rating - a.rating)
-        .slice(0, 6);
+      const nowMs = Date.now();
+      const pool = [...state.works]
+        .filter(w => w.rating >= 7 && w.tmdbId && !w.abandoned)
+        .sort((a, b) => (b.rating + Math.max(0, 1.5 - (nowMs - new Date(b.addedAt||0).getTime())/86400000/30)) - (a.rating + Math.max(0, 1.5 - (nowMs - new Date(a.addedAt||0).getTime())/86400000/30)))
+        .slice(0, 14);
+      const topWorks = shuffleArray(pool).slice(0, 8);
 
       for (const w of topWorks) {
         try {
           const mediaEndpoint = w.type === 'movie' ? 'movie' : 'tv';
           const res = await fetch(`https://api.themoviedb.org/3/${mediaEndpoint}/${w.tmdbId}/recommendations?api_key=${state.tmdbKey}&language=fr-FR&page=${autoRadarPage}`);
           const data = await res.json();
-          (data.results || []).slice(0, 7).forEach(item => {
+          (data.results || []).slice(0, 10).forEach(item => {
             const title = item.title || item.name;
             if (!title || !item.poster_path) return;
             const key = title.toLowerCase();
-            if (seenTitles.has(key) || dismissedSet.has(key) || aiSet.has(key)) return;
+            if (seenTitles.has(key) || dismissedSet.has(key) || snoozedSet.has(key) || aiSet.has(key)) return;
 
             const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
             const type = isAnime ? 'anime' : (item.media_type || mediaEndpoint);
@@ -940,8 +1125,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
                 tmdbScore,
                 score: Math.min(98, Math.round(82 + (item.vote_average || 7) * 1.5 + (isInRadar ? 5 : 0))),
                 poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+                synopsis: item.overview || '',
+                genreIds: item.genre_ids || [],
+                sourceWork: w.title,
+                sourceRating: w.rating,
                 source: isInRadar ? 'radar' : 'auto',
-                reason: `Proche de "${w.title}" (${w.rating}/10${(w.posTags || []).length ? ' • ' + w.posTags.slice(0, 2).join(', ') : ''}).`,
                 actors: []
               });
             }
@@ -953,7 +1141,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const priorityActors = [...state.actors]
         .filter(a => a.hearts >= 2 && a.id)
         .sort((a, b) => b.hearts - a.hearts)
-        .slice(0, 6);
+        .slice(0, 8);
 
       for (const actor of priorityActors) {
         try {
@@ -962,13 +1150,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           const bestCredits = (data.cast || [])
             .filter(c => c.poster_path && (c.vote_count || 0) > 120)
             .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-            .slice(0, 5);
+            .slice(0, 6);
 
           bestCredits.forEach(item => {
             const title = item.title || item.name;
             if (!title) return;
             const key = title.toLowerCase();
-            if (seenTitles.has(key) || dismissedSet.has(key) || aiSet.has(key)) return;
+            if (seenTitles.has(key) || dismissedSet.has(key) || snoozedSet.has(key) || aiSet.has(key)) return;
 
             const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
             const type = isAnime ? 'anime' : item.media_type;
@@ -985,24 +1173,26 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
                 tmdbScore,
                 score: actor.hearts === 3 ? 95 : 89,
                 poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+                synopsis: item.overview || '',
+                genreIds: item.genre_ids || [],
                 source: unseenMap[key] ? 'radar' : 'auto',
                 actors: [actor.name],
-                reason: `${actor.hearts === 3 ? 'Avec ton idole' : 'Avec'} ${actor.name}.`
+                reason: ''
               });
             }
           });
         } catch (err) {}
       }
 
-      // 3. Complément tendances si moins de 10 cartes en réserve
-      if (candidates.size < 10) {
+      // 3. Complément tendances pour élargir le choix
+      if (candidates.size < 28) {
         const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR&page=${autoRadarPage}`);
         const data = await res.json();
         (data.results || []).filter(i => i.poster_path && (i.media_type === 'movie' || i.media_type === 'tv')).forEach(item => {
           const title = item.title || item.name;
           if (!title) return;
           const key = title.toLowerCase();
-          if (seenTitles.has(key) || dismissedSet.has(key) || aiSet.has(key) || candidates.has(key)) return;
+          if (seenTitles.has(key) || dismissedSet.has(key) || snoozedSet.has(key) || aiSet.has(key) || candidates.has(key)) return;
           const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
           candidates.set(key, {
             tmdbId: item.id,
@@ -1013,16 +1203,20 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
             score: 85,
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+            synopsis: item.overview || '',
+            genreIds: item.genre_ids || [],
             source: unseenMap[key] ? 'radar' : 'auto',
             actors: [],
-            reason: "Tendance de la semaine en relais automatique."
+            reason: ''
           });
         });
       }
 
-      state.smartRecommendations = Array.from(candidates.values())
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 20);
+      const fresh = shuffleArray(Array.from(candidates.values()));
+      const oldKeys = new Set(fresh.map(r=>normalizeTitleKey(r.title)));
+      const kept = (state.smartRecommendations||[]).filter(r=>r&&r.title&&!oldKeys.has(normalizeTitleKey(r.title))&&!isSnoozed(r));
+      state.smartRecommendations = [...fresh, ...kept].slice(0, 45);
+      await enrichList(state.smartRecommendations, null);
 
       saveState();
       renderRecommendations();
@@ -1133,7 +1327,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // --- CATALOGUE RAPIDE ---
   async function loadCatalogCategory(cat, btn = null) {
     catalogCategory = cat;
-    catalogPage = 1;
+    catalogPage = 1 + Math.floor(Math.random() * (cat === 'anime' ? 3 : 5));
     catalogItems = [];
     if (btn && btn.parentElement) {
       btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
@@ -1183,12 +1377,14 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             year: date,
             type,
             tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
+            synopsis: item.overview || '',
+            genreIds: item.genre_ids || [],
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
           };
         })
         .filter(item => !existingTitles.has(item.title.toLowerCase()));
 
-      catalogItems = [...catalogItems, ...mapped];
+      catalogItems = [...catalogItems, ...shuffleArray(mapped)];
       renderCatalogGrid();
     } catch (e) {
       grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Erreur de chargement TMDB.</div>`;
@@ -1219,6 +1415,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             year: date,
             type: isAnime ? 'anime' : item.media_type,
             tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
+            synopsis: item.overview || '',
+            genreIds: item.genre_ids || [],
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
           };
         });
@@ -1229,49 +1427,51 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function renderCatalogGrid(showAlreadyHandled = false) {
     const grid = document.getElementById('catalogGrid');
     if (!grid) return;
-    const seenSet = new Set(state.works.map(w => (w.title || "").toLowerCase()));
-    const unseenSet = new Set(state.unseen.map(u => (u.title || "").toLowerCase()));
-    const dismissedSet = new Set(state.dismissed.map(d => (d || "").toLowerCase()));
+    const seenSet = new Set(state.works.map(w => normalizeTitleKey(w.title)));
+    const unseenSet = new Set(state.unseen.map(u => normalizeTitleKey(u.title)));
+    const dismissedSet = new Set(state.dismissed.map(d => normalizeTitleKey(d)));
 
     const visibleItems = catalogItems
       .map((item, originalIdx) => ({ ...item, originalIdx }))
       .filter(item => {
         if (showAlreadyHandled) return true;
-        const k = item.title.toLowerCase();
-        return !seenSet.has(k) && !unseenSet.has(k) && !dismissedSet.has(k);
+        const k = normalizeTitleKey(item.title);
+        return !seenSet.has(k) && !unseenSet.has(k) && !dismissedSet.has(k) && !isSnoozed(item);
       });
 
-    if (!showAlreadyHandled && visibleItems.length < 6 && catalogPage < 10) {
+    if (!showAlreadyHandled && visibleItems.length < 12 && catalogPage < 15) {
       loadMoreCatalog();
       return;
     }
-
     if (!visibleItems.length) {
       grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
         Toutes les œuvres de cette page ont été triées !<br>Clique sur <strong>Charger plus de nouveaux titres</strong> ci-dessous.
       </div>`;
       return;
     }
-
     grid.innerHTML = visibleItems.map(item => {
       const typeLabel = item.type === 'anime' ? 'Animé' : item.type === 'tv' ? 'Série' : 'Film';
+      const real = catalogItems[item.originalIdx];
       return `
         <div class="cat-card">
           <div class="cat-poster-wrap" onclick="openAddFromCatalog(${item.originalIdx})">
-            <img src="${item.poster}" loading="lazy" />
+            <img src="${esc(item.poster)}" loading="lazy" />
             <span class="cat-badge">${typeLabel}</span>
-            ${item.tmdbScore ? `<span class="cat-score">⭐ ${item.tmdbScore}</span>` : ''}
+            ${item.tmdbScore ? `<span class="cat-score">⭐ ${esc(item.tmdbScore)}</span>` : ''}
           </div>
           <div class="cat-body">
-            <div class="cat-title">${item.title}</div>
-            <div class="cat-actions">
+            <div class="cat-title">${esc(item.title)} <span style="font-weight:400;color:var(--text-muted);font-size:12px;">${esc(item.year||'')}</span></div>
+            <div>${platformBadge(real)} ${genreLabel(item)?`<span style="font-size:11px;color:var(--text-muted);">${esc(genreLabel(item))}</span>`:''}</div>
+            ${synopsisHtml(item,'cat-synopsis')}
+            <div class="cat-actions" style="margin-top:auto;">
               <button class="cat-btn-rate" onclick="openAddFromCatalog(${item.originalIdx})">+ Noter</button>
               <button class="cat-btn-unseen" onclick="toggleUnseenFromCatalog(${item.originalIdx})" title="Mettre de côté">🔖</button>
+              <button class="cat-btn-unseen" onclick="openSnoozeFromCatalog(${item.originalIdx})">⏸ Pas maintenant</button>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('');
+    enrichList(visibleItems.map(i=>catalogItems[i.originalIdx]), ()=>renderCatalogGrid(showAlreadyHandled));
   }
 
   function openAddFromCatalog(idx) {
@@ -1298,24 +1498,25 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const list = document.getElementById('unseenList');
     if (!list) return;
     if (!state.unseen.length) {
-      list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">
-        Aucune œuvre mise de côté.
-      </div>`;
+      list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">Aucune œuvre mise de côté.</div>`;
       return;
     }
     list.innerHTML = state.unseen.map((u, idx) => `
       <div class="work-item">
-        <img src="${u.poster || 'https://via.placeholder.com/60x90?text=🔖'}" />
+        <img src="${esc(u.poster || 'https://via.placeholder.com/60x90?text=🔖')}" />
         <div class="work-meta">
-          <h4>${u.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${u.year || ''}</span></h4>
+          <h4>${esc(u.title)} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${esc(u.year || '')}</span></h4>
+          <div style="margin:4px 0;">${platformBadge(u)}</div>
+          ${synopsisHtml(u,'work-synopsis')}
           <div style="font-size:11px; color:#60A5FA; margin-top:3px;">Mis de côté • Transmis à l'IA</div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; flex-direction:column; gap:6px;">
           <button class="pill active" onclick="rateFromUnseen(${idx})" style="font-size:11px;">Noter</button>
+          <button class="pill" onclick="openSnoozeFromUnseen(${idx})" style="font-size:11px;">⏸ Pas maintenant</button>
           <button onclick="removeUnseen(${idx})" style="background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:4px;">✕</button>
         </div>
-      </div>
-    `).join('');
+      </div>`).join('');
+    enrichList(state.unseen, ()=>{saveState();renderUnseen();});
   }
 
   function rateFromUnseen(idx) {
@@ -1380,7 +1581,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
           const type = isAnime ? 'anime' : item.media_type;
           const poster = item.poster_path ? `https://image.tmdb.org/t/p/w200${item.poster_path}` : '';
-          const payload = JSON.stringify({ tmdbId: item.id, title, originalTitle, year: date, type, poster }).replace(/'/g, "&apos;");
+          const payload = JSON.stringify({ tmdbId: item.id, title, originalTitle, year: date, type, poster, synopsis: item.overview || '', genreIds: item.genre_ids || [] }).replace(/'/g, "&apos;");
           return `<div class="ac-item" onclick='selectWorkDraft(${payload})'>
             <img src="${poster || 'https://via.placeholder.com/40x60?text=?'}" />
             <div>
@@ -1402,7 +1603,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     prev.style.display = 'flex';
     document.getElementById('previewPoster').src = obj.poster || 'https://via.placeholder.com/50x75?text=🎬';
     document.getElementById('previewTitle').textContent = obj.title;
-    document.getElementById('previewMeta').textContent = obj.year || 'Fiche sélectionnée';
+    document.getElementById('previewMeta').textContent = [obj.year, genreLabel(obj)].filter(Boolean).join(' • ') || 'Fiche sélectionnée';
+    document.getElementById('previewPlatform').innerHTML = platformBadge(obj);
+    document.getElementById('previewSynopsis').textContent = obj.synopsis || obj.overview || 'Synopsis à vérifier.';
+    enrichItem(obj).then(ch=>{ if(ch && currentWorkDraft===obj){ document.getElementById('previewPlatform').innerHTML=platformBadge(obj); document.getElementById('previewSynopsis').textContent=obj.synopsis||'Synopsis à vérifier.'; }});
     document.getElementById('workTypeSelect').value = obj.type || 'movie';
 
     currentAbandoned = existingWork ? Boolean(existingWork.abandoned) : false;
@@ -1620,6 +1824,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       year: currentWorkDraft ? currentWorkDraft.year : "",
       type,
       poster: currentWorkDraft ? currentWorkDraft.poster : "",
+      synopsis: currentWorkDraft ? (currentWorkDraft.synopsis || currentWorkDraft.overview || "") : "",
+      platform: currentWorkDraft ? (currentWorkDraft.platform || null) : null,
+      genreIds: currentWorkDraft ? (currentWorkDraft.genreIds || []) : [],
       rating: parseFloat(document.getElementById('ratingSlider').value),
       posTags,
       negTags,
@@ -1635,6 +1842,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.unseen = state.unseen.filter(u => u.title.toLowerCase() !== key);
     state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
     state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
+    state.snoozed = (state.snoozed||[]).filter(x => normalizeTitleKey(x.title) !== normalizeTitleKey(work.title));
 
     saveState();
     closeAddModal();
@@ -1699,7 +1907,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             ${(w.posTags || []).map(t => `<span class="mini-tag pos">👍 ${t}</span>`).join('')}
             ${(w.negTags || []).map(t => `<span class="mini-tag neg">👎 ${t}</span>`).join('')}
           </div>
-          ${w.note ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">"${w.note}"</div>` : ''}
+          <div style="margin-top:4px;">${platformBadge(w)}</div>
+          ${w.synopsis ? synopsisHtml(w,'work-synopsis') : ''}
+          ${w.note ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">"${esc(w.note)}"</div>` : ''}
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
           <div class="rating-pill">${w.rating}/10</div>
@@ -1824,35 +2034,23 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function getCombinedRecommendations() {
     const combined = [];
     const seen = new Set();
-    // Ne jamais reproposer une œuvre déjà notée, mise de côté ou exclue,
-    // même si un nouveau lot la contient (titre français ou original).
     const excluded = new Set();
     (state.works || []).forEach(w => { excluded.add(normalizeTitleKey(w.title)); excluded.add(normalizeTitleKey(w.originalTitle)); });
     (state.unseen || []).forEach(u => { excluded.add(normalizeTitleKey(u.title)); excluded.add(normalizeTitleKey(u.originalTitle)); });
     (state.dismissed || []).forEach(d => excluded.add(normalizeTitleKey(d)));
-    const isExcluded = r => excluded.has(normalizeTitleKey(r.title)) || excluded.has(normalizeTitleKey(r.originalTitle));
-
-    state.aiRecommendations.forEach(r => {
-      if (!r || !r.title || isExcluded(r)) return;
-      const k = r.title.toLowerCase();
-      if (!seen.has(k) && !sessionHiddenTitles.has(k)) {
-        seen.add(k);
-        combined.push({ ...r, isAI: true });
-      }
-    });
-
-    // Le relais Auto-Radar complète uniquement s'il reste moins de 8 cartes IA visibles
-    if (combined.length < 8) {
-      state.smartRecommendations.forEach(r => {
-        if (!r || !r.title || isExcluded(r)) return;
-        const k = r.title.toLowerCase();
-        if (!seen.has(k) && !sessionHiddenTitles.has(k)) {
-          seen.add(k);
-          combined.push({ ...r, isAI: false });
-        }
-      });
-    }
-    return combined;
+    const isExcluded = r => excluded.has(normalizeTitleKey(r.title)) || excluded.has(normalizeTitleKey(r.originalTitle)) || isSnoozed(r);
+    const push = (r,isAI)=>{
+      if(!r||!r.title||isExcluded(r)) return;
+      const k=normalizeTitleKey(r.title);
+      if(!seen.has(k)&&!sessionHiddenTitles.has(r.title.toLowerCase())){seen.add(k);combined.push({...r,isAI});}
+    };
+    state.aiRecommendations.forEach(r=>push(r,true));
+    // Toujours compléter avec l'Auto-Radar : plus de choix, du nouveau à chaque lot.
+    state.smartRecommendations.forEach(r=>push(r,false));
+    return combined
+      .map(r=>({...r,_adj:adjustedScore(r)}))
+      .sort((a,b)=>b._adj-a._adj)
+      .slice(0,60);
   }
 
   function hideRecTemporarily(title) {
@@ -1876,6 +2074,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           year: rec.year || "",
           type: rec.type || "movie",
           poster: rec.poster || "",
+          synopsis: rec.synopsis || rec.overview || "",
+          platform: rec.platform || null,
+          platformCheckedAt: rec.platformCheckedAt || null,
+          genreIds: rec.genreIds || [],
           addedAt: new Date().toISOString()
         },
         ...state.unseen.filter(u => u.title.toLowerCase() !== key)
@@ -1968,7 +2170,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       return;
     }
 
-    container.innerHTML = list.map(r => {
+    window._renderedRecs = list;
+    container.innerHTML = list.map((r, recIdx) => {
       const qFr = encodeURIComponent(r.title);
       const qOrig = encodeURIComponent(r.originalTitle || r.title);
       const safeTitle = r.title.replace(/'/g, "\\'");
@@ -1980,7 +2183,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const typeLabel = r.type === 'anime' ? 'Animé' : r.type === 'tv' ? 'Série' : 'Film';
 
       return `<div class="rec-card">
-        <button class="rec-temp-close" onclick="hideRecTemporarily('${safeTitle}')" title="Retirer temporairement">✕</button>
+        <button class="rec-temp-close" onclick="openSnoozeFromRec(${recIdx})" title="Pas maintenant">⏸</button>
         <div class="rec-top">
           <img class="rec-poster" src="${r.poster || 'https://via.placeholder.com/100x150?text=🎬'}" />
           <div class="rec-info">
@@ -1991,12 +2194,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
               ${r.scScore ? `<span class="badge badge-tmdb">🎬 SC ${r.scScore}</span>` : ''}
               ${r.isAI ? `<span class="badge badge-ai">🤖 IA</span>` : `<span class="badge badge-auto">⚡ Auto</span>`}
               ${r.source === 'radar' ? `<span class="badge badge-radar">🔖 De côté</span>` : ''}
-              <span class="badge badge-type">${typeLabel} ${r.year ? '• ' + r.year : ''}</span>
-              ${r.platform ? `<span class="badge badge-plat">${r.platform}</span>` : ''}
+              <span class="badge badge-type">${typeLabel} ${r.year ? '• ' + esc(r.year) : ''}</span>
             </div>
-            <div class="rec-title">${r.title}</div>
-            ${(r.actors && r.actors.length) ? `<div style="font-size:11.5px; color:#FB7185; font-weight:600;">❤️ Avec : ${r.actors.join(', ')}</div>` : ''}
-            <div class="rec-reason">💡 ${r.reason}</div>
+            <div class="rec-title">${esc(r.title)}</div>
+            <div style="margin:4px 0;">${platformBadge(r)} ${genreLabel(r)?`<span style="font-size:11px;color:var(--text-muted);">${esc(genreLabel(r))}</span>`:''}</div>
+            ${synopsisHtml(r,'rec-synopsis')}
+            ${(r.actors && r.actors.length) ? `<div style="font-size:11.5px; color:#FB7185; font-weight:600; margin-top:4px;">❤️ Avec : ${esc(r.actors.join(', '))}</div>` : ''}
+            <div class="rec-reason">💡 <strong>Pourquoi :</strong> ${esc(honestReason(r))}</div>
           </div>
         </div>
         <div class="rec-links">
@@ -2008,10 +2212,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         <div class="rec-actions">
           <button class="btn-seen" onclick="openAddModal('${safeTitle}')">✓ Déjà vu / Noter</button>
           <button class="btn-later" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
-          <button class="btn-dismiss" onclick="dismissRec('${safeTitle}')">👎 Pas pour moi</button>
+          <button class="btn-dismiss" onclick="openSnoozeFromRec(${recIdx})">⏸ Pas maintenant</button>
         </div>
       </div>`;
     }).join('');
+    const underlying=[...state.aiRecommendations,...state.smartRecommendations];
+    enrichList(underlying, ()=>{saveState();renderRecommendations();});
   }
 
   function copyDNAPrompt() {
@@ -2039,18 +2245,24 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       for (let i = 0; i < recs.length; i += chunkSize) {
         const chunk = recs.slice(i, i + chunkSize);
         await Promise.all(chunk.map(async (item) => {
-          if (state.tmdbKey && !item.poster) {
+          if (item.platform && /à vérifier/i.test(item.platform)) item.platform = null;
+          if (state.tmdbKey && (!item.poster || !item.synopsis || !item.tmdbId)) {
             try {
               const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
               const data = await res.json();
-              const hit = (data.results || [])[0];
+              const results=(data.results||[]).filter(h=>h.media_type==='movie'||h.media_type==='tv');
+              const hit = results.find(h=>normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.originalTitle)) || results[0];
               if (hit) {
-                if (hit.poster_path) item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
+                item.tmdbId = item.tmdbId || hit.id;
+                if (hit.poster_path && !item.poster) item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
                 if (!item.originalTitle) item.originalTitle = hit.original_title || hit.original_name || item.title;
                 if (!item.tmdbScore && hit.vote_average) item.tmdbScore = hit.vote_average.toFixed(1);
+                if (!item.synopsis && hit.overview) item.synopsis = hit.overview;
+                if (!item.genreIds && hit.genre_ids) item.genreIds = hit.genre_ids;
               }
             } catch (e) {}
           }
+          await enrichItem(item);
         }));
       }
 
@@ -2132,6 +2344,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         if (!state.customTags) state.customTags = [];
         if (!state.mutedSeasonIds) state.mutedSeasonIds = [];
         if (!state.aiRecommendations) state.aiRecommendations = [];
+        if (!state.snoozed) state.snoozed = [];
+        if (!state.dismissed) state.dismissed = [];
         if (!state.smartRecommendations) state.smartRecommendations = [];
         saveState();
         init();
