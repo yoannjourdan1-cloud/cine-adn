@@ -258,6 +258,11 @@
     .lux-tags span{font-size:11.5px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(243,244,246,.78)}
     .lux-tags .pos{background:rgba(16,185,129,.13);color:#a7f3d0}.lux-tags .neg{background:rgba(239,68,68,.13);color:#fecaca}
     .lux-note{margin-top:10px;font-size:12.5px;color:var(--text-muted);font-style:italic}
+    .lux-links{margin-top:11px;font-size:12px;color:var(--text-muted)}
+    .lux-links summary{cursor:pointer;font-weight:650;color:rgba(243,244,246,.72);list-style:none}
+    .lux-links summary::-webkit-details-marker{display:none}
+    .lux-links div{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+    .lux-links a{color:#e8c07a;text-decoration:none;font-weight:650}
     .catalog-grid{gap:16px}
     @media (prefers-reduced-motion:reduce){.lux-card{animation:none}.lux-hero img,.syn-wrap .syn-full{transition:none}}
 
@@ -2349,6 +2354,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const dur=durationLabel(r);
       const meta=[luxType(r),r.year,dur].filter(Boolean).map(esc).join(' · ');
       const scores=[r.rtScore?`RT ${esc(r.rtScore)}`:'',r.scScore?`SensCritique ${esc(r.scScore)}`:'',r.tmdbScore?`TMDB ${esc(r.tmdbScore)}/10`:''].filter(Boolean);
+      const qFr=encodeURIComponent(r.title),qOrig=encodeURIComponent(r.originalTitle||r.title);
       return `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
         ${luxHero(r,platformBadge(r),`ADN ${esc(r.score||92)}`,meta,'',false)}
         <div class="lux-body">
@@ -2356,6 +2362,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           ${whyHtml(r)}
           ${genreLabel(r)?`<div class="lux-genre" style="margin-top:11px;margin-bottom:0">${esc(genreLabel(r))}</div>`:''}
           ${scores.length?`<div class="lux-scores">${scores.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+          <details class="lux-links"><summary>Liens utiles</summary><div><a href="https://www.rottentomatoes.com/search?search=${qOrig}" target="_blank" rel="noopener">Rotten Tomatoes</a><a href="https://www.senscritique.com/recherche?query=${qFr}" target="_blank" rel="noopener">SensCritique</a><a href="https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf" target="_blank" rel="noopener">Bande-annonce</a><a href="https://www.google.com/search?q=${qFr}+casting" target="_blank" rel="noopener">Casting</a></div></details>
           <div class="lux-actions">
             <button class="lux-act primary" onclick="openAddModal('${safeTitle}')">✓ Noter</button>
             <button class="lux-act secondary" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
