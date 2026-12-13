@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.5" />
+  <meta name="cineadn-version" content="2026-12-13.6" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -718,7 +718,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.5 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.6 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -919,7 +919,7 @@
       mutedSeasonIds: [],
       aiRecommendations: [],
       smartRecommendations: [],
-      dismissed: [], excludedTitles: [],
+      dismissed: [], excludedTitles: [], notSeenTitles: [],
       snoozed: [], actorRatings:{}, refusals:[], lastExportAt:'', lastAutoBackupAt:'',
       pistacheSyncUrl: "./cineadn-propositions.json",
       pistacheSyncVersion: ""
@@ -943,6 +943,7 @@
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
         excludedTitles: Array.isArray(parsed.excludedTitles) ? parsed.excludedTitles : [],
+        notSeenTitles: Array.isArray(parsed.notSeenTitles) ? parsed.notSeenTitles : [...(Array.isArray(parsed.notSeen)?parsed.notSeen:[]),...(Array.isArray(parsed.skippedTitles)?parsed.skippedTitles:[]),...(Array.isArray(parsed.passedTitles)?parsed.passedTitles:[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title),
         snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || ""
@@ -2318,9 +2319,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function renderCatalogGrid(showAlreadyHandled = false) {
     const grid = document.getElementById('catalogGrid');
     if (!grid) return;
-    // Filtrage central : noté, de côté, écarté ou dégagé = jamais réaffiché
-    // dans À noter, recherche comprise, variantes de titre incluses.
-    const isHandled = makeHandledMatcher(true);
+    // Filtrage central : noté, de côté, écarté, dégagé ou « Pas vu » =
+    // jamais réaffiché dans À noter, recherche comprise, variantes incluses.
+    const isHandled = makeHandledMatcher(true,true);
     const baseItems = dedupeWorks(catalogItems)
       .map(item => ({ item, originalIdx: catalogItems.indexOf(item) }))
       .filter(({item}) => !isHandled(item));
@@ -2393,6 +2394,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function toggleUnseenFromCatalog(idx) {
     const item = catalogItems[idx];
     if (!item) return;
+    forgetNotSeen(item);
     state.unseen = [
       { ...item, addedAt: new Date().toISOString() },
       ...state.unseen.filter(u => !sameWork(u,item))
@@ -2998,7 +3000,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return true;
   }
   function sameWork(a,b){return identitiesMatch(itemIdentity(a),itemIdentity(b));}
-  function handledIdentities(includeSnoozed=true){
+  // « Pas vu / passer » (notSeenTitles) ne bloque que À noter et la
+  // notation express : ce n'est pas un refus, le titre reste éligible
+  // aux propositions Pour Toi / Ce soir comme découverte à regarder.
+  // « Pas maintenant » (snoozed) reste un écart temporaire avec retour.
+  function handledIdentities(includeSnoozed=true,includeNotSeen=false){
     const entries=[];
     const add=(item,kind)=>{if(item)entries.push({id:itemIdentity(item),kind});};
     (state.works||[]).forEach(w=>add(w,'rated'));
@@ -3006,18 +3012,19 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     (state.excludedTitles||[]).forEach(x=>add(x,'excluded'));
     (state.refusals||[]).forEach(x=>add(x,'excluded'));
     (state.dismissed||[]).forEach(d=>add(d,'excluded'));
+    if(includeNotSeen)(state.notSeenTitles||[]).forEach(x=>add(x,'notseen'));
     if(includeSnoozed)(state.snoozed||[]).filter(x=>new Date(x.until)>new Date()).forEach(x=>add(x,'snoozed'));
     return entries;
   }
-  function makeHandledMatcher(includeSnoozed=true){
-    const entries=handledIdentities(includeSnoozed);
+  function makeHandledMatcher(includeSnoozed=true,includeNotSeen=false){
+    const entries=handledIdentities(includeSnoozed,includeNotSeen);
     return item=>{
       if(!item) return false;
       const id=itemIdentity(item);
       return entries.some(e=>identitiesMatch(id,e.id));
     };
   }
-  function isHandledTitle(item,includeSnoozed=true){return makeHandledMatcher(includeSnoozed)(item);}
+  function isHandledTitle(item,includeSnoozed=true,includeNotSeen=false){return makeHandledMatcher(includeSnoozed,includeNotSeen)(item);}
   function dedupeWorks(items){
     const kept=[];
     (items||[]).forEach(item=>{
@@ -3042,6 +3049,23 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(!(state.dismissed||[]).some(d=>normalizeTitleKey(typeof d==='string'?d:d&&d.title)===normalizeTitleKey(item.title))){
       state.dismissed=[...(state.dismissed||[]),item.title];
     }
+  }
+  function rememberNotSeen(item){
+    if(!item||!item.title) return;
+    const record={
+      title:item.title,
+      originalTitle:item.originalTitle||item.original_title||item.original_name||item.title,
+      year:itemIdentity(item).year||item.year||'',
+      tmdbId:item.tmdbId||null,
+      mediaType:itemMediaType(item)||item.mediaType||'',
+      type:item.type||'',
+      at:new Date().toISOString()
+    };
+    state.notSeenTitles=[record,...(state.notSeenTitles||[]).filter(x=>!sameWork(x,record))];
+  }
+  function forgetNotSeen(item){
+    if(!item) return;
+    state.notSeenTitles=(state.notSeenTitles||[]).filter(x=>!sameWork(x,item));
   }
   function pruneHandledRecommendations(){
     const isHandled=makeHandledMatcher(false);
@@ -3086,6 +3110,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const rec = getCombinedRecommendations().find(r => sameWork(r,{title}))
       || [...(state.aiRecommendations||[]),...(state.smartRecommendations||[])].find(r => sameWork(r,{title}));
     if (rec) {
+      forgetNotSeen(rec);
       state.unseen = [
         {
           tmdbId: rec.tmdbId || null,
@@ -3390,6 +3415,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
       state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
       state.excludedTitles=dedupeWorks([...(state.excludedTitles||[]),...(incoming.excludedTitles||[])]);
+      state.notSeenTitles=dedupeWorks([...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title));
       state.refusals=[...(state.refusals||[]),...(incoming.refusals||[])];
       state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
       normalizeStateTypes();pruneHandledRecommendations();saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
@@ -3585,7 +3611,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // explicitement « Suivant » ou « Passer sans mots-cles ».
   let expressQueue=[],expressIdx=0,expressRating=null,expressTagStates={},expressWorkId=null,expressEnrichStartedFor=null;
   function openExpressRating(){
-    const isHandled=makeHandledMatcher(true);
+    const isHandled=makeHandledMatcher(true,true);
     expressQueue=dedupeWorks(catalogItems||[]).filter(it=>!isHandled(it)&&platformAccess(it)!=='inaccessible'&&(activeCatalogTypeFilter==='all'||normalizeItemType(it).type===activeCatalogTypeFilter));
     if(!expressQueue.length){showToast('Charge d’abord des titres à noter, puis relance la notation express.');loadCatalogCategory(catalogCategory);return;}
     expressIdx=0;document.getElementById('expressModal').classList.add('open');renderExpress();
@@ -3619,9 +3645,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
   function renderExpress(){
     const box=document.getElementById('expressBody');
-    // Sécurité : si un titre de la file a été noté/mis de côté/dégagé
-    // entre-temps, on le saute sans l'afficher.
-    const isHandled=makeHandledMatcher(true);
+    // Sécurité : si un titre de la file a été noté/mis de côté/dégagé/
+    // passé en « Pas vu » entre-temps, on le saute sans l'afficher.
+    const isHandled=makeHandledMatcher(true,true);
     while(expressQueue[expressIdx]&&isHandled(expressQueue[expressIdx]))expressIdx++;
     const item=expressQueue[expressIdx];
     if(!item){box.innerHTML='<p class="section-sub">File terminée. Tes notes alimentent déjà l’algorithme, même sans mots-clés.</p><button class="btn-primary" onclick="closeExpressRating()">Terminer</button>';return;}
@@ -3677,6 +3703,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       expressWorkId=work.id;
       state.works=[work,...state.works.filter(w=>!sameWork(w,work))];
       state.unseen=state.unseen.filter(u=>!sameWork(u,work));
+      forgetNotSeen(work);
     }else{
       work.rating=expressRating;work.posTags=posTags;work.negTags=negTags;
     }
@@ -3708,13 +3735,26 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     persistExpressWork();
     expressIdx++;renderExpress();
   }
-  function skipExpressTitle(){expressIdx++;renderExpress();}
+  function skipExpressTitle(){
+    const item=expressQueue[expressIdx];
+    if(!item||expressRating!==null)return;
+    // « Pas vu » est enregistré durablement (identité complète) : le titre
+    // sort définitivement d'À noter / express, même après rechargement,
+    // nouveau lot ou variante de titre. Il reste proposable en découverte.
+    rememberNotSeen(item);
+    expressQueue=expressQueue.filter((it,i)=>i<=expressIdx||!sameWork(it,item));
+    saveState();
+    renderCatalogGrid(catalogSearchMode);
+    showToast(`👁️ « ${item.title} » pas vu : il ne reviendra plus dans À noter.`);
+    expressIdx++;renderExpress();
+  }
   function saveExpressForLater(){
     const item=expressQueue[expressIdx];
     if(!item||expressRating!==null)return;
     normalizeItemType(item);
     const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
     const saved={...item,originalTitle:item.originalTitle||item.title,addedAt:new Date().toISOString()};
+    forgetNotSeen(item);
     state.unseen=[saved,...(state.unseen||[]).filter(u=>!keys.includes(normalizeTitleKey(u.title))&&!keys.includes(normalizeTitleKey(u.originalTitle)))];
     state.aiRecommendations=(state.aiRecommendations||[]).filter(r=>!keys.includes(normalizeTitleKey(r.title))&&!keys.includes(normalizeTitleKey(r.originalTitle)));
     state.smartRecommendations=(state.smartRecommendations||[]).filter(r=>!keys.includes(normalizeTitleKey(r.title))&&!keys.includes(normalizeTitleKey(r.originalTitle)));
@@ -3733,7 +3773,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.5';
+  const APP_VERSION='2026-12-13.6';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
