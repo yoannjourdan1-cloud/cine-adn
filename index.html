@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.7" />
+  <meta name="cineadn-version" content="2026-12-13.8" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -639,7 +639,8 @@
       <div class="filter-label">Source des titres</div>
       <div class="filter-bar">
         <button class="pill" onclick="shuffleCatalog()">Mélanger</button>
-        <button class="pill active" onclick="loadCatalogCategory('trending', this)">Tendances du moment</button>
+        <button class="pill active" onclick="loadCatalogCategory('known', this)">Connus à noter</button>
+        <button class="pill" onclick="loadCatalogCategory('trending', this)">Tendances du moment</button>
         <button class="pill" onclick="loadCatalogCategory('top_tv', this)">Séries les mieux notées</button>
         <button class="pill" onclick="loadCatalogCategory('top_movie', this)">Films les mieux notés</button>
         <button class="pill" onclick="loadCatalogCategory('anime', this)">Animés japonais</button>
@@ -718,7 +719,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.7 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.8 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -976,7 +977,8 @@
   let activeCatalogTypeFilter = 'all';
   let activeActorFilter = 'all';
 
-  let catalogCategory = 'trending';
+  let catalogCategory = 'known';
+  let catalogSeed = Math.floor(Math.random() * 100000);
   let catalogPage = 1;
   let catalogItems = [];
   let catalogFetching = false;
@@ -1783,7 +1785,7 @@
     if (tab === 'foryou') {
       refreshForYou(false);
     } else if (tab === 'collection' && catalogItems.length === 0) {
-      loadCatalogCategory('trending');
+      loadCatalogCategory('known');
     } else if (tab === 'collection') {
       catalogItems = shuffleArray(catalogItems);
       renderCatalogGrid(catalogSearchMode);
@@ -2186,7 +2188,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   async function loadCatalogCategory(cat, btn = null) {
     catalogCategory = cat;
     catalogSearchMode = false;
-    catalogPage = 1 + Math.floor(Math.random() * (cat === 'anime' ? 3 : 5));
+    catalogSeed = Math.floor(Math.random() * 100000);
+    catalogPage = cat === 'known' ? 1 : 1 + Math.floor(Math.random() * (cat === 'anime' ? 3 : 5));
     catalogItems = [];
     const grid = document.getElementById('catalogGrid');
     if (grid) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Chargement des titres…</div>`;
@@ -2204,52 +2207,124 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     await fetchCatalogPage();
   }
 
+  // Source par défaut « Connus à noter » : la notation express sert à
+  // apprendre les goûts de Yoann depuis des titres qu'il a probablement
+  // vus. On pioche donc surtout dans les films et séries très connus
+  // (fort nombre de votes TMDB), toutes époques, avec une part de très
+  // bien notés, de titres français, d'animés connus et seulement une
+  // petite touche de tendances. Les tendances mondiales de la semaine
+  // restent disponibles via leur pastille, mais plus par défaut : ce
+  // sont des nouveautés et titres obscurs qu'il ne connaît pas.
+  function knownCatalogRequests() {
+    const key = state.tmdbKey;
+    const today = new Date().toISOString().slice(0, 10);
+    // Graine + page : « Charger plus » et chaque réouverture explorent
+    // d'autres pages et d'autres décennies, sans retomber sur les mêmes.
+    const rnd = (n, salt) => 1 + ((catalogSeed + catalogPage * 131 + salt * 17) % n);
+    const eras = [
+      { from: '1980-01-01', to: '1989-12-31', movieVotes: 1800, tvVotes: 250 },
+      { from: '1990-01-01', to: '1999-12-31', movieVotes: 2500, tvVotes: 350 },
+      { from: '2000-01-01', to: '2009-12-31', movieVotes: 3000, tvVotes: 500 },
+      { from: '2010-01-01', to: '2019-12-31', movieVotes: 3000, tvVotes: 600 },
+      { from: '2020-01-01', to: today,        movieVotes: 2500, tvVotes: 600 }
+    ];
+    const era = eras[(catalogSeed + catalogPage) % eras.length];
+    const noJunkTv = '10763,10764,10766,10767';
+    const base = `api_key=${key}&language=fr-FR&include_adult=false`;
+    // [url, type forcé ou null, nombre gardé, votes minimum]
+    return [
+      // Grands publics films : les plus votés de tous les temps.
+      [`https://api.themoviedb.org/3/discover/movie?${base}&sort_by=vote_count.desc&vote_count.gte=6000&vote_average.gte=6.8&without_genres=99,10770&primary_release_date.lte=${today}&page=${rnd(6, 1)}`, 'movie', 14, 6000],
+      // Grands publics séries : idem, hors actualités/téléréalité/talk/soap.
+      [`https://api.themoviedb.org/3/discover/tv?${base}&sort_by=vote_count.desc&vote_count.gte=1200&vote_average.gte=7&without_genres=${noJunkTv}&first_air_date.lte=${today}&page=${rnd(6, 2)}`, 'tv', 12, 1200],
+      // Classiques et succès d'une décennie, en rotation.
+      [`https://api.themoviedb.org/3/discover/movie?${base}&sort_by=vote_count.desc&vote_count.gte=${era.movieVotes}&vote_average.gte=6.8&without_genres=99,10770&primary_release_date.gte=${era.from}&primary_release_date.lte=${era.to}&page=${rnd(4, 3)}`, 'movie', 8, era.movieVotes],
+      [`https://api.themoviedb.org/3/discover/tv?${base}&sort_by=vote_count.desc&vote_count.gte=${era.tvVotes}&vote_average.gte=7&without_genres=${noJunkTv}&first_air_date.gte=${era.from}&first_air_date.lte=${era.to}&page=${rnd(4, 4)}`, 'tv', 7, era.tvVotes],
+      // Très bien notés, films et séries en alternance selon la page.
+      catalogPage % 2
+        ? [`https://api.themoviedb.org/3/movie/top_rated?${base}&page=${rnd(10, 5)}`, 'movie', 6, 4000]
+        : [`https://api.themoviedb.org/3/tv/top_rated?${base}&page=${rnd(10, 5)}`, 'tv', 6, 800],
+      // Titres français connus, films et séries en alternance.
+      catalogPage % 2
+        ? [`https://api.themoviedb.org/3/discover/tv?${base}&sort_by=vote_count.desc&vote_count.gte=150&vote_average.gte=6.8&without_genres=${noJunkTv}&with_original_language=fr&first_air_date.lte=${today}&page=${rnd(3, 6)}`, 'tv', 4, 150]
+        : [`https://api.themoviedb.org/3/discover/movie?${base}&sort_by=vote_count.desc&vote_count.gte=500&vote_average.gte=6.5&without_genres=99,10770&with_original_language=fr&primary_release_date.lte=${today}&page=${rnd(3, 6)}`, 'movie', 4, 500],
+      // Animés japonais connus.
+      [`https://api.themoviedb.org/3/discover/tv?${base}&sort_by=vote_count.desc&vote_count.gte=500&vote_average.gte=7.5&with_genres=16&with_original_language=ja&first_air_date.lte=${today}&page=${rnd(3, 7)}`, 'tv', 3, 500],
+      // Petite touche de tendances, seulement des titres déjà bien votés
+      // et déjà sortis : de quoi croiser une nouveauté qu'il a vue.
+      [`https://api.themoviedb.org/3/trending/all/week?api_key=${key}&language=fr-FR&page=${rnd(2, 8)}`, null, 3, 400]
+    ];
+  }
+
+  function mapCatalogItem(item, forcedMediaType) {
+    const title = item.title || item.name;
+    const originalTitle = item.original_title || item.original_name || title;
+    const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+    const mediaType = forcedMediaType || item.media_type || 'movie';
+    const type = classifyWorkType({type:mediaType,mediaType,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country});
+    return {
+      tmdbId: item.id,
+      title,
+      originalTitle,
+      year: date,
+      type,
+      mediaType,
+      originalLanguage: item.original_language || '',
+      originCountry: item.origin_country || [],
+      typeVerifiedAt: new Date().toISOString(),
+      tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
+      voteCount: item.vote_count || 0,
+      synopsis: item.overview || '',
+      genreIds: item.genre_ids || [],
+      poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
+    };
+  }
+
   async function fetchCatalogPage() {
     const grid = document.getElementById('catalogGrid');
     if (!grid || catalogFetching) return;
     catalogFetching = true;
 
-    let url = "";
-    if (catalogCategory === 'trending') {
-      url = `https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
-    } else if (catalogCategory === 'top_tv') {
-      url = `https://api.themoviedb.org/3/tv/top_rated?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
-    } else if (catalogCategory === 'top_movie') {
-      url = `https://api.themoviedb.org/3/movie/top_rated?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
-    } else if (catalogCategory === 'anime') {
-      url = `https://api.themoviedb.org/3/discover/tv?api_key=${state.tmdbKey}&language=fr-FR&with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${catalogPage}`;
-    }
-
     try {
-      const res = await fetch(url);
-      const data = await res.json();
+      let mapped = [];
+      if (catalogCategory === 'known') {
+        const today = new Date().toISOString().slice(0, 10);
+        const junkGenres = [10763, 10764, 10766, 10767];
+        const batches = await Promise.all(knownCatalogRequests().map(async ([url, forcedType, take, minVotes]) => {
+          try {
+            const res = await fetch(url);
+            const data = await res.json();
+            return shuffleArray((data.results || [])
+              .filter(i => i.poster_path && !i.adult
+                && (forcedType || i.media_type === 'movie' || i.media_type === 'tv')
+                && (i.vote_count || 0) >= minVotes
+                && (i.vote_average || 0) >= 6.5
+                && !(i.genre_ids || []).some(g => junkGenres.includes(g))
+                && ((i.release_date || i.first_air_date || '9999') <= today))
+              .map(item => mapCatalogItem(item, forcedType)))
+              .slice(0, take);
+          } catch (e) { return []; }
+        }));
+        mapped = batches.flat();
+      } else {
+        let url = "";
+        if (catalogCategory === 'trending') {
+          url = `https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
+        } else if (catalogCategory === 'top_tv') {
+          url = `https://api.themoviedb.org/3/tv/top_rated?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
+        } else if (catalogCategory === 'top_movie') {
+          url = `https://api.themoviedb.org/3/movie/top_rated?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
+        } else if (catalogCategory === 'anime') {
+          url = `https://api.themoviedb.org/3/discover/tv?api_key=${state.tmdbKey}&language=fr-FR&with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${catalogPage}`;
+        }
+        const res = await fetch(url);
+        const data = await res.json();
+        mapped = (data.results || [])
+          .filter(i => (i.media_type === 'movie' || i.media_type === 'tv' || !i.media_type) && i.poster_path)
+          .map(item => mapCatalogItem(item, item.media_type || (catalogCategory === 'top_movie' ? 'movie' : 'tv')));
+      }
 
-      const mapped = (data.results || [])
-        .filter(i => (i.media_type === 'movie' || i.media_type === 'tv' || !i.media_type) && i.poster_path)
-        .map(item => {
-          const title = item.title || item.name;
-          const originalTitle = item.original_title || item.original_name || title;
-          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-          const mediaType = item.media_type || (catalogCategory === 'top_movie' ? 'movie' : 'tv');
-          const type = classifyWorkType({type:mediaType,mediaType,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country});
-          return {
-            tmdbId: item.id,
-            title,
-            originalTitle,
-            year: date,
-            type,
-            mediaType,
-            originalLanguage: item.original_language || '',
-            originCountry: item.origin_country || [],
-            typeVerifiedAt: new Date().toISOString(),
-            tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
-            synopsis: item.overview || '',
-            genreIds: item.genre_ids || [],
-            poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
-          };
-        })
-        .filter(item => !catalogItems.some(c => sameWork(c,item)));
-
+      mapped = mapped.filter(item => !catalogItems.some(c => sameWork(c,item)));
       catalogItems = dedupeWorks([...catalogItems, ...shuffleArray(mapped)]);
     } catch (e) {
       if (!catalogItems.length) {
@@ -3815,7 +3890,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.7';
+  const APP_VERSION='2026-12-13.8';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
