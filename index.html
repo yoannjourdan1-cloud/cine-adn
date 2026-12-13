@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.18" />
+  <meta name="cineadn-version" content="2026-12-13.19" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -350,7 +350,7 @@
 
     /* Search Input & Dropdown */
     .search-box { position: relative; margin-bottom: 14px; }
-    input[type="text"], input[type="search"], textarea {
+    input[type="text"], input[type="search"], input[type="password"], input[type="url"], textarea {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
       color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 14px;
       font-family: inherit; outline: none;
@@ -601,7 +601,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.18</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.19</span>
     </div>
   </div>
   <div class="header-actions">
@@ -767,7 +767,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.18 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.19 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -806,6 +806,20 @@
       <div class="section-sub" id="localCopiesInfo" style="margin-top:10px;">Copies locales sur ce téléphone : vérification…</div>
       <button class="btn-secondary" onclick="restoreRichestLocalCopy()">Restaurer la copie locale la plus complète</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+    <div class="card" style="border-color:rgba(16,185,129,0.45);">
+      <div class="section-title">Sauvegarde automatique Pistache</div>
+      <div class="section-sub">Une fois activée, l’appli envoie une copie <strong>chiffrée</strong> de toutes tes données (notes, de côté, talents, réglages) dans ton dépôt GitHub de sauvegarde, après tes changements puis toutes les heures tant qu’elle est ouverte. Le fichier envoyé est illisible sans ton jeton : Pistache le récupère chaque heure et le garde, mais ne peut pas le lire. Ton jeton reste sur ce téléphone et n’est envoyé qu’à GitHub. Aucun envoi tant que ce n’est pas activé.</div>
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:5px;" for="pistacheBackupTokenInput">Jeton GitHub de sauvegarde (fine-grained, ce seul dépôt, Contents lecture et écriture)</label>
+      <input type="password" id="pistacheBackupTokenInput" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Colle ici le jeton GitHub de sauvegarde" />
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin:10px 0 5px;" for="pistacheBackupRepoInput">Dépôt GitHub de sauvegarde</label>
+      <input type="text" id="pistacheBackupRepoInput" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" value="yoannjourdan1-cloud/cineadn-sauvegarde" />
+      <button class="btn-primary" onclick="activatePistacheBackup()">Activer et tester</button>
+      <button class="btn-secondary" onclick="savePistacheBackupNow()">Sauvegarder maintenant</button>
+      <button class="btn-secondary" id="pistacheBackupForceBtn" style="display:none;border-color:rgba(239,68,68,0.55);color:#FCA5A5;" onclick="forcePistacheBackup()">Forcer l’envoi</button>
+      <button class="btn-secondary" onclick="restorePistacheBackup()">Restaurer la sauvegarde Pistache</button>
+      <button class="btn-secondary" onclick="disablePistacheBackup()">Désactiver</button>
+      <div class="section-sub" id="pistacheBackupStatus" style="margin-top:10px;">Vérification de l’état de la sauvegarde automatique…</div>
     </div>
     <details class="card" id="refusalsDetails">
       <summary style="cursor:pointer; font-size:13px; font-weight:700;">Mes refus et leurs raisons <span id="refusalsCount" style="color:var(--text-muted); font-weight:400;"></span></summary>
@@ -1098,7 +1112,7 @@
     if(curScore>0&&(!richObj||curScore>=stateRichness(richObj)))localStorage.setItem('cineadn_state_richest',raw);
     if(prevScore>curScore+20&&curScore<50){/* état principal plus riche que l'état en mémoire : on ne l'écrase pas */ }
     else localStorage.setItem('cineadn_state',raw);
-    localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();}
+    localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();try{if(typeof schedulePistacheBackupAfterChange==='function')schedulePistacheBackupAfterChange();}catch(e){}}
   let undoSnapshot=null;
   function snapshotState(){try{return JSON.parse(JSON.stringify(state));}catch(e){return null;}}
   function offerUndo(label,snap){if(!snap)return;undoSnapshot=snap;showToast(label,()=>{if(undoSnapshot){state=undoSnapshot;undoSnapshot=null;saveState();renderWorks();renderUnseen();renderActors();renderCatalogGrid(catalogSearchMode);renderRecommendations();renderRefusals();showToast('↩️ Action annulée');}});}
@@ -1961,6 +1975,8 @@
     if (navBtn) navBtn.classList.add('active');
     if (tab === 'foryou') {
       refreshForYou(false);
+    } else if (tab === 'sync') {
+      try { if (typeof renderPistacheBackupStatus === 'function') renderPistacheBackupStatus(true); } catch (e) {}
     } else if (tab === 'collection' && catalogItems.length === 0) {
       loadCatalogCategory('known');
     } else if (tab === 'collection') {
@@ -4080,6 +4096,475 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       pistacheSyncVersion: parsed.pistacheSyncVersion || ""
     };
   }
+  /* PISTACHE-BACKUP-START */
+  // ===== Sauvegarde automatique Pistache (13/12/2026) =====
+  // Yoann a perdu une partie de ses données : l'appli envoie donc, une
+  // fois activée, une copie CHIFFRÉE de son état complet vers un dépôt
+  // GitHub dédié (sauvegarde-auto.json, écrasé à chaque envoi).
+  // - Le jeton GitHub fine-grained (ce seul dépôt, Contents lecture/
+  //   écriture) est saisi une fois dans les Réglages et stocké dans une
+  //   clé localStorage SÉPARÉE de l'état CinéADN : il ne part donc ni
+  //   dans les exports JSON, ni dans l'état chiffré, ni ailleurs qu'en
+  //   en-tête Authorization vers api.github.com.
+  // - La clé AES-GCM 256 est dérivée du jeton par PBKDF2-SHA256 : le
+  //   fichier public est illisible sans le jeton. Pistache récupère
+  //   l'enveloppe chaque heure et l'écrase dans son workspace ; il ne
+  //   peut pas la déchiffrer, il peut seulement la rendre à Yoann.
+  // - Garde-fous : un état vide n'est jamais envoyé ; un état nettement
+  //   plus pauvre que la dernière sauvegarde (locale ou distante) est
+  //   refusé sauf « Forcer l'envoi » explicite.
+  const PISTACHE_BACKUP_CONFIG_KEY='cineadn_pistache_backup_config';
+  const PISTACHE_BACKUP_DEFAULT_REPO='yoannjourdan1-cloud/cineadn-sauvegarde';
+  const PISTACHE_BACKUP_FILE='sauvegarde-auto.json';
+  const PISTACHE_BACKUP_FORMAT='cineadn-backup-chiffre-v1';
+  const PISTACHE_BACKUP_MAX_BYTES=5*1024*1024;
+  const PISTACHE_BACKUP_PBKDF2_ITERATIONS=310000;
+  const PISTACHE_BACKUP_DEBOUNCE_MS=2*60*1000;
+  const PISTACHE_BACKUP_HOURLY_MS=60*60*1000;
+  const PISTACHE_BACKUP_RETRY_MS=10*60*1000;
+  let pistacheBackupInFlight=false;
+  let pistacheBackupDebounceTimer=null;
+  let pistacheBackupInitDone=false;
+  let pistacheBackupBlockedToastFingerprint='';
+
+  function loadPistacheBackupConfig(){
+    const d={enabled:false,repo:PISTACHE_BACKUP_DEFAULT_REPO,token:'',lastSuccessAt:'',lastCounters:null,lastError:'',lastAttemptAt:'',blocked:null,lastFingerprint:''};
+    try{
+      const raw=localStorage.getItem(PISTACHE_BACKUP_CONFIG_KEY);
+      if(!raw)return d;
+      const o=JSON.parse(raw);
+      if(!o||typeof o!=='object')return d;
+      return {
+        enabled:o.enabled===true,
+        repo:(typeof o.repo==='string'&&o.repo.trim())?o.repo.trim():d.repo,
+        token:typeof o.token==='string'?o.token:'',
+        lastSuccessAt:typeof o.lastSuccessAt==='string'?o.lastSuccessAt:'',
+        lastCounters:(o.lastCounters&&typeof o.lastCounters==='object')?o.lastCounters:null,
+        lastError:typeof o.lastError==='string'?o.lastError:'',
+        lastAttemptAt:typeof o.lastAttemptAt==='string'?o.lastAttemptAt:'',
+        blocked:(o.blocked&&typeof o.blocked==='object')?o.blocked:null,
+        lastFingerprint:typeof o.lastFingerprint==='string'?o.lastFingerprint:''
+      };
+    }catch(e){return d;}
+  }
+  function savePistacheBackupConfig(cfg){
+    try{localStorage.setItem(PISTACHE_BACKUP_CONFIG_KEY,JSON.stringify(cfg));}catch(e){}
+  }
+  function pistacheBackupCounters(s){
+    s=s||{};
+    return {
+      notees:Array.isArray(s.works)?s.works.filter(w=>w&&w.title).length:0,
+      deCote:Array.isArray(s.unseen)?s.unseen.filter(u=>u&&u.title).length:0,
+      talents:Array.isArray(s.actors)?s.actors.filter(a=>a&&a.name).length:0
+    };
+  }
+  function pistacheBackupCountersLabel(c){
+    if(!c)return 'compteurs inconnus';
+    return c.notees+' notée(s), '+c.deCote+' de côté, '+c.talents+' talent(s)';
+  }
+  // Copie de l'état sans aucun secret : le jeton vit hors de `state`,
+  // mais on retire aussi tmdbKey et toute clé évoquant un secret, et on
+  // efface toute occurrence littérale du jeton dans les textes.
+  function sanitizeStateForPistacheBackup(sourceState,token){
+    const clone=JSON.parse(JSON.stringify(sourceState||{}));
+    const sensitiveKey=/(token|secret|password|passwd|api[_-]?key|authorization|tmdbkey)/i;
+    const walk=v=>{
+      if(Array.isArray(v))return v.map(walk);
+      if(v&&typeof v==='object'){
+        const out={};
+        Object.keys(v).forEach(k=>{if(!sensitiveKey.test(k))out[k]=walk(v[k]);});
+        return out;
+      }
+      if(typeof v==='string'&&token&&v.indexOf(token)!==-1)return v.split(token).join('[retiré]');
+      return v;
+    };
+    const clean=walk(clone);
+    if(token&&JSON.stringify(clean).indexOf(token)!==-1)throw new Error('Un secret a été détecté dans les données : envoi annulé par sécurité.');
+    return clean;
+  }
+  function pistacheBackupFingerprint(cleanState){
+    const copy={...cleanState};
+    delete copy.lastAutoBackupAt;delete copy.lastExportAt;
+    const s=JSON.stringify(copy);
+    let h1=5381,h2=52711;
+    for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0;}
+    return s.length+':'+h1.toString(36)+':'+h2.toString(36);
+  }
+  function pistacheBytesToBase64(bytes){
+    let bin='';const chunk=0x8000;
+    for(let i=0;i<bytes.length;i+=chunk)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+    return btoa(bin);
+  }
+  function pistacheBase64ToBytes(b64){
+    const bin=atob(String(b64||'').replace(/\s+/g,''));
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return bytes;
+  }
+  async function pistacheDeriveKey(token,salt,iterations){
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(token),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey(
+      {name:'PBKDF2',salt:salt,iterations:iterations,hash:'SHA-256'},
+      base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function encryptStateToPistacheEnvelope(sourceState,token){
+    if(!token)throw new Error('Jeton GitHub manquant.');
+    if(!crypto||!crypto.subtle)throw new Error('Chiffrement indisponible sur ce navigateur.');
+    const clean=sanitizeStateForPistacheBackup(sourceState,token);
+    const plain=new TextEncoder().encode(JSON.stringify(clean));
+    if(plain.length>PISTACHE_BACKUP_MAX_BYTES)throw new Error('Sauvegarde trop grosse ('+Math.round(plain.length/1024/1024*10)/10+' Mo, limite 5 Mo) : rien n’a été envoyé.');
+    const sel=crypto.getRandomValues(new Uint8Array(16));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await pistacheDeriveKey(token,sel,PISTACHE_BACKUP_PBKDF2_ITERATIONS);
+    const cipher=await crypto.subtle.encrypt(
+      {name:'AES-GCM',iv:iv,additionalData:new TextEncoder().encode(PISTACHE_BACKUP_FORMAT)},key,plain);
+    const envelope={
+      format:PISTACHE_BACKUP_FORMAT,
+      date:new Date().toISOString(),
+      compteurs:pistacheBackupCounters(clean),
+      taille:plain.length,
+      kdf:'PBKDF2-SHA256',
+      iterations:PISTACHE_BACKUP_PBKDF2_ITERATIONS,
+      sel:pistacheBytesToBase64(sel),
+      iv:pistacheBytesToBase64(iv),
+      donnees:pistacheBytesToBase64(new Uint8Array(cipher))
+    };
+    const envelopeBytes=new TextEncoder().encode(JSON.stringify(envelope)).length;
+    if(envelopeBytes>PISTACHE_BACKUP_MAX_BYTES)throw new Error('Sauvegarde chiffrée trop grosse (limite 5 Mo) : rien n’a été envoyé.');
+    return {envelope:envelope,cleanState:clean,fingerprint:pistacheBackupFingerprint(clean)};
+  }
+  function isPistacheEncryptedEnvelope(o){
+    return !!(o&&typeof o==='object'&&o.format===PISTACHE_BACKUP_FORMAT&&typeof o.donnees==='string'&&typeof o.sel==='string'&&typeof o.iv==='string');
+  }
+  async function decryptPistacheEnvelope(envelope,token){
+    if(!isPistacheEncryptedEnvelope(envelope))throw new Error('Ce fichier n’est pas une sauvegarde chiffrée CinéADN.');
+    if(!token)throw new Error('Entre d’abord ton jeton GitHub dans Réglages → Sauvegarde automatique Pistache, puis réessaie.');
+    if(!crypto||!crypto.subtle)throw new Error('Déchiffrement indisponible sur ce navigateur.');
+    let plain;
+    try{
+      const iterations=Number(envelope.iterations)>0?Number(envelope.iterations):PISTACHE_BACKUP_PBKDF2_ITERATIONS;
+      const key=await pistacheDeriveKey(token,pistacheBase64ToBytes(envelope.sel),iterations);
+      plain=await crypto.subtle.decrypt(
+        {name:'AES-GCM',iv:pistacheBase64ToBytes(envelope.iv),additionalData:new TextEncoder().encode(PISTACHE_BACKUP_FORMAT)},
+        key,pistacheBase64ToBytes(envelope.donnees));
+    }catch(e){
+      throw new Error('Jeton incorrect ou sauvegarde illisible : rien n’a été modifié.');
+    }
+    let data=null;
+    try{data=JSON.parse(new TextDecoder().decode(plain));}catch(e){}
+    if(!data||typeof data!=='object'||(!Array.isArray(data.works)&&!Array.isArray(data.unseen)&&!Array.isArray(data.actors))){
+      throw new Error('Sauvegarde déchiffrée mais contenu inattendu : rien n’a été modifié.');
+    }
+    const compteurs=pistacheBackupCounters(data);
+    if(envelope.compteurs&&(envelope.compteurs.notees!==compteurs.notees||envelope.compteurs.deCote!==compteurs.deCote||envelope.compteurs.talents!==compteurs.talents)){
+      throw new Error('Les compteurs de la sauvegarde ne correspondent pas à son contenu : rien n’a été modifié.');
+    }
+    return {data:data,compteurs:compteurs,date:envelope.date||''};
+  }
+  // Garde-fou anti-écrasement. references = compteurs des sauvegardes
+  // déjà réussies (locale et/ou distante). Vide = jamais, même forcé.
+  function pistacheBackupGuard(counters,references,force){
+    if(!counters||(counters.notees===0&&counters.deCote===0&&counters.talents===0)){
+      return {ok:false,forceable:false,reason:'État vide (0 notée, 0 de côté, 0 talent) : envoi refusé pour ne pas écraser une bonne sauvegarde.'};
+    }
+    if(force)return {ok:true};
+    const refs=(references||[]).filter(r=>r&&typeof r.notees==='number');
+    for(const ref of refs){
+      const dropNotees=ref.notees-counters.notees;
+      const dropOeuvres=(ref.notees+ref.deCote)-(counters.notees+counters.deCote);
+      const pctLoss=ref.notees>0?(dropNotees/ref.notees):0;
+      if(dropNotees>20||dropOeuvres>20||pctLoss>0.20){
+        return {ok:false,forceable:true,reason:'État nettement plus pauvre que la dernière sauvegarde ('+pistacheBackupCountersLabel(counters)+' contre '+pistacheBackupCountersLabel(ref)+') : envoi refusé pour ne rien écraser en silence.'};
+      }
+    }
+    return {ok:true};
+  }
+  function pistacheBackupRepoValid(repo){
+    return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(repo||'').trim());
+  }
+  function pistacheBackupApiUrl(repo){
+    const parts=String(repo).trim().split('/');
+    return 'https://api.github.com/repos/'+encodeURIComponent(parts[0])+'/'+encodeURIComponent(parts[1])+'/contents/'+PISTACHE_BACKUP_FILE;
+  }
+  function pistacheBackupHeaders(token){
+    return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'};
+  }
+  function pistacheGithubError(status,action){
+    if(status===401)return 'Jeton GitHub refusé : vérifie qu’il est complet et pas expiré.';
+    if(status===403)return 'GitHub refuse l’accès : vérifie que le jeton a bien Contents en lecture et écriture sur ce seul dépôt (ou réessaie plus tard si c’est une limite temporaire).';
+    if(status===404)return action==='put'
+      ? 'Dépôt introuvable ou jeton sans accès à ce dépôt : vérifie le nom du dépôt et le périmètre du jeton.'
+      : 'Dépôt ou sauvegarde introuvable.';
+    if(status===409||status===422)return 'Conflit côté GitHub (le fichier vient de changer) : réessaie dans un instant.';
+    return 'GitHub a répondu une erreur ('+status+') : réessaie plus tard.';
+  }
+  async function fetchPistacheBackupRemote(repo,token){
+    let res;
+    try{res=await fetch(pistacheBackupApiUrl(repo),{headers:pistacheBackupHeaders(token)});}
+    catch(e){throw new Error('Pas de connexion à GitHub pour le moment.');}
+    if(res.status===404)return {sha:null,envelope:null,exists:false};
+    if(!res.ok)throw new Error(pistacheGithubError(res.status,'get'));
+    const json=await res.json();
+    let envelope=null;
+    try{envelope=JSON.parse(new TextDecoder().decode(pistacheBase64ToBytes(json.content||'')));}catch(e){envelope=null;}
+    return {sha:json.sha||null,envelope:isPistacheEncryptedEnvelope(envelope)?envelope:null,exists:true,invalid:!isPistacheEncryptedEnvelope(envelope)};
+  }
+  async function sendPistacheBackup(options){
+    options=options||{};
+    const cfg=loadPistacheBackupConfig();
+    const manual=options.manual===true;
+    const activating=options.activating===true;
+    const force=options.force===true;
+    const token=(options.token||cfg.token||'').trim();
+    const repo=(options.repo||cfg.repo||PISTACHE_BACKUP_DEFAULT_REPO).trim();
+    if(!activating&&!cfg.enabled){
+      return {ok:false,error:'Sauvegarde automatique non activée : aucun envoi.'};
+    }
+    if(!token)return {ok:false,error:'Entre ton jeton GitHub, puis touche « Activer et tester ».'};
+    if(!pistacheBackupRepoValid(repo))return {ok:false,error:'Nom de dépôt invalide : il doit ressembler à « yoannjourdan1-cloud/cineadn-sauvegarde ».'};
+    if(pistacheBackupInFlight)return {ok:false,error:'Un envoi est déjà en cours.'};
+    const counters=pistacheBackupCounters(state);
+    // État vide : refusé avant tout appel réseau, même forcé.
+    const emptyGuard=pistacheBackupGuard(counters,[],force);
+    if(!emptyGuard.ok&&!emptyGuard.forceable){
+      cfg.blocked={reason:emptyGuard.reason,counters:counters,at:new Date().toISOString(),forceable:false};
+      cfg.lastError=emptyGuard.reason;savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+      return {ok:false,blocked:true,error:emptyGuard.reason};
+    }
+    // Envoi automatique sans changement et sauvegarde récente : rien à faire.
+    if(!manual&&cfg.lastFingerprint&&cfg.lastSuccessAt
+      &&Date.now()-new Date(cfg.lastSuccessAt).getTime()<PISTACHE_BACKUP_HOURLY_MS){
+      const clean=sanitizeStateForPistacheBackup(state,token);
+      if(pistacheBackupFingerprint(clean)===cfg.lastFingerprint)return {ok:true,skipped:true};
+    }
+    pistacheBackupInFlight=true;
+    cfg.lastAttemptAt=new Date().toISOString();savePistacheBackupConfig(cfg);
+    try{
+      const remote=await fetchPistacheBackupRemote(repo,token);
+      const references=[cfg.lastCounters,remote.envelope?remote.envelope.compteurs:null];
+      const guard=pistacheBackupGuard(counters,references,force);
+      if(!guard.ok){
+        cfg.blocked={reason:guard.reason,counters:counters,at:new Date().toISOString(),forceable:guard.forceable};
+        cfg.lastError=guard.reason;savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+        if(!manual){
+          const fp=pistacheBackupFingerprint(sanitizeStateForPistacheBackup(state,token));
+          if(fp!==pistacheBackupBlockedToastFingerprint){
+            pistacheBackupBlockedToastFingerprint=fp;
+            showToast('⚠️ Sauvegarde Pistache refusée : état plus pauvre que la dernière sauvegarde. Voir Réglages.');
+          }
+        }
+        return {ok:false,blocked:true,error:guard.reason};
+      }
+      if(remote.exists&&remote.invalid&&!force){
+        const reason='Le fichier sauvegarde-auto.json existe déjà mais n’est pas une sauvegarde chiffrée CinéADN : envoi refusé pour ne pas l’écraser sans ton accord.';
+        cfg.blocked={reason:reason,counters:counters,at:new Date().toISOString(),forceable:true};
+        cfg.lastError=reason;savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+        return {ok:false,blocked:true,error:reason};
+      }
+      const built=await encryptStateToPistacheEnvelope(state,token);
+      const envelopeJson=JSON.stringify(built.envelope,null,2);
+      const payload={
+        message:'Sauvegarde automatique CinéADN — '+built.envelope.date,
+        content:pistacheBytesToBase64(new TextEncoder().encode(envelopeJson))
+      };
+      if(remote.sha)payload.sha=remote.sha;
+      let res;
+      try{
+        res=await fetch(pistacheBackupApiUrl(repo),{
+          method:'PUT',
+          headers:{...pistacheBackupHeaders(token),'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        });
+      }catch(e){throw new Error('Pas de connexion à GitHub pour le moment.');}
+      if(!res.ok)throw new Error(pistacheGithubError(res.status,'put'));
+      cfg.enabled=true;cfg.token=token;cfg.repo=repo;
+      cfg.lastSuccessAt=built.envelope.date;
+      cfg.lastCounters=built.envelope.compteurs;
+      cfg.lastFingerprint=built.fingerprint;
+      cfg.lastError='';cfg.blocked=null;
+      savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+      return {ok:true,counters:built.envelope.compteurs,date:built.envelope.date};
+    }catch(e){
+      const message=(e&&e.message)||'Envoi impossible pour le moment.';
+      cfg.lastError=message;
+      if(activating&&!cfg.enabled){/* jeton non conservé tant que le test n’a pas réussi */}
+      savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+      return {ok:false,error:message};
+    }finally{
+      pistacheBackupInFlight=false;
+    }
+  }
+  function schedulePistacheBackupAfterChange(){
+    const cfg=loadPistacheBackupConfig();
+    if(!cfg.enabled||!cfg.token)return;
+    if(pistacheBackupDebounceTimer)clearTimeout(pistacheBackupDebounceTimer);
+    pistacheBackupDebounceTimer=setTimeout(()=>{
+      pistacheBackupDebounceTimer=null;
+      sendPistacheBackup({manual:false}).catch(()=>{});
+    },PISTACHE_BACKUP_DEBOUNCE_MS);
+  }
+  function checkPistacheBackupDue(){
+    const cfg=loadPistacheBackupConfig();
+    if(!cfg.enabled||!cfg.token||pistacheBackupInFlight)return;
+    const lastSuccess=cfg.lastSuccessAt?new Date(cfg.lastSuccessAt).getTime():0;
+    if(lastSuccess&&Date.now()-lastSuccess<PISTACHE_BACKUP_HOURLY_MS)return;
+    const lastAttempt=cfg.lastAttemptAt?new Date(cfg.lastAttemptAt).getTime():0;
+    if(lastAttempt&&Date.now()-lastAttempt<PISTACHE_BACKUP_RETRY_MS)return;
+    sendPistacheBackup({manual:false}).catch(()=>{});
+  }
+  function pistacheBackupFieldValues(){
+    const cfg=loadPistacheBackupConfig();
+    const tokenEl=document.getElementById('pistacheBackupTokenInput');
+    const repoEl=document.getElementById('pistacheBackupRepoInput');
+    const typedToken=tokenEl?String(tokenEl.value||'').trim():'';
+    const typedRepo=repoEl?String(repoEl.value||'').trim():'';
+    return {cfg:cfg,token:typedToken||cfg.token,repo:typedRepo||cfg.repo,typedToken:typedToken};
+  }
+  function renderPistacheBackupStatus(populateFields){
+    const cfg=loadPistacheBackupConfig();
+    const statusEl=document.getElementById('pistacheBackupStatus');
+    const tokenEl=document.getElementById('pistacheBackupTokenInput');
+    const repoEl=document.getElementById('pistacheBackupRepoInput');
+    const forceBtn=document.getElementById('pistacheBackupForceBtn');
+    if(populateFields){
+      if(repoEl&&!repoEl.value)repoEl.value=cfg.repo||PISTACHE_BACKUP_DEFAULT_REPO;
+      if(tokenEl)tokenEl.placeholder=cfg.token
+        ? 'Jeton enregistré sur ce téléphone (laisse vide pour le garder)'
+        : 'Colle ici le jeton GitHub de sauvegarde';
+    }
+    if(forceBtn)forceBtn.style.display=(cfg.blocked&&cfg.blocked.forceable)?'':'none';
+    if(!statusEl)return;
+    const lines=[];
+    lines.push(cfg.enabled?'✅ Activée : sauvegarde chiffrée envoyée après tes changements, puis toutes les heures tant que l’appli est ouverte.'
+      :'⏸️ Non activée : aucun envoi tant que tu n’as pas touché « Activer et tester ».');
+    if(cfg.lastSuccessAt){
+      lines.push('Dernière sauvegarde réussie : '+new Date(cfg.lastSuccessAt).toLocaleString('fr-FR')
+        +(cfg.lastCounters?' · '+pistacheBackupCountersLabel(cfg.lastCounters):'')+'.');
+    }else lines.push('Aucune sauvegarde réussie pour le moment.');
+    if(cfg.blocked&&cfg.blocked.reason)lines.push('⚠️ '+cfg.blocked.reason+(cfg.blocked.forceable?' Si c’est voulu, touche « Forcer l’envoi ».':''));
+    else if(cfg.lastError)lines.push('Dernière erreur : '+cfg.lastError);
+    statusEl.textContent=lines.join('\n');
+    statusEl.style.whiteSpace='pre-line';
+  }
+  async function activatePistacheBackup(){
+    const f=pistacheBackupFieldValues();
+    if(!f.token){showToast('Colle d’abord ton jeton GitHub de sauvegarde.');const el=document.getElementById('pistacheBackupTokenInput');if(el)el.focus();return;}
+    showToast('Test d’envoi de la sauvegarde chiffrée…');
+    const r=await sendPistacheBackup({manual:true,activating:true,token:f.token,repo:f.repo});
+    if(r.ok){
+      const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl)tokenEl.value='';
+      renderPistacheBackupStatus(true);
+      showToast('✅ Sauvegarde automatique activée : '+pistacheBackupCountersLabel(r.counters)+'.');
+    }else showToast('⚠️ '+(r.error||'Activation impossible.'));
+  }
+  async function savePistacheBackupNow(){
+    const f=pistacheBackupFieldValues();
+    if(!f.cfg.enabled){showToast('Active d’abord la sauvegarde avec « Activer et tester » : aucun envoi avant.');return;}
+    showToast('Envoi de la sauvegarde chiffrée…');
+    const r=await sendPistacheBackup({manual:true,token:f.token,repo:f.repo});
+    if(r.ok){
+      const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl&&f.typedToken)tokenEl.value='';
+      renderPistacheBackupStatus(true);
+      showToast('✅ Sauvegarde envoyée : '+pistacheBackupCountersLabel(r.counters)+'.');
+    }else showToast('⚠️ '+(r.error||'Envoi impossible.'));
+  }
+  async function forcePistacheBackup(){
+    const f=pistacheBackupFieldValues();
+    if(!confirm('Forcer l’envoi va écraser la sauvegarde précédente, même si ton état actuel est plus pauvre. Continuer ?'))return;
+    const r=await sendPistacheBackup({manual:true,force:true,activating:!f.cfg.enabled,token:f.token,repo:f.repo});
+    if(r.ok){
+      const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl)tokenEl.value='';
+      renderPistacheBackupStatus(true);
+      showToast('✅ Sauvegarde forcée envoyée : '+pistacheBackupCountersLabel(r.counters)+'.');
+    }else showToast('⚠️ '+(r.error||'Envoi impossible.'));
+  }
+  function disablePistacheBackup(){
+    const cfg=loadPistacheBackupConfig();
+    if(!cfg.enabled&&!cfg.token){
+      const typed=document.getElementById('pistacheBackupTokenInput');if(typed)typed.value='';
+      showToast('La sauvegarde automatique est déjà désactivée.');return;
+    }
+    if(!confirm('Désactiver la sauvegarde automatique et effacer le jeton de ce téléphone ? Le fichier déjà envoyé sur GitHub restera en place, mais plus rien ne sera envoyé.'))return;
+    cfg.enabled=false;cfg.token='';cfg.blocked=null;cfg.lastError='';
+    savePistacheBackupConfig(cfg);
+    if(pistacheBackupDebounceTimer){clearTimeout(pistacheBackupDebounceTimer);pistacheBackupDebounceTimer=null;}
+    const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl)tokenEl.value='';
+    renderPistacheBackupStatus(true);
+    showToast('⏸️ Sauvegarde automatique désactivée, jeton effacé de ce téléphone.');
+  }
+  async function restorePistacheBackup(){
+    const f=pistacheBackupFieldValues();
+    if(!f.token){alert('Entre d’abord ton jeton GitHub dans le champ ci-dessus, puis touche à nouveau « Restaurer la sauvegarde Pistache ».');return;}
+    if(!pistacheBackupRepoValid(f.repo)){alert('Nom de dépôt invalide : il doit ressembler à « yoannjourdan1-cloud/cineadn-sauvegarde ».');return;}
+    try{
+      showToast('Récupération de la sauvegarde chiffrée…');
+      const remote=await fetchPistacheBackupRemote(f.repo,f.token);
+      if(!remote.exists){alert('Aucune sauvegarde trouvée dans ce dépôt pour le moment. Rien n’a été modifié.');return;}
+      if(!remote.envelope){alert('Le fichier trouvé n’est pas une sauvegarde chiffrée CinéADN. Rien n’a été modifié.');return;}
+      const decrypted=await decryptPistacheEnvelope(remote.envelope,f.token);
+      const dateLabel=decrypted.date?new Date(decrypted.date).toLocaleString('fr-FR'):'date inconnue';
+      const current=pistacheBackupCounters(state);
+      if(!confirm('Sauvegarde Pistache du '+dateLabel+'\nContenu : '+pistacheBackupCountersLabel(decrypted.compteurs)+'\nTon appli maintenant : '+pistacheBackupCountersLabel(current)+'\n\nFusionner cette sauvegarde dans ton appli (comme « Restaurer une sauvegarde », sans rien effacer) ?')){
+        showToast('Restauration annulée, rien n’a été modifié.');return;
+      }
+      const result=mergeIncomingBackup(decrypted.data);
+      alert('♻️ Restauration Pistache terminée.\n'+result.msg);
+      offerUndo('Sauvegarde Pistache fusionnée : '+result.after.works+' notée(s), '+result.after.unseen+' de côté, '+result.after.actors+' talent(s)',result.snap);
+    }catch(e){
+      alert('⚠️ '+((e&&e.message)||'Restauration impossible.')+' Rien n’a été modifié.');
+    }
+  }
+  // Fusion d'une sauvegarde entrante (fichier JSON, enveloppe chiffrée
+  // ou sauvegarde Pistache) : même comportement que l'ancien
+  // « Restaurer une sauvegarde », rien n'est effacé.
+  function mergeIncomingBackup(incoming){
+    const inWorks=(incoming.works||[]).filter(w=>w&&w.title).length;
+    const inUnseen=(incoming.unseen||[]).filter(u=>u&&u.title).length;
+    const inActors=(incoming.actors||[]).filter(a=>a&&a.name).length;
+    const before={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
+    const snap=snapshotState();
+    const mergeBy=(cur,inc,kf)=>{const m=new Map();(cur||[]).forEach(x=>m.set(kf(x),x));(inc||[]).forEach(x=>{const k=kf(x);if(!m.has(k))m.set(k,x);else{const a=m.get(k);if(new Date(x.addedAt||0)>new Date(a.addedAt||0))m.set(k,{...a,...x});}});return [...m.values()];};
+    const workKey=w=>normalizeTitleKey(w.title)+'|'+(String(w.year||'').match(/(?:19|20)\d{2}/)||[''])[0];
+    state.works=mergeBy(state.works,(incoming.works||[]).filter(w=>w&&w.title),workKey);
+    state.unseen=mergeBy(state.unseen,(incoming.unseen||[]).filter(u=>u&&u.title),workKey);
+    (incoming.unseen||[]).forEach(inc=>{
+      const merged=(state.unseen||[]).find(u=>sameWork(u,inc)); if(!merged)return;
+      const incLevel=normalizeAsideLevelValue(inc.asideLevel||inc.level||inc.asidePriority||inc.priority);
+      const incAt=new Date(inc.asideUpdatedAt||0).getTime(), curAt=new Date(merged.asideUpdatedAt||0).getTime();
+      if(incLevel==='pepite'||incAt>curAt){merged.asideLevel=incLevel;if(inc.asideUpdatedAt)merged.asideUpdatedAt=inc.asideUpdatedAt;}
+    });
+    normalizeAsideLevels();
+    state.aiRecommendations=mergeBy(state.aiRecommendations,incoming.aiRecommendations,r=>normalizeTitleKey(r.title));
+    state.smartRecommendations=mergeBy(state.smartRecommendations,incoming.smartRecommendations,r=>normalizeTitleKey(r.title));
+    state.actors=mergeBy(state.actors,(incoming.actors||[]).filter(a=>a&&a.name),a=>normalizeTitleKey(a.name));
+    state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
+    state.directorRatings={...(incoming.directorRatings||{}),...(state.directorRatings||{})};
+    state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
+    state.excludedTitles=mergeExcludedTitles(state.excludedTitles,incoming.excludedTitles);
+    state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
+    state.refusals=dedupeRefusals([...(state.refusals||[]),...(incoming.refusals||[])]);
+    state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
+    normalizeStateTypes();pruneHandledRecommendations();saveState();init();
+    const after={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
+    const addedW=Math.max(0,after.works-before.works),addedU=Math.max(0,after.unseen-before.unseen),addedA=Math.max(0,after.actors-before.actors);
+    let msg='Sauvegarde : '+inWorks+' notée(s), '+inUnseen+' de côté, '+inActors+' talent(s).\nAjouté à ton appli : +'+addedW+' notée(s), +'+addedU+' de côté, +'+addedA+' talent(s).\nTotal maintenant : '+after.works+' notée(s), '+after.unseen+' de côté, '+after.actors+' talent(s).';
+    if(!addedW&&!addedU&&!addedA)msg+='\n\nRien de nouveau ajouté : tout le contenu de cette sauvegarde était déjà dans ton appli (sauvegarde plus ancienne que ton état actuel, par exemple). Tes données actuelles sont intactes.';
+    return {msg:msg,snap:snap,before:before,after:after};
+  }
+  function initPistacheBackup(){
+    renderPistacheBackupStatus(true);
+    if(pistacheBackupInitDone)return;
+    pistacheBackupInitDone=true;
+    // À l'ouverture : si la dernière sauvegarde date de plus d'une
+    // heure, envoi silencieux après quelques secondes.
+    setTimeout(checkPistacheBackupDue,4000);
+    // Toutes les heures tant que l'appli est ouverte (vérification
+    // chaque minute, nouvel essai espacé en cas d'échec réseau).
+    setInterval(checkPistacheBackupDue,60*1000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPistacheBackupDue();});
+  }
+  /* PISTACHE-BACKUP-END */
+
   function exportBackup() { state.lastExportAt=new Date().toISOString(); saveState();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -4092,47 +4577,28 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function importBackup(event){
     const file=event.target.files[0]; if(!file)return;
     const reader=new FileReader();
-    reader.onload=e=>{try{
-      const incoming=JSON.parse(e.target.result);
+    reader.onload=async e=>{try{
+      let incoming=JSON.parse(e.target.result);
+      // Enveloppe chiffrée (sauvegarde-auto.json rendue par Pistache) :
+      // déchiffrée avec le jeton des Réglages, confirmation, puis fusion.
+      if(isPistacheEncryptedEnvelope(incoming)){
+        const f=pistacheBackupFieldValues();
+        const decrypted=await decryptPistacheEnvelope(incoming,f.token);
+        const dateLabel=decrypted.date?new Date(decrypted.date).toLocaleString('fr-FR'):'date inconnue';
+        if(!confirm('Sauvegarde chiffrée du '+dateLabel+'\nContenu : '+pistacheBackupCountersLabel(decrypted.compteurs)+'\nTon appli maintenant : '+pistacheBackupCountersLabel(pistacheBackupCounters(state))+'\n\nFusionner cette sauvegarde dans ton appli (sans rien effacer) ?')){
+          showToast('Restauration annulée, rien n’a été modifié.');event.target.value='';return;
+        }
+        incoming=decrypted.data;
+      }
       // Validation explicite : un fichier sans works/unseen/actors n'est
       // pas une sauvegarde CinéADN, on le dit au lieu d'échouer en silence.
       if(!incoming||typeof incoming!=='object'||(!Array.isArray(incoming.works)&&!Array.isArray(incoming.unseen)&&!Array.isArray(incoming.actors))){
         alert('⚠️ Fichier incompatible : ce JSON ne contient ni œuvres notées, ni mises de côté, ni talents. Ce n\'est pas une sauvegarde CinéADN, rien n\'a été modifié.');
         event.target.value='';return;
       }
-      const inWorks=(incoming.works||[]).filter(w=>w&&w.title).length;
-      const inUnseen=(incoming.unseen||[]).filter(u=>u&&u.title).length;
-      const inActors=(incoming.actors||[]).filter(a=>a&&a.name).length;
-      const before={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
-      const snap=snapshotState();
-      const mergeBy=(cur,inc,kf)=>{const m=new Map();(cur||[]).forEach(x=>m.set(kf(x),x));(inc||[]).forEach(x=>{const k=kf(x);if(!m.has(k))m.set(k,x);else{const a=m.get(k);if(new Date(x.addedAt||0)>new Date(a.addedAt||0))m.set(k,{...a,...x});}});return [...m.values()];};
-      const workKey=w=>normalizeTitleKey(w.title)+'|'+(String(w.year||'').match(/(?:19|20)\d{2}/)||[''])[0];
-      state.works=mergeBy(state.works,(incoming.works||[]).filter(w=>w&&w.title),workKey);
-      state.unseen=mergeBy(state.unseen,(incoming.unseen||[]).filter(u=>u&&u.title),workKey);
-      (incoming.unseen||[]).forEach(inc=>{
-        const merged=(state.unseen||[]).find(u=>sameWork(u,inc)); if(!merged)return;
-        const incLevel=normalizeAsideLevelValue(inc.asideLevel||inc.level||inc.asidePriority||inc.priority);
-        const incAt=new Date(inc.asideUpdatedAt||0).getTime(), curAt=new Date(merged.asideUpdatedAt||0).getTime();
-        if(incLevel==='pepite'||incAt>curAt){merged.asideLevel=incLevel;if(inc.asideUpdatedAt)merged.asideUpdatedAt=inc.asideUpdatedAt;}
-      });
-      normalizeAsideLevels();
-      state.aiRecommendations=mergeBy(state.aiRecommendations,incoming.aiRecommendations,r=>normalizeTitleKey(r.title));
-      state.smartRecommendations=mergeBy(state.smartRecommendations,incoming.smartRecommendations,r=>normalizeTitleKey(r.title));
-      state.actors=mergeBy(state.actors,(incoming.actors||[]).filter(a=>a&&a.name),a=>normalizeTitleKey(a.name));
-      state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
-      state.directorRatings={...(incoming.directorRatings||{}),...(state.directorRatings||{})};
-      state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
-      state.excludedTitles=mergeExcludedTitles(state.excludedTitles,incoming.excludedTitles);
-      state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
-      state.refusals=dedupeRefusals([...(state.refusals||[]),...(incoming.refusals||[])]);
-      state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
-      normalizeStateTypes();pruneHandledRecommendations();saveState();init();
-      const after={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
-      const addedW=Math.max(0,after.works-before.works),addedU=Math.max(0,after.unseen-before.unseen),addedA=Math.max(0,after.actors-before.actors);
-      let msg='♻️ Restauration terminée.\nFichier : '+inWorks+' notée(s), '+inUnseen+' de côté, '+inActors+' talent(s).\nAjouté à ton appli : +'+addedW+' notée(s), +'+addedU+' de côté, +'+addedA+' talent(s).\nTotal maintenant : '+after.works+' notée(s), '+after.unseen+' de côté, '+after.actors+' talent(s).';
-      if(!addedW&&!addedU&&!addedA)msg+='\n\nRien de nouveau ajouté : tout le contenu de ce fichier était déjà dans ton appli (sauvegarde plus ancienne que ton état actuel, par exemple). Tes données actuelles sont intactes.';
-      alert(msg);
-      offerUndo('Sauvegarde fusionnée : '+after.works+' notée(s), '+after.unseen+' de côté, '+after.actors+' talent(s)',snap);
+      const result=mergeIncomingBackup(incoming);
+      alert('♻️ Restauration terminée.\n'+result.msg);
+      offerUndo('Sauvegarde fusionnée : '+result.after.works+' notée(s), '+result.after.unseen+' de côté, '+result.after.actors+' talent(s)',result.snap);
     }catch(err){alert('⚠️ Fichier illisible ou invalide ('+(err&&err.message||err)+'). Rien n\'a été modifié.');} event.target.value='';};
     reader.onerror=()=>{alert('⚠️ Lecture du fichier impossible. Rien n\'a été modifié.');event.target.value='';};
     reader.readAsText(file);
@@ -4813,7 +5279,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.18';
+  const APP_VERSION='2026-12-13.19';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -4896,6 +5362,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     setTimeout(()=>{try{backfillCreators();}catch(e){}},2500);
     try{initTonightOpen();}catch(e){}
     try{refreshLocalCopiesInfo();}catch(e){}
+    try{initPistacheBackup();}catch(e){}
     if(recoveredFromBackupInfo)setTimeout(()=>showToast('♻️ Tes données ont été restaurées depuis la copie de sécurité : '+recoveredFromBackupInfo.works+' notée(s), '+recoveredFromBackupInfo.unseen+' de côté.'),600);
     if(state.lastExportAt&&Date.now()-new Date(state.lastExportAt).getTime()>30*86400000)setTimeout(()=>showToast('💾 Pense à exporter une sauvegarde CinéADN dans Réglages.'),1200);
   }
