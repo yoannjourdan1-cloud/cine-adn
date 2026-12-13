@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.20" />
+  <meta name="cineadn-version" content="2026-12-13.21" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -482,7 +482,31 @@
       font-size: 11px; font-weight: 600; cursor: pointer; flex: 1;
     }
     .nav-btn.active { color: var(--accent); }
-    .nav-btn span.icon { font-size: 20px; }
+    .nav-btn span.icon { font-size: 20px; line-height: 1; }
+    .nav-btn { min-width: 0; padding: 0 2px; }
+    .nav-btn .nav-label { white-space: nowrap; }
+    .nav-icon-wrap { position: relative; display: inline-flex; line-height: 1; }
+    .nav-badge {
+      position: absolute; top: -7px; right: -16px; min-width: 19px; height: 17px;
+      padding: 0 4px; border-radius: 999px; display: none; place-items: center;
+      background: linear-gradient(135deg, #F59E0B, #D97706); color: #1A1205;
+      font-size: 10px; font-weight: 900; line-height: 1; border: 1px solid rgba(255,255,255,.35);
+    }
+    .nav-badge.show { display: grid; }
+    .home-quick-row { display: flex; gap: 8px; margin: -6px 0 14px; }
+    .home-quick-btn {
+      flex: 1; min-width: 0; background: rgba(255,255,255,.045); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px;
+      font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; white-space: nowrap;
+    }
+    .home-quick-btn:active { transform: scale(.99); }
+    @media (max-width: 380px) {
+      nav.bottom-nav { padding-left: 2px; padding-right: 2px; }
+      .nav-btn { font-size: 10.5px; gap: 3px; }
+      .nav-btn span.icon { font-size: 19px; }
+      .nav-add { width: 46px; height: 46px; }
+      .home-quick-btn { font-size: 12.5px; padding: 10px 5px; }
+    }
     .nav-add {
       background: linear-gradient(135deg, var(--accent), var(--purple));
       color: #fff !important; width: 48px; height: 48px; border-radius: 50%;
@@ -603,7 +627,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.20</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.21</span>
     </div>
   </div>
   <div class="header-actions">
@@ -627,6 +651,10 @@
         <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
       <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div></div>
     <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot de propositions</span><span class="nf-sub">Une vingtaine de titres en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
+    <div class="home-quick-row" aria-label="Accès rapides notation">
+      <button class="home-quick-btn" onclick="openExpressFromHome()">⚡ Notation express</button>
+      <button class="home-quick-btn" onclick="openMyWorksTab()">🎞️ Mes notes (<span id="countRatedHome">0</span>)</button>
+    </div>
     <div id="actorFilterBanner" style="display:none;margin-bottom:10px"></div><div class="platform-scope">
       <div class="platform-scope-text">
         <div class="platform-scope-title">Seulement mes plateformes</div>
@@ -769,7 +797,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.20 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.21 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -838,19 +866,19 @@
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
   <button class="nav-btn active" id="nav-foryou" onclick="switchTab('foryou')">
-    <span class="icon">✨</span><span>Pour Toi</span>
+    <span class="icon">✨</span><span class="nav-label">Pour Toi</span>
   </button>
-  <button class="nav-btn" id="nav-collection" onclick="switchTab('collection')">
-    <span class="icon">🎞️</span><span>Noter / Liste</span>
+  <button class="nav-btn" id="nav-aside" onclick="openAsideTab()" aria-label="De côté, tes prochains éléments à voir">
+    <span class="nav-icon-wrap"><span class="icon">🔖</span><span class="nav-badge" id="navPepitesBadge" aria-hidden="true"></span></span><span class="nav-label">De côté</span>
   </button>
   <button class="nav-btn" onclick="openAddModal()" aria-label="Noter une œuvre" title="Noter une œuvre">
-    <span class="nav-add">+</span><span>Noter</span>
+    <span class="nav-add">+</span><span class="nav-label">Noter</span>
   </button>
   <button class="nav-btn" id="nav-actors" onclick="switchTab('actors')">
-    <span class="icon">🎭</span><span>Casting</span>
+    <span class="icon">🎭</span><span class="nav-label">Casting</span>
   </button>
   <button class="nav-btn" id="nav-sync" onclick="switchTab('sync')">
-    <span class="icon">⚙️</span><span>Réglages</span>
+    <span class="icon">⚙️</span><span class="nav-label">Réglages</span>
   </button>
 </nav>
 
@@ -1946,11 +1974,46 @@
     }
     const ratedEl = document.getElementById('countRated');
     if (ratedEl) ratedEl.textContent = state.works.length;
+    const ratedHomeEl = document.getElementById('countRatedHome');
+    if (ratedHomeEl) ratedHomeEl.textContent = state.works.length;
     const unseenEl = document.getElementById('countUnseen');
     if (unseenEl) unseenEl.textContent = state.unseen.length;
+    const pepitesBadge = document.getElementById('navPepitesBadge');
+    if (pepitesBadge) {
+      const pepites = (state.unseen || []).filter(u => asideLevel(u) === 'pepite').length;
+      pepitesBadge.textContent = pepites > 99 ? '99+' : String(pepites);
+      pepitesBadge.classList.toggle('show', pepites > 0);
+      const asideBtn = document.getElementById('nav-aside');
+      if (asideBtn) asideBtn.setAttribute('aria-label', `De côté, tes prochains éléments à voir${pepites ? `, ${pepites} pépite${pepites > 1 ? 's' : ''}` : ''}`);
+    }
   }
 
   let currentTab = 'foryou';
+  let currentCollectionMode = 'catalog';
+  function updateBottomNavActive() {
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    let navId = null;
+    if (currentTab === 'foryou') navId = 'nav-foryou';
+    else if (currentTab === 'actors') navId = 'nav-actors';
+    else if (currentTab === 'sync') navId = 'nav-sync';
+    else if (currentTab === 'collection' && currentCollectionMode === 'unseen') navId = 'nav-aside';
+    const navBtn = navId ? document.getElementById(navId) : null;
+    if (navBtn) navBtn.classList.add('active');
+  }
+  function openCollectionMode(mode) {
+    switchTab('collection');
+    const btn = document.getElementById('mode-btn-' + mode);
+    setCollectionMode(mode, btn);
+  }
+  function openAsideTab() { openCollectionMode('unseen'); }
+  function openMyWorksTab() { openCollectionMode('myworks'); }
+  async function openExpressFromHome() {
+    openCollectionMode('catalog');
+    if (!catalogItems || !catalogItems.length) {
+      try { await loadCatalogCategory(catalogCategory || 'known'); } catch (e) {}
+    }
+    openExpressRating();
+  }
   let pistacheSyncInProgress = false;
   let lastForYouRefresh = 0;
   async function refreshForYou(manual=false){
@@ -1970,30 +2033,31 @@
     else stopDetailMedia();
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
     const target = document.getElementById(`tab-${tab}`);
     if (target) target.classList.add('active');
-    const navBtn = document.getElementById(`nav-${tab}`);
-    if (navBtn) navBtn.classList.add('active');
+    updateBottomNavActive();
     if (tab === 'foryou') {
       refreshForYou(false);
     } else if (tab === 'sync') {
       try { if (typeof renderPistacheBackupStatus === 'function') renderPistacheBackupStatus(true); } catch (e) {}
-    } else if (tab === 'collection' && catalogItems.length === 0) {
+    } else if (tab === 'collection' && currentCollectionMode === 'catalog' && catalogItems.length === 0) {
       loadCatalogCategory('known');
-    } else if (tab === 'collection') {
+    } else if (tab === 'collection' && currentCollectionMode === 'catalog') {
       catalogItems = shuffleArray(catalogItems);
       renderCatalogGrid(catalogSearchMode);
+    } else if (tab === 'collection' && currentCollectionMode === 'unseen') {
+      renderUnseen();
+    } else if (tab === 'collection' && currentCollectionMode === 'myworks') {
+      renderWorks();
+    } else if (tab === 'collection' && currentCollectionMode === 'seasons') {
+      renderSeasonAlertsList();
     }
   }
 
-  function openSeasonsTab() {
-    switchTab('collection');
-    const btn = document.getElementById('mode-btn-seasons');
-    if (btn) setCollectionMode('seasons', btn);
-  }
+  function openSeasonsTab() { openCollectionMode('seasons'); }
 
   function setCollectionMode(mode, btn) {
+    currentCollectionMode = mode;
     if (document.getElementById('detailModal').classList.contains('open')) closeDetail(false);
     else stopDetailMedia();
     if (btn && btn.parentElement) {
@@ -2006,7 +2070,9 @@
     document.getElementById('seasonsView').style.display = mode === 'seasons' ? 'block' : 'none';
     if (mode === 'unseen') renderUnseen();
     if (mode === 'catalog') renderCatalogGrid(catalogSearchMode);
+    if (mode === 'myworks') renderWorks();
     if (mode === 'seasons') renderSeasonAlertsList();
+    updateBottomNavActive();
   }
 
   function computeQualitySignature() {
@@ -5281,7 +5347,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.20';
+  const APP_VERSION='2026-12-13.21';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
