@@ -270,6 +270,48 @@
     .rec-tools{grid-template-columns:1fr 1fr auto}.rec-tools .pill{height:100%}
     @media (prefers-reduced-motion:reduce){.lux-card{animation:none}.lux-hero img,.syn-wrap .syn-full{transition:none}}
 
+    /* Fiche détaillée au clic sur l'affiche */
+    .detail-backdrop{position:fixed;inset:0;z-index:60;background:rgba(4,6,12,.72);backdrop-filter:blur(8px);display:none}
+    .detail-backdrop.open{display:block}
+    .detail-sheet{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(165deg,#0b1220,#111a2e 52%,#1a1430);animation:detailIn .32s cubic-bezier(.22,.8,.3,1) both}
+    @keyframes detailIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    .detail-inner{max-width:680px;margin:0 auto;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+    .detail-hero{position:relative;min-height:330px;overflow:hidden;background:linear-gradient(140deg,#312e81,#7c2d12 82%)}
+    .detail-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+    .detail-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,14,.28),rgba(5,7,14,0) 38%,rgba(5,7,14,.94) 100%)}
+    .detail-back{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top));left:14px;border:1px solid rgba(255,255,255,.22);background:rgba(8,10,18,.52);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    .detail-hero-text{position:absolute;z-index:3;left:18px;right:18px;bottom:18px;text-shadow:0 2px 16px rgba(0,0,0,.75)}
+    .detail-title{font-size:29px;line-height:1.12;font-weight:850;letter-spacing:-.025em}
+    .detail-original{font-size:13px;color:rgba(255,255,255,.72);margin-top:3px}
+    .detail-meta{font-size:13px;color:rgba(255,255,255,.88);margin-top:7px;font-weight:600}
+    .detail-body{padding:16px}
+    .detail-badges{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+    .detail-badges span{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09)}
+    .detail-badges .gold{color:#211806;background:linear-gradient(135deg,#e8c07a,#d9a84e);border:none}
+    .detail-section{margin-top:20px}
+    .detail-section h3{font-size:16px;margin:0 0 9px;color:#f2c879}
+    .detail-synopsis{font-size:14.5px;line-height:1.62;color:rgba(243,244,246,.9)}
+    .detail-muted{font-size:13px;line-height:1.55;color:var(--text-muted)}
+    .trailer-box{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.1)}
+    .trailer-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .trailer-play{position:absolute;inset:0;width:100%;border:0;cursor:pointer;color:#fff;font:inherit;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.72));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+    .trailer-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+    .trailer-play .play{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:rgba(220,38,38,.94);font-size:24px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+    .trailer-play b{font-size:14px;text-shadow:0 2px 10px #000}
+    .cast-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    @media(min-width:560px){.cast-grid{grid-template-columns:repeat(4,1fr)}}
+    .cast-card{min-width:0}
+    .cast-card img,.cast-ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:30px;color:var(--text-muted)}
+    .cast-name{font-size:12.5px;font-weight:750;line-height:1.3;margin-top:6px}
+    .cast-role{font-size:11.5px;color:var(--text-muted);line-height:1.35;margin-top:2px}
+    .detail-actions{display:flex;gap:8px;margin-top:22px}
+    .detail-links{display:flex;flex-wrap:wrap;gap:9px}
+    .detail-links a{color:#e8c07a;text-decoration:none;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;background:rgba(232,192,122,.09);border:1px solid rgba(232,192,122,.2)}
+    .skeleton{border-radius:14px;background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 60%);background-size:220% 100%;animation:shimmer 1.25s infinite}
+    @keyframes shimmer{to{background-position:-120% 0}}
+    .sk-line{height:15px;margin:9px 0}.sk-cast{aspect-ratio:2/3}
+    @media(prefers-reduced-motion:reduce){.detail-sheet,.skeleton{animation:none}}
+
     /* Search Input & Dropdown */
     .search-box { position: relative; margin-bottom: 14px; }
     input[type="text"], input[type="search"], textarea {
@@ -713,6 +755,11 @@
   </div>
 </div>
 
+<!-- FICHE DÉTAILLÉE AU CLIC SUR L'AFFICHE -->
+<div class="detail-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-label="Fiche détaillée">
+  <div class="detail-sheet" id="detailSheet"><div class="detail-inner" id="detailContent"></div></div>
+</div>
+
 <div class="modal-backdrop" id="snoozeModal">
   <div class="modal-sheet">
     <div class="modal-header"><h3 style="font-size:17px; font-weight:800;">⏸ Pas maintenant</h3>
@@ -856,7 +903,7 @@
   }
   function luxHero(item,left,right,meta,onclick,compact){
     const poster=item&&item.poster?String(item.poster):'';
-    return `<div class="lux-hero ${compact?'compact':''}" ${onclick?`onclick="${onclick}" style="cursor:pointer"`:''}>
+    return `<div class="lux-hero ${compact?'compact':''}" ${onclick?`onclick="${onclick}" style="cursor:pointer" title="Voir la fiche" role="button" aria-label="Voir la fiche de ${esc(item.title||'')}"`:''}>
       ${poster?`<img src="${esc(poster)}" loading="lazy" alt="" onerror="this.remove()" />`:''}
       ${left?`<div class="lux-glass left">${left}</div>`:''}
       ${right?`<div class="lux-glass right">${right}</div>`:''}
@@ -1026,6 +1073,237 @@
     if(!rt) return '';
     const base=rt>=60?`${Math.floor(rt/60)}h${String(rt%60).padStart(2,'0')}`:`${rt} min`;
     return r.type==='movie'?base:`${base}/ép.${r.seasons?` · ${r.seasons} saison${r.seasons>1?'s':''}`:''}`;
+  }
+  // --- FICHE DÉTAILLÉE AU CLIC SUR L'AFFICHE ---
+  let detailItem=null, detailContext='', detailRef=null, detailToken=0, detailHistoryPushed=false;
+  function openDetail(item,context,ref){
+    if(!item) return;
+    detailItem=item; detailContext=context||''; detailRef=ref;
+    const modal=document.getElementById('detailModal');
+    modal.classList.add('open');
+    document.getElementById('detailSheet').scrollTop=0;
+    document.body.style.overflow='hidden';
+    if(!detailHistoryPushed){
+      try{history.pushState({cineadnDetail:true},'');detailHistoryPushed=true;}catch(e){}
+    }
+    const token=++detailToken;
+    renderDetail(null,'loading');
+    loadDetailData(item,token);
+  }
+  function openDetailFromCatalog(idx){openDetail(catalogItems[idx],'catalog',idx);}
+  function openDetailFromUnseen(idx){openDetail(state.unseen[idx],'unseen',idx);}
+  function openDetailFromRec(idx){openDetail((window._renderedRecs||[])[idx],'rec',idx);}
+  function openDetailFromWork(id){openDetail(state.works.find(w=>w.id===id),'work',id);}
+  function closeDetail(fromPopstate){
+    const modal=document.getElementById('detailModal');
+    if(!modal.classList.contains('open')) return;
+    detailToken++;
+    modal.classList.remove('open');
+    document.body.style.overflow='';
+    detailItem=null; detailContext=''; detailRef=null;
+    if(detailHistoryPushed&&!fromPopstate){
+      detailHistoryPushed=false;
+      try{history.back();}catch(e){}
+    } else if(fromPopstate){
+      detailHistoryPushed=false;
+    }
+  }
+  window.addEventListener('popstate',()=>{
+    if(document.getElementById('detailModal').classList.contains('open')) closeDetail(true);
+  });
+  function detailActionsHtml(){
+    if(detailContext==='work') return `<div class="detail-actions">
+      <button class="lux-act primary" onclick="detailAction('edit')">Éditer ma note</button>
+      <button class="lux-act secondary" onclick="detailAction('delete')">Supprimer</button></div>`;
+    if(detailContext==='unseen') return `<div class="detail-actions">
+      <button class="lux-act primary" onclick="detailAction('rate')">✓ Noter</button>
+      <button class="lux-act icon" onclick="detailAction('snooze')" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
+      <button class="lux-act icon" onclick="detailAction('remove')" title="Retirer de la liste" aria-label="Retirer de la liste">✕</button></div>`;
+    return `<div class="detail-actions">
+      <button class="lux-act primary" onclick="detailAction('rate')">✓ Noter</button>
+      <button class="lux-act secondary" onclick="detailAction('later')">🔖 De côté</button>
+      <button class="lux-act icon" onclick="detailAction('snooze')" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
+      <button class="lux-act icon" onclick="detailAction('never')" title="Jamais" aria-label="Jamais">✕</button></div>`;
+  }
+  function detailAction(action){
+    const item=detailItem, ctx=detailContext, ref=detailRef;
+    if(!item) return;
+    closeDetail(false);
+    if(action==='rate'){
+      if(ctx==='catalog') openAddFromCatalog(ref);
+      else if(ctx==='unseen') rateFromUnseen(ref);
+      else openAddModal(item.title);
+    } else if(action==='later'){
+      if(ctx==='catalog') toggleUnseenFromCatalog(ref);
+      else saveRecForLater(item.title);
+    } else if(action==='snooze'){
+      openSnooze(item);
+    } else if(action==='never'){
+      if(ctx==='rec') dismissRec(item.title);
+      else {
+        const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
+        if(!state.dismissed.some(d=>normalizeTitleKey(d)===keys[0])) state.dismissed.push(item.title);
+        state.unseen=state.unseen.filter(u=>!keys.includes(normalizeTitleKey(u.title)));
+        saveState(); renderCatalogGrid(); renderUnseen(); renderRecommendations();
+        showToast(`👎 « ${item.title} » ne sera plus proposé`);
+      }
+    } else if(action==='remove'){
+      removeUnseen(ref);
+    } else if(action==='edit'){
+      openEditWork(ref);
+    } else if(action==='delete'){
+      deleteWork(ref);
+    }
+  }
+  function playTrailer(key){
+    const box=document.getElementById('trailerBox');
+    if(box) box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0" title="Bande-annonce YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  function renderDetail(extra,status){
+    const item=detailItem; if(!item) return;
+    const meta=[luxType(item),item.year,durationLabel(item)].filter(Boolean).map(esc).join(' · ');
+    const scores=[];
+    if(item.score) scores.push(`<span class="gold">ADN ${esc(item.score)}</span>`);
+    if(detailContext==='work'&&item.rating) scores.push(`<span class="gold">Ta note ${esc(item.rating)}/10</span>`);
+    scores.push(`<span>${platformBadge(item)}</span>`);
+    if(item.rtScore) scores.push(`<span>RT ${esc(item.rtScore)}</span>`);
+    if(item.scScore) scores.push(`<span>SensCritique ${esc(item.scScore)}</span>`);
+    if(item.tmdbScore) scores.push(`<span>TMDB ${esc(item.tmdbScore)}/10</span>`);
+    const qFr=encodeURIComponent(item.title),qOrig=encodeURIComponent(item.originalTitle||item.title);
+    let dynamic='';
+    if(status==='loading'){
+      dynamic=`<div class="detail-section"><h3>Bande-annonce</h3><div class="skeleton" style="aspect-ratio:16/9"></div></div>
+        <div class="detail-section"><h3>Casting complet</h3><div class="cast-grid">${'<div><div class="skeleton sk-cast"></div><div class="skeleton sk-line"></div></div>'.repeat(6)}</div></div>
+        <p class="detail-muted" style="margin-top:14px">Chargement des informations TMDB…</p>`;
+    } else if(extra){
+      const trailer=extra.trailer;
+      const trailerHtml=trailer
+        ? `<div class="trailer-box" id="trailerBox"><button class="trailer-play" onclick="playTrailer('${esc(trailer.key)}')" aria-label="Lire la bande-annonce YouTube">
+             <img src="https://i.ytimg.com/vi/${esc(trailer.key)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()" />
+             <span class="play">▶</span><b>${esc(trailer.name||'Bande-annonce')}</b></button></div>
+           <p class="detail-muted" style="margin-top:8px"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener" style="color:#e8c07a;font-weight:700;text-decoration:none">Ouvrir dans YouTube</a></p>`
+        : `<p class="detail-muted">Aucune bande-annonce YouTube référencée par TMDB pour ce titre. <a href="https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf" target="_blank" rel="noopener" style="color:#e8c07a;font-weight:700;text-decoration:none">Chercher sur YouTube</a></p>`;
+      const creators=extra.creators&&extra.creators.length
+        ? `<div class="detail-section"><h3>${extra.isTv?'Création':'Réalisation'}</h3><p class="detail-synopsis">${extra.creators.map(esc).join(' · ')}</p></div>`:'';
+      const cast=extra.cast&&extra.cast.length
+        ? `<div class="cast-grid">${extra.cast.map(c=>`<div class="cast-card">
+             ${c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cast-ph&quot;>👤</div>'" />`:'<div class="cast-ph">👤</div>'}
+             <div class="cast-name">${esc(c.name)}</div>${c.role?`<div class="cast-role">${esc(c.role)}</div>`:''}
+           </div>`).join('')}</div>`
+        : `<p class="detail-muted">Casting non référencé par TMDB pour ce titre.</p>`;
+      dynamic=`${creators}
+        <div class="detail-section"><h3>Bande-annonce</h3>${trailerHtml}</div>
+        <div class="detail-section"><h3>Casting complet${extra.cast&&extra.cast.length?` (${extra.cast.length})`:''}</h3>${cast}</div>`;
+    } else {
+      const known=(item.actors||[]).length?`<p class="detail-synopsis">${item.actors.map(esc).join(' · ')}</p>`:'';
+      dynamic=`<div class="detail-section"><h3>Bande-annonce et casting</h3>
+        <p class="detail-muted">${navigator.onLine?'Les informations détaillées TMDB n’ont pas pu être récupérées pour ce titre.':'Tu es hors-ligne : le casting complet et la bande-annonce se chargeront au retour de la connexion.'}</p>
+        ${known}
+        <p style="margin-top:10px"><a href="https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf" target="_blank" rel="noopener" style="color:#e8c07a;font-weight:700;text-decoration:none">Chercher la bande-annonce sur YouTube</a></p></div>`;
+    }
+    const why=(detailContext==='rec'||item.matchPoints||item.reason||item.sourceWork)?whyHtml(item):'';
+    const tags=detailContext==='work'?[
+      item.abandoned?'<span class="neg">Abandonnée</span>':'',
+      ...((item.posTags||[]).map(t=>`<span class="pos">${esc(t)}</span>`)),
+      ...((item.negTags||[]).map(t=>`<span class="neg">${esc(t)}</span>`))
+    ].filter(Boolean).join(''):'';
+    document.getElementById('detailContent').innerHTML=`
+      <div class="detail-hero">
+        ${item.poster?`<img src="${esc(item.poster)}" alt="" onerror="this.remove()" />`:''}
+        <button class="detail-back" onclick="closeDetail(false)" aria-label="Retour à la liste">‹ Retour</button>
+        <div class="detail-hero-text">
+          <div class="detail-title">${esc(item.title||'')}</div>
+          ${item.originalTitle&&normalizeTitleKey(item.originalTitle)!==normalizeTitleKey(item.title)?`<div class="detail-original">${esc(item.originalTitle)}</div>`:''}
+          ${meta?`<div class="detail-meta">${meta}</div>`:''}
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-badges">${scores.join('')}</div>
+        ${genreLabel(item)?`<div class="lux-genre">${esc(genreLabel(item))}</div>`:''}
+        <div class="detail-section" style="margin-top:8px"><h3>Synopsis</h3>
+          <p class="detail-synopsis">${esc(item.synopsis||item.overview||'Synopsis à vérifier.')}</p></div>
+        ${why}
+        ${tags?`<div class="lux-tags">${tags}</div>`:''}
+        ${item.note?`<div class="lux-note">« ${esc(item.note)} »</div>`:''}
+        ${dynamic}
+        <div class="detail-section"><h3>Liens utiles</h3><div class="detail-links">
+          <a href="https://www.rottentomatoes.com/search?search=${qOrig}" target="_blank" rel="noopener">Rotten Tomatoes</a>
+          <a href="https://www.senscritique.com/recherche?query=${qFr}" target="_blank" rel="noopener">SensCritique</a>
+          <a href="https://www.youtube.com/results?search_query=${qFr}+bande+annonce+vf" target="_blank" rel="noopener">Bande-annonce YouTube</a>
+          <a href="https://www.google.com/search?q=${qFr}+casting" target="_blank" rel="noopener">Casting Google</a>
+        </div></div>
+        ${detailActionsHtml()}
+      </div>`;
+  }
+  async function loadDetailData(item,token){
+    try{
+      if(!state.tmdbKey) throw new Error('no-key');
+      let mediaType=item.media_type||(item.type==='movie'?'movie':'tv');
+      if(!item.tmdbId){
+        const res=await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.originalTitle||item.title)}`);
+        if(!res.ok) throw new Error('search');
+        const data=await res.json();
+        const results=(data.results||[]).filter(h=>h.media_type==='movie'||h.media_type==='tv');
+        const hit=results.find(h=>(normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.originalTitle))&&(!item.year||String(h.release_date||h.first_air_date||'').startsWith(String(item.year))))
+          ||results.find(h=>normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.originalTitle))
+          ||results[0];
+        if(!hit) throw new Error('not-found');
+        item.tmdbId=hit.id; mediaType=hit.media_type;
+        if(!item.synopsis&&hit.overview) item.synopsis=hit.overview;
+        if(!item.poster&&hit.poster_path) item.poster=`https://image.tmdb.org/t/p/w500${hit.poster_path}`;
+        if(!item.genreIds&&hit.genre_ids) item.genreIds=hit.genre_ids;
+      }
+      const append=mediaType==='tv'?'aggregate_credits,videos,watch/providers':'credits,videos,watch/providers';
+      let res=await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=${append}`);
+      if(!res.ok&&item.type==='anime'){
+        mediaType=mediaType==='tv'?'movie':'tv';
+        const append2=mediaType==='tv'?'aggregate_credits,videos,watch/providers':'credits,videos,watch/providers';
+        res=await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=${append2}`);
+      }
+      if(!res.ok) throw new Error('detail');
+      const d=await res.json();
+      if(token!==detailToken||detailItem!==item) return;
+      // Enrichir la fiche locale sans toucher aux notes ni aux listes.
+      if(d.overview) item.synopsis=d.overview;
+      if(d.poster_path) item.poster=`https://image.tmdb.org/t/p/w500${d.poster_path}`;
+      if(d.genres) item.genreIds=d.genres.map(g=>g.id);
+      const rt=d.runtime||((d.episode_run_time||[])[0])||0;
+      if(rt) item.runtime=rt;
+      if(d.number_of_seasons) item.seasons=d.number_of_seasons;
+      if(d.vote_average&&!item.tmdbScore) item.tmdbScore=d.vote_average.toFixed(1);
+      const flat=(((d['watch/providers']||{}).results||{}).FR||{}).flatrate||[];
+      if(flat.length&&!item.platform){
+        const names=[...new Set(flat.map(x=>mapProviderName(x.provider_name)))];
+        item.platform=names.find(n=>state.platforms.includes(n))||names[0];
+        item.platformCheckedAt=new Date().toISOString();
+      }
+      const underlying=[...state.aiRecommendations,...state.smartRecommendations].find(r=>normalizeTitleKey(r.title)===normalizeTitleKey(item.title));
+      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platformCheckedAt:item.platformCheckedAt});
+      saveState();
+      let videos=((d.videos||{}).results||[]).filter(v=>v.site==='YouTube');
+      if(!videos.length){
+        try{
+          const vr=await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.tmdbId}/videos?api_key=${state.tmdbKey}&language=en-US`);
+          if(vr.ok){const vd=await vr.json();videos=(vd.results||[]).filter(v=>v.site==='YouTube');}
+        }catch(e){}
+      }
+      if(token!==detailToken||detailItem!==item) return;
+      const trailer=videos.filter(v=>v.type==='Trailer').sort((a,b)=>(b.official?1:0)-(a.official?1:0))[0]
+        ||videos.filter(v=>v.type==='Teaser').sort((a,b)=>(b.official?1:0)-(a.official?1:0))[0]
+        ||videos[0]||null;
+      const credits=d.aggregate_credits||d.credits||{};
+      const cast=(credits.cast||[]).map(c=>({
+        name:c.name||'',
+        role:c.character||((c.roles||[]).map(r=>r.character).filter(Boolean).join(' / '))||'',
+        photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''
+      })).filter(c=>c.name);
+      let creators=[];
+      if(mediaType==='tv') creators=(d.created_by||[]).map(c=>c.name).filter(Boolean);
+      else creators=((credits.crew||[]).filter(c=>c.job==='Director').map(c=>c.name));
+      renderDetail({trailer,cast,creators,isTv:mediaType==='tv'},'ready');
+    }catch(e){
+      if(token===detailToken&&detailItem===item) renderDetail(null,'error');
+    }
   }
   function setRecPlatform(v){activeRecPlatform=v;renderRecommendations();}
   function renderPlatformPills(allList){
@@ -1651,7 +1929,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const meta=[luxType(item),item.year].filter(Boolean).map(esc).join(' · ');
       return `
         <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
-          ${luxHero(item,platformBadge(real),item.tmdbScore?`TMDB ${esc(item.tmdbScore)}`:'',meta,`openAddFromCatalog(${item.originalIdx})`,true)}
+          ${luxHero(item,platformBadge(real),item.tmdbScore?`TMDB ${esc(item.tmdbScore)}`:'',meta,`openDetailFromCatalog(${item.originalIdx})`,true)}
           <div class="lux-body">
             ${genreLabel(item)?`<div class="lux-genre">${esc(genreLabel(item))}</div>`:''}
             ${synopsisHtml(item)}
@@ -1697,7 +1975,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const meta=[luxType(u),u.year].filter(Boolean).map(esc).join(' · ');
       return `
       <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
-        ${luxHero(u,platformBadge(u),'',meta,`rateFromUnseen(${idx})`,true)}
+        ${luxHero(u,platformBadge(u),'',meta,`openDetailFromUnseen(${idx})`,true)}
         <div class="lux-body">
           ${genreLabel(u)?`<div class="lux-genre">${esc(genreLabel(u))}</div>`:''}
           ${synopsisHtml(u)}
@@ -2095,7 +2373,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       ].filter(Boolean).join('');
       return `
       <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms${w.abandoned?';border-color:rgba(239,68,68,.35)':''}">
-        ${luxHero(w,platformBadge(w),`${esc(w.rating)}/10`,meta,`openEditWork(${w.id})`,true)}
+        ${luxHero(w,platformBadge(w),`${esc(w.rating)}/10`,meta,`openDetailFromWork(${w.id})`,true)}
         <div class="lux-body">
           ${genreLabel(w)?`<div class="lux-genre">${esc(genreLabel(w))}</div>`:''}
           ${w.synopsis?synopsisHtml(w):''}
@@ -2373,7 +2651,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const scores=[r.rtScore?`RT ${esc(r.rtScore)}`:'',r.scScore?`SensCritique ${esc(r.scScore)}`:'',r.tmdbScore?`TMDB ${esc(r.tmdbScore)}/10`:''].filter(Boolean);
       const qFr=encodeURIComponent(r.title),qOrig=encodeURIComponent(r.originalTitle||r.title);
       return `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
-        ${luxHero(r,platformBadge(r),`ADN ${esc(r.score||92)}`,meta,'',false)}
+        ${luxHero(r,platformBadge(r),`ADN ${esc(r.score||92)}`,meta,`openDetailFromRec(${recIdx})`,false)}
         <div class="lux-body">
           ${synopsisBlock(r)}
           ${whyHtml(r)}
