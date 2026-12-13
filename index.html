@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.13" />
+  <meta name="cineadn-version" content="2026-12-13.14" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -240,6 +240,14 @@
     .type-badge.movie{background:rgba(96,165,250,.13);border-color:rgba(96,165,250,.34);color:#bfdbfe}
     .type-badge.tv{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32);color:#a7f3d0}
     .type-badge.anime{background:rgba(244,114,182,.13);border-color:rgba(244,114,182,.36);color:#fbcfe8}
+    .aside-level-badge{display:inline-flex;align-items:center;gap:5px;margin:0 0 9px 6px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:850;letter-spacing:.02em;vertical-align:top}
+    .aside-level-badge.pepite{background:linear-gradient(135deg,rgba(232,192,122,.32),rgba(217,168,78,.16));border:1px solid rgba(232,192,122,.72);color:#ffe1a8;box-shadow:0 5px 16px rgba(217,168,78,.14)}
+    .aside-level-badge.idee{background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.34);color:#bfdbfe}
+    .aside-section{margin-top:22px}.aside-section:first-child{margin-top:6px}
+    .aside-section-head{display:flex;align-items:baseline;gap:9px;margin:0 2px 5px}.aside-section-head h3{font-size:19px;margin:0}.aside-section-head .aside-count{background:rgba(232,192,122,.16);border:1px solid rgba(232,192,122,.38);color:#f2c879;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:850}
+    .aside-section-sub{font-size:12.5px;color:var(--text-muted);line-height:1.45;margin:0 2px 12px}
+    .aside-empty{border:1px dashed rgba(255,255,255,.16);border-radius:16px;padding:16px;color:var(--text-muted);font-size:13px;line-height:1.5;background:rgba(255,255,255,.025)}
+    .lux-act.aside-toggle.pepite{border-color:rgba(232,192,122,.55);background:rgba(232,192,122,.13);color:#ffe1a8}
     .rec-synopsis,.cat-synopsis,.work-synopsis{font-size:13.5px;line-height:1.5;color:rgba(243,244,246,.84);display:block;overflow:visible}
     .syn-wrap .syn-full{display:block;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s ease,opacity .3s ease}
     .syn-wrap.expanded .syn-full{max-height:520px;opacity:1}
@@ -700,7 +708,16 @@
     </div>
 
     <div id="unseenView" style="display:none;">
-      <div class="section-sub">Œuvres mises de côté pour plus tard : elles sont transmises à Gemini/Muse pour évaluer si elles correspondent à ton profil.</div>
+      <div class="section-sub">Commence par tes <strong>⭐ Pépites</strong>, puis pioche dans les <strong>💡 Idées</strong>. Un tap sur « En pépite » ou « En idée » reclasse une œuvre immédiatement.</div>
+      <div class="filter-label">Plateforme</div>
+      <div class="filter-bar" id="unseenPlatformFilters" aria-label="Filtrer les œuvres de côté par plateforme"></div>
+      <div class="filter-label">Type d’œuvre</div>
+      <div class="filter-bar" id="unseenTypeFilters" aria-label="Filtrer les œuvres de côté par type">
+        <button class="pill active" id="funseen-all" onclick="filterUnseenType('all', this)">Tout (0)</button>
+        <button class="pill" id="funseen-movie" onclick="filterUnseenType('movie', this)">Films (0)</button>
+        <button class="pill" id="funseen-tv" onclick="filterUnseenType('tv', this)">Séries (0)</button>
+        <button class="pill" id="funseen-anime" onclick="filterUnseenType('anime', this)">Animés (0)</button>
+      </div>
       <div id="unseenList"></div>
     </div>
 
@@ -744,7 +761,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.13 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.14 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -867,7 +884,8 @@
     </div>
 
     <div style="display:flex; gap:8px; margin-top:8px;">
-      <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen()">De côté</button>
+      <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen()">🔖 De côté</button>
+      <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen('pepite')" title="Mettre de côté en pépite">⭐ Pépite</button>
       <button class="btn-primary" style="flex:2; margin-top:0;" onclick="saveWork()">Enregistrer ma note</button>
     </div>
   </div>
@@ -1002,6 +1020,8 @@
   let activeWorkFilter = 'all';
   let activeCatalogTypeFilter = 'all';
   let activeActorFilter = 'all';
+  let activeUnseenTypeFilter = 'all';
+  let activeUnseenPlatform = 'all';
 
   let catalogCategory = 'known';
   let catalogSeed = Math.floor(Math.random() * 100000);
@@ -1111,6 +1131,50 @@
     const label=t==='anime'?'Animé':t==='tv'?'Série':'Film';
     const icon=t==='anime'?'🌸':t==='tv'?'📺':'🎬';
     return `<span class="type-badge ${t}" aria-label="Type : ${label}">${icon} ${label}</span>`;
+  }
+  // De côté en deux niveaux : ⭐ Pépites d'abord, 💡 Idées ensuite.
+  // Les anciennes œuvres sans niveau deviennent des Idées (migration
+  // douce) ; Yoann promeut lui-même celles qui comptent vraiment.
+  function normalizeAsideLevelValue(v){
+    const k=String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+    return ['pepite','pepites','star','favorite','favourite','high','prioritaire'].includes(k)?'pepite':'idee';
+  }
+  function asideLevel(item){
+    if(!item||typeof item!=='object')return 'idee';
+    item.asideLevel=normalizeAsideLevelValue(item.asideLevel||item.level||item.asidePriority||item.priority);
+    return item.asideLevel;
+  }
+  function normalizeAsideLevels(list){
+    let changed=false;
+    (list||state.unseen||[]).forEach(u=>{
+      const before=u&&u.asideLevel;
+      const level=asideLevel(u);
+      if(before!==level)changed=true;
+    });
+    return changed;
+  }
+  function asideLevelLabel(item){return asideLevel(item)==='pepite'?'⭐ Pépite':'💡 Idée';}
+  function asideBadge(item){
+    const level=asideLevel(item);
+    return `<span class="aside-level-badge ${level}" aria-label="Niveau de côté : ${level==='pepite'?'Pépite':'Idée'}">${asideLevelLabel(item)}</span>`;
+  }
+  function addAsideItem(item,level){
+    if(!item||!item.title)return null;
+    const existing=(state.unseen||[]).find(u=>sameWork(u,item));
+    const finalLevel=level==='pepite'?'pepite':(existing?asideLevel(existing):'idee');
+    const saved={...(existing||{}),...item,asideLevel:finalLevel,
+      addedAt:(existing&&existing.addedAt)||item.addedAt||new Date().toISOString(),
+      asideUpdatedAt:new Date().toISOString()};
+    state.unseen=[saved,...(state.unseen||[]).filter(u=>!sameWork(u,item))];
+    return saved;
+  }
+  function toggleAsideLevel(idx){
+    const item=(state.unseen||[])[idx]; if(!item)return;
+    const snap=snapshotState();
+    const next=asideLevel(item)==='pepite'?'idee':'pepite';
+    item.asideLevel=next; item.asideUpdatedAt=new Date().toISOString();
+    saveState(); renderUnseen(); updateHeaderStats();
+    offerUndo(next==='pepite'?`⭐ « ${item.title} » est maintenant une pépite`:`💡 « ${item.title} » repasse en idée`,snap);
   }
   function isSnoozed(item){
     if(!item) return false;
@@ -1544,13 +1608,18 @@
     if(detailContext==='work') return `<div class="detail-actions">
       <button class="lux-act primary" onclick="detailAction('edit')">Éditer ma note</button>
       <button class="lux-act secondary" onclick="detailAction('delete')">Supprimer</button></div>`;
-    if(detailContext==='unseen') return `<div class="detail-actions">
+    if(detailContext==='unseen'){
+      const level=asideLevel(detailItem);
+      return `<div class="detail-actions">
       <button class="lux-act primary" onclick="detailAction('rate')">✓ Noter</button>
+      <button class="lux-act secondary aside-toggle ${level==='idee'?'pepite':''}" onclick="detailAction('toggleAsideLevel')">${level==='pepite'?'💡 En idée':'⭐ En pépite'}</button>
       <button class="lux-act icon" onclick="detailAction('snooze')" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
       <button class="lux-act icon" onclick="detailAction('remove')" title="Retirer de la liste" aria-label="Retirer de la liste">✕</button></div>`;
+    }
     return `<div class="detail-actions">
       <button class="lux-act primary" onclick="detailAction('rate')">✓ Noter</button>
       <button class="lux-act secondary" onclick="detailAction('later')">🔖 De côté</button>
+      <button class="lux-act icon" onclick="detailAction('laterPepite')" title="Mettre de côté en pépite" aria-label="Mettre de côté en pépite">⭐</button>
       <button class="lux-act icon" onclick="detailAction('snooze')" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
       <button class="lux-act icon" onclick="detailAction('never')" title="Jamais" aria-label="Jamais">✕</button></div>`;
   }
@@ -1565,6 +1634,11 @@
     } else if(action==='later'){
       if(ctx==='catalog') toggleUnseenFromCatalog(ref);
       else saveRecForLater(item.title);
+    } else if(action==='laterPepite'){
+      if(ctx==='catalog') toggleUnseenFromCatalog(ref,'pepite');
+      else saveRecForLater(item.title,'pepite');
+    } else if(action==='toggleAsideLevel'){
+      toggleAsideLevel(ref);
     } else if(action==='snooze'){
       openSnooze(item);
     } else if(action==='never'){
@@ -1596,6 +1670,7 @@
     scores.push(`<span class="gold"><button class="adn-btn" data-detail-adn onclick="showAdnForDetail()">ADN ${computeAdn(item).score}</button></span>`);
     if(detailContext==='work'&&item.rating) scores.push(`<span class="gold">Ta note ${esc(item.rating)}/10</span>`);
     scores.push(`<span>${platformBadge(item)}</span>`);
+    if(detailContext==='unseen') scores.push(asideBadge(item));
     if(item.rtScore) scores.push(`<span>RT ${esc(item.rtScore)}</span>`);
     if(item.scScore) scores.push(`<span>SensCritique ${esc(item.scScore)}</span>`);
     if(item.tmdbScore) scores.push(`<span>TMDB ${esc(item.tmdbScore)}/10</span>`);
@@ -1785,7 +1860,8 @@
   function updateHeaderStats() {
     const statsEl = document.getElementById('headerStats');
     if (statsEl) {
-      statsEl.textContent = `${state.works.length} notée${state.works.length > 1 ? 's' : ''} • ${state.unseen.length} de côté • ${state.actors.length} talent${state.actors.length > 1 ? 's' : ''}`;
+      const pepites=(state.unseen||[]).filter(u=>asideLevel(u)==='pepite').length;
+      statsEl.textContent = `${state.works.length} notée${state.works.length > 1 ? 's' : ''} • ${state.unseen.length} de côté${pepites?` (${pepites} ⭐)`:''} • ${state.actors.length} talent${state.actors.length > 1 ? 's' : ''}`;
     }
     const ratedEl = document.getElementById('countRated');
     if (ratedEl) ratedEl.textContent = state.works.length;
@@ -1893,7 +1969,7 @@
       `✕ ${w.title} (${w.rating}/10) | 👎 Déceptions: [${(w.negTags||[]).join(', ')}]${w.note ? ' | Avis: ' + w.note : ''}`
     );
 
-    const unseenList = state.unseen.map(u => u.title);
+    const unseenList = state.unseen.map(u => `${asideLevel(u)==='pepite'?'⭐ Pépite':'💡 Idée'} : ${u.title}`);
     const allSeen = state.works.map(w => w.title);
     const alreadyQueued = state.aiRecommendations.map(r => r.title);
 
@@ -2701,6 +2777,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             <div class="lux-actions">
               <button class="lux-act primary" onclick="openAddFromCatalog(${originalIdx})">✓ Noter</button>
               <button class="lux-act secondary" onclick="toggleUnseenFromCatalog(${originalIdx})">🔖 De côté</button>
+              <button class="lux-act icon" onclick="toggleUnseenFromCatalog(${originalIdx},'pepite')" title="Mettre de côté en pépite" aria-label="Mettre de côté en pépite">⭐</button>
               <button class="lux-act icon" onclick="openSnoozeFromCatalog(${originalIdx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
             </div>
           </div>
@@ -2745,44 +2822,90 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     selectWorkDraft(item);
   }
 
-  function toggleUnseenFromCatalog(idx) {
+  function toggleUnseenFromCatalog(idx,level) {
     const item = catalogItems[idx];
     if (!item) return;
     forgetNotSeen(item);
-    state.unseen = [
-      { ...item, addedAt: new Date().toISOString() },
-      ...state.unseen.filter(u => !sameWork(u,item))
-    ];
+    const saved=addAsideItem({...item},level);
     saveState();
     renderCatalogGrid(catalogSearchMode);
-    showToast(`🔖 "${item.title}" mis de côté !`);
+    renderUnseen();
+    showToast(asideLevel(saved)==='pepite'?`⭐ "${item.title}" mis de côté en pépite !`:`🔖 "${item.title}" mis de côté en idée !`);
   }
 
+  function filterUnseenType(type,btn){
+    activeUnseenTypeFilter=type;
+    if(btn&&btn.parentElement){
+      btn.parentElement.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderUnseen();
+  }
+  function setUnseenPlatform(v){activeUnseenPlatform=v;renderUnseen();}
+  function renderUnseenPlatformPills(all){
+    const box=document.getElementById('unseenPlatformFilters'); if(!box)return;
+    const preferred=['Netflix','Max (HBO)','Prime Video','Disney+','Canal+','Arte.tv','Cinéma'];
+    const present=[...new Set((all||[]).flatMap(u=>itemPlatformNames(u)))];
+    const ordered=[...preferred.filter(x=>present.includes(x)),...present.filter(x=>!preferred.includes(x))];
+    if(activeUnseenPlatform!=='all'&&!ordered.includes(activeUnseenPlatform))activeUnseenPlatform='all';
+    const label=x=>x==='Max (HBO)'?'Max':x;
+    const count=x=>x==='all'?all.length:all.filter(u=>itemPlatformNames(u).includes(x)).length;
+    box.innerHTML=[['all','Toutes'],...ordered.map(x=>[x,label(x)])].map(([value,name])=>
+      `<button class="pill ${activeUnseenPlatform===value?'active':''}" onclick="setUnseenPlatform('${String(value).replace(/'/g,"\'")}')">${esc(name)} (${count(value)})</button>`
+    ).join('');
+  }
   function renderUnseen() {
     const list = document.getElementById('unseenList');
     if (!list) return;
-    if (!state.unseen.length) {
-      list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">Aucune œuvre mise de côté.</div>`;
-      return;
-    }
-    list.innerHTML = state.unseen.map((u, idx) => {
+    normalizeAsideLevels();
+    const all=(state.unseen||[]).map((u,idx)=>({u,idx,level:asideLevel(u),score:computeAdn(u).score}));
+    const counts={all:all.length,movie:0,tv:0,anime:0};
+    all.forEach(({u})=>{const t=normalizeItemType(u).type;if(counts[t]!==undefined)counts[t]++;});
+    const labels={all:'Tout',movie:'Films',tv:'Séries',anime:'Animés'};
+    Object.keys(counts).forEach(k=>{
+      const el=document.getElementById('funseen-'+k);
+      if(el){el.textContent=`${labels[k]} (${counts[k]})`;el.classList.toggle('active',activeUnseenTypeFilter===k);}
+    });
+    renderUnseenPlatformPills(state.unseen||[]);
+    updateHeaderStats();
+    let filtered=all;
+    if(activeUnseenTypeFilter!=='all')filtered=filtered.filter(({u})=>normalizeItemType(u).type===activeUnseenTypeFilter);
+    if(activeUnseenPlatform!=='all')filtered=filtered.filter(({u})=>itemPlatformNames(u).includes(activeUnseenPlatform));
+    const byScore=(a,b)=>b.score-a.score||String(b.u.addedAt||'').localeCompare(String(a.u.addedAt||''));
+    const pepites=filtered.filter(x=>x.level==='pepite').sort(byScore);
+    const idees=filtered.filter(x=>x.level==='idee').sort(byScore);
+    const cardHtml=({u,idx,level,score},pos)=>{
       const meta=[luxType(u),u.year].filter(Boolean).map(esc).join(' · ');
       return `
-      <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
-        ${luxHero(u,platformBadge(u),'',meta,`openDetailFromUnseen(${idx})`,true)}
+      <article class="lux-card" style="animation-delay:${Math.min(pos,8)*45}ms">
+        ${luxHero(u,platformBadge(u),`ADN ${score}`,meta,`openDetailFromUnseen(${idx})`,true)}
         <div class="lux-body">
-          ${typeBadge(u)}
+          ${typeBadge(u)}${asideBadge(u)}
           ${genreLabel(u)?`<div class="lux-genre">${esc(genreLabel(u))}</div>`:''}
           ${synopsisHtml(u)}
           <div class="lux-actions">
             <button class="lux-act primary" onclick="rateFromUnseen(${idx})">✓ Noter</button>
+            <button class="lux-act secondary aside-toggle ${level==='idee'?'pepite':''}" onclick="toggleAsideLevel(${idx})">${level==='pepite'?'💡 En idée':'⭐ En pépite'}</button>
             <button class="lux-act icon" onclick="openSnoozeFromUnseen(${idx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
             <button class="lux-act icon" onclick="removeUnseen(${idx})" title="Retirer de la liste" aria-label="Retirer de la liste">✕</button>
           </div>
         </div>
       </article>`;
-    }).join('');
+    };
+    const sectionHtml=(title,count,sub,items,empty)=>`
+      <section class="aside-section" aria-label="${esc(title)}">
+        <div class="aside-section-head"><h3>${title}</h3><span class="aside-count">${count}</span></div>
+        <p class="aside-section-sub">${sub}</p>
+        ${items.length?items.map(cardHtml).join(''):`<div class="aside-empty">${empty}</div>`}
+      </section>`;
+    const filterNote=(activeUnseenTypeFilter!=='all'||activeUnseenPlatform!=='all')?' avec les filtres actifs':'';
+    list.innerHTML=
+      sectionHtml('⭐ Pépites',pepites.length,'À regarder en premier quand tu cherches une nouvelle œuvre, triées par score ADN.',pepites,
+        all.some(x=>x.level==='pepite')?`Aucune pépite${filterNote}. Élargis les filtres pour les retrouver.`:'Aucune pépite pour l’instant. Promeus une idée avec « ⭐ En pépite », ou mets directement une proposition de côté avec le bouton ⭐.')
+      +sectionHtml('💡 Idées',idees.length,'Le reste de ta réserve, trié par score ADN. Promeus les meilleures en pépites.',idees,
+        all.some(x=>x.level==='idee')?`Aucune idée${filterNote}. Élargis les filtres pour les retrouver.`:'Aucune idée de côté. Le bouton « 🔖 De côté » des propositions les rangera ici.');
     enrichList(state.unseen, ()=>{saveState();renderUnseen();});
+    ensurePlatforms(state.unseen||[], changed=>{if(changed){saveState();renderUnseen();}});
   }
 
   function rateFromUnseen(idx) {
@@ -3060,7 +3183,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     document.getElementById('addModal').classList.remove('open');
   }
 
-  function markCurrentDraftAsUnseen() {
+  function markCurrentDraftAsUnseen(level) {
     const rawTitle = document.getElementById('workSearchInput').value.trim();
     if (!rawTitle) { showToast("Indique un titre !"); return; }
     const obj = currentWorkDraft || {
@@ -3069,11 +3192,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       type: document.getElementById('workTypeSelect').value,
       poster: ""
     };
-    state.unseen = [obj, ...state.unseen.filter(u => !sameWork(u,obj))];
+    const saved=addAsideItem({...obj},level);
     saveState();
     closeAddModal();
     renderCatalogGrid(catalogSearchMode);
-    showToast(`🔖 "${obj.title}" mis de côté !`);
+    renderUnseen();
+    showToast(asideLevel(saved)==='pepite'?`⭐ "${obj.title}" mis de côté en pépite !`:`🔖 "${obj.title}" mis de côté en idée !`);
   }
 
   async function saveWork() {
@@ -3523,28 +3647,38 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
   }
 
-  function saveRecForLater(title) {
+  function saveRecForLater(title,level) {
     const rec = getCombinedRecommendations().find(r => sameWork(r,{title}))
       || [...(state.aiRecommendations||[]),...(state.smartRecommendations||[])].find(r => sameWork(r,{title}));
+    let savedAside=null;
     if (rec) {
       forgetNotSeen(rec);
-      state.unseen = [
-        {
+      savedAside=addAsideItem({
           tmdbId: rec.tmdbId || null,
           title: rec.title,
           originalTitle: rec.originalTitle || rec.title,
           year: rec.year || "",
           type: rec.type || "movie",
+          mediaType: rec.mediaType || "",
+          originalLanguage: rec.originalLanguage || "",
+          originCountry: rec.originCountry || [],
           poster: rec.poster || "",
           synopsis: rec.synopsis || rec.overview || "",
           platform: rec.platform || null,
           platforms: Array.isArray(rec.platforms) ? rec.platforms : undefined,
           platformCheckedAt: rec.platformCheckedAt || null,
           genreIds: rec.genreIds || [],
-          addedAt: new Date().toISOString()
-        },
-        ...state.unseen.filter(u => !sameWork(u,rec))
-      ];
+          keywords: rec.keywords || [],
+          actors: rec.actors || [],
+          creators: rec.creators || [],
+          creatorsDetailed: rec.creatorsDetailed || [],
+          runtime: rec.runtime || 0,
+          tmdbScore: rec.tmdbScore || null,
+          rtScore: rec.rtScore || null,
+          scScore: rec.scScore || null,
+          matchPoints: rec.matchPoints || [],
+          reason: rec.reason || ""
+        },level);
     }
     if(rec){
       state.aiRecommendations = state.aiRecommendations.filter(r => !sameWork(r,rec));
@@ -3554,7 +3688,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderRecommendations();
     renderUnseen();
     renderCatalogGrid(catalogSearchMode);
-    showToast(`🔖 "${title}" mis de côté pour plus tard !`);
+    showToast(savedAside&&asideLevel(savedAside)==='pepite'?`⭐ "${title}" mis de côté en pépite !`:`🔖 "${title}" mis de côté en idée !`);
     if (getCombinedRecommendations().length < 4) {
       refreshSmartRecs(false);
     }
@@ -3682,6 +3816,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           <div class="lux-actions">
             <button class="lux-act primary" onclick="openAddModal('${safeTitle}')">✓ Noter</button>
             <button class="lux-act secondary" onclick="saveRecForLater('${safeTitle}')">🔖 De côté</button>
+            <button class="lux-act icon" onclick="saveRecForLater('${safeTitle}','pepite')" title="Mettre de côté en pépite" aria-label="Mettre de côté en pépite">⭐</button>
             <button class="lux-act icon" onclick="openSnoozeFromRec(${recIdx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
             <button class="lux-act icon" onclick="dismissRec('${safeTitle}')" title="Jamais" aria-label="Jamais">✕</button>
           </div>
@@ -3826,6 +3961,15 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const mergeBy=(cur,inc,kf)=>{const m=new Map();(cur||[]).forEach(x=>m.set(kf(x),x));(inc||[]).forEach(x=>{const k=kf(x);if(!m.has(k))m.set(k,x);else{const a=m.get(k);if(new Date(x.addedAt||0)>new Date(a.addedAt||0))m.set(k,{...a,...x});}});return [...m.values()];};
       state.works=mergeBy(state.works,incoming.works,w=>normalizeTitleKey(w.title));
       state.unseen=mergeBy(state.unseen,incoming.unseen,u=>normalizeTitleKey(u.title));
+      // Niveau de côté : une pépite importée ne doit pas être perdue par
+      // la fusion ; une démotion explicite plus récente est respectée.
+      (incoming.unseen||[]).forEach(inc=>{
+        const merged=(state.unseen||[]).find(u=>sameWork(u,inc)); if(!merged)return;
+        const incLevel=normalizeAsideLevelValue(inc.asideLevel||inc.level||inc.asidePriority||inc.priority);
+        const incAt=new Date(inc.asideUpdatedAt||0).getTime(), curAt=new Date(merged.asideUpdatedAt||0).getTime();
+        if(incLevel==='pepite'||incAt>curAt){merged.asideLevel=incLevel;if(inc.asideUpdatedAt)merged.asideUpdatedAt=inc.asideUpdatedAt;}
+      });
+      normalizeAsideLevels();
       state.aiRecommendations=mergeBy(state.aiRecommendations,incoming.aiRecommendations,r=>normalizeTitleKey(r.title));
       state.smartRecommendations=mergeBy(state.smartRecommendations,incoming.smartRecommendations,r=>normalizeTitleKey(r.title));
       state.actors=mergeBy(state.actors,incoming.actors,a=>normalizeTitleKey(a.name));
@@ -4205,17 +4349,22 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function setTonight(k,v,btn){tonightPrefs[k]=v;btn.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderTonight();}
   function renderTonight(){
     const box=document.getElementById('tonightResults'); if(!box)return;
-    let list=getCombinedRecommendations().filter(r=>platformAccess(r)==='accessible');
+    // Reprise de côté : les Pépites passent avant les Idées et avant les
+    // propositions actives à score comparable, via un bonus de classement
+    // Ce soir uniquement (le score ADN affiché ne change pas).
+    const aside=(state.unseen||[]).map((u,idx)=>({...u,_adj:computeAdn(u).score,_asideIdx:idx,_asideLevel:asideLevel(u)}))
+      .filter(r=>platformAccess(r)==='accessible'&&!isSnoozed(r)&&!(state.works||[]).some(w=>sameWork(w,r)));
+    let list=[...aside,...getCombinedRecommendations().filter(r=>platformAccess(r)==='accessible')];
     if(tonightPrefs.format!=='any')list=list.filter(r=>r.type===tonightPrefs.format);
     if(tonightPrefs.time==='short')list=list.filter(r=>!Number(r.runtime)||Number(r.runtime)<=100);
     if(tonightPrefs.time==='episodes')list=list.filter(r=>r.type!=='movie');
     const moodRe={angoisse:/angoisse|horreur|surnaturel|thriller|suspense/,emotion:/deuil|famille|drame|émotion|emotion|triste/,beau:/magie|musique|animation|animaux|nature|conte|beau/,addictif:/addictif|thriller|suspense|saga|mystère|mystere/,leger:/humour|comédie|comedie|doux|feel-good|animation/}[tonightPrefs.mood];
-    const scored=list.map(r=>({r,s:r._adj+(moodRe&&moodRe.test(adnText(r))?6:0)})).sort((a,b)=>b.s-a.s);
+    const scored=list.map(r=>({r,s:r._adj+(moodRe&&moodRe.test(adnText(r))?6:0)+(r._asideLevel==='pepite'?32:r._asideLevel==='idee'?8:0)})).sort((a,b)=>b.s-a.s);
     const picked=[],usedPlat=new Set(),usedType=new Set();
     for(const x of scored){ if(picked.length>=3)break; const plat=platformBadge(x.r); if(picked.length&&usedPlat.has(plat)&&usedType.has(x.r.type)&&scored.length>6)continue; picked.push(x.r);usedPlat.add(plat);usedType.add(x.r.type); }
     for(const x of scored){if(picked.length>=3)break;if(!picked.includes(x.r))picked.push(x.r);}
     window._tonightRecs=picked;
-    box.innerHTML=picked.length?picked.map((r,i)=>`<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="openDetail(window._tonightRecs[${i}],'rec',0)">`:''}<div style="flex:1"><b>${i===0?'⭐ Premier choix · ':''}${esc(r.title)} · ADN ${r._adj}</b><small>${esc(platformBadge(r))} · ${esc(luxType(r))}${r.year?' · '+esc(r.year):''}<br>${esc((r.synopsis||'').slice(0,130))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a> <button class="pill" onclick="openDetail(window._tonightRecs[${i}],'rec',0)">Fiche</button></div></div>`).join('')
+    box.innerHTML=picked.length?picked.map((r,i)=>{const asideLabel=r._asideLevel==='pepite'?'⭐ Pépite de côté · ':r._asideLevel==='idee'?'💡 Idée de côté · ':'';const detailCall=r._asideLevel?`openDetailFromUnseen(${r._asideIdx})`:`openDetail(window._tonightRecs[${i}],'rec',0)`;return `<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="${detailCall}">`:''}<div style="flex:1"><b>${i===0?'⭐ Premier choix · ':''}${asideLabel}${esc(r.title)} · ADN ${r._adj}</b><small>${esc(platformBadge(r))} · ${esc(luxType(r))}${r.year?' · '+esc(r.year):''}<br>${esc((r.synopsis||'').slice(0,130))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a> <button class="pill" onclick="${detailCall}">Fiche</button></div></div>`;}).join('')
       :'<div class="section-sub">Aucun choix accessible avec ces critères. Élargis le temps ou le format, ou regarde la liste complète ci-dessous.</div>';
   }
   // Refus
@@ -4418,9 +4567,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(!item||expressRating!==null)return;
     normalizeItemType(item);
     const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
-    const saved={...item,originalTitle:item.originalTitle||item.title,addedAt:new Date().toISOString()};
     forgetNotSeen(item);
-    state.unseen=[saved,...(state.unseen||[]).filter(u=>!keys.includes(normalizeTitleKey(u.title))&&!keys.includes(normalizeTitleKey(u.originalTitle)))];
+    const saved=addAsideItem({...item,originalTitle:item.originalTitle||item.title});
     state.aiRecommendations=(state.aiRecommendations||[]).filter(r=>!keys.includes(normalizeTitleKey(r.title))&&!keys.includes(normalizeTitleKey(r.originalTitle)));
     state.smartRecommendations=(state.smartRecommendations||[]).filter(r=>!keys.includes(normalizeTitleKey(r.title))&&!keys.includes(normalizeTitleKey(r.originalTitle)));
     saveState();
@@ -4429,7 +4577,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderRecommendations();
     // Retirer aussi un éventuel doublon plus loin dans la file express.
     expressQueue=expressQueue.filter((it,i)=>i<=expressIdx||(!keys.includes(normalizeTitleKey(it.title))&&!keys.includes(normalizeTitleKey(it.originalTitle))));
-    showToast(`🔖 « ${item.title} » mis de côté !`);
+    showToast(`🔖 « ${item.title} » mis de côté en idée !`);
     expressIdx++;renderExpress();
   }
   function snoozeExpressTitle(){const item=expressQueue[expressIdx];closeExpressRating();if(item)openSnooze(item);}
@@ -4438,7 +4586,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.13';
+  const APP_VERSION='2026-12-13.14';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
@@ -4474,7 +4622,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const pruned=pruneHandledRecommendations();
       const notSeenMigrated=migrateNotSeenTitles();
       const seriesMigrated=migrateRatedSeriesAllCaughtUp();
-      if((state.excludedTitles||[]).length!==beforeExcluded||pruned>0||notSeenMigrated||seriesMigrated)saveState();
+      const asideMigrated=normalizeAsideLevels();
+      if((state.excludedTitles||[]).length!==beforeExcluded||pruned>0||notSeenMigrated||seriesMigrated||asideMigrated)saveState();
       if(seriesMigrated)setTimeout(()=>showToast('📺 Tes séries notées sont passées en tout vu, alertes nettoyées.'),900);
     }catch(e){}
     try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
