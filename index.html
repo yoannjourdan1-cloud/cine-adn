@@ -235,6 +235,10 @@
     .lux-meta{margin-top:4px;font-size:12.5px;color:rgba(255,255,255,.84);font-weight:550}
     .lux-body{padding:14px 15px 15px}
     .lux-genre{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+    .type-badge{display:inline-flex;align-items:center;gap:5px;margin:0 0 9px;padding:5px 10px;border-radius:999px;background:rgba(232,192,122,.14);border:1px solid rgba(232,192,122,.34);color:#f2c879;font-size:11.5px;font-weight:800;letter-spacing:.02em}
+    .type-badge.movie{background:rgba(96,165,250,.13);border-color:rgba(96,165,250,.34);color:#bfdbfe}
+    .type-badge.tv{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32);color:#a7f3d0}
+    .type-badge.anime{background:rgba(244,114,182,.13);border-color:rgba(244,114,182,.36);color:#fbcfe8}
     .rec-synopsis,.cat-synopsis,.work-synopsis{font-size:13.5px;line-height:1.5;color:rgba(243,244,246,.84);display:block;overflow:visible}
     .syn-wrap .syn-full{display:block;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s ease,opacity .3s ease}
     .syn-wrap.expanded .syn-full{max-height:520px;opacity:1}
@@ -620,12 +624,20 @@
       <div class="search-box" style="margin-bottom:10px;">
         <input type="search" id="quickCatalogSearch" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Rechercher un titre à noter ou mettre de côté..." oninput="searchCatalogDirect(this.value)" />
       </div>
+      <div class="filter-label">Source des titres</div>
       <div class="filter-bar">
         <button class="pill" onclick="shuffleCatalog()">Mélanger</button>
         <button class="pill active" onclick="loadCatalogCategory('trending', this)">Tendances du moment</button>
         <button class="pill" onclick="loadCatalogCategory('top_tv', this)">Séries les mieux notées</button>
         <button class="pill" onclick="loadCatalogCategory('top_movie', this)">Films les mieux notés</button>
-        <button class="pill" onclick="loadCatalogCategory('anime', this)">Animés</button>
+        <button class="pill" onclick="loadCatalogCategory('anime', this)">Animés japonais</button>
+      </div>
+      <div class="filter-label">Type d’œuvre</div>
+      <div class="filter-bar" id="catalogTypeFilters" aria-label="Filtrer les titres à noter par type">
+        <button class="pill active" id="fcat-all" onclick="filterCatalogType('all', this)">Tout (0)</button>
+        <button class="pill" id="fcat-movie" onclick="filterCatalogType('movie', this)">Films (0)</button>
+        <button class="pill" id="fcat-tv" onclick="filterCatalogType('tv', this)">Séries (0)</button>
+        <button class="pill" id="fcat-anime" onclick="filterCatalogType('anime', this)">Animés (0)</button>
       </div>
       <div class="platform-scope">
         <div class="platform-scope-text">
@@ -640,12 +652,12 @@
 
     <div id="myWorksView" style="display:none;">
       <div class="filter-bar">
-        <button class="pill active" onclick="filterWorks('all', this)">Toutes</button>
-        <button class="pill" onclick="filterWorks('top', this)">Coups de cœur (8-10)</button>
-        <button class="pill" onclick="filterWorks('dropped', this)">Abandonnées</button>
-        <button class="pill" onclick="filterWorks('movie', this)">Films</button>
-        <button class="pill" onclick="filterWorks('tv', this)">Séries</button>
-        <button class="pill" onclick="filterWorks('anime', this)">Animés</button>
+        <button class="pill active" id="fwork-all" onclick="filterWorks('all', this)">Toutes (0)</button>
+        <button class="pill" id="fwork-top" onclick="filterWorks('top', this)">Coups de cœur (0)</button>
+        <button class="pill" id="fwork-dropped" onclick="filterWorks('dropped', this)">Abandonnées (0)</button>
+        <button class="pill" id="fwork-movie" onclick="filterWorks('movie', this)">Films (0)</button>
+        <button class="pill" id="fwork-tv" onclick="filterWorks('tv', this)">Séries (0)</button>
+        <button class="pill" id="fwork-anime" onclick="filterWorks('anime', this)">Animés (0)</button>
       </div>
       <div id="worksList"></div>
     </div>
@@ -927,7 +939,7 @@
   }
 
   let state = loadSafeState();
-  try{ state.dismissed=(state.dismissed||[]).filter(t=>normalizeTitleKey(t)!=='arcane');
+  try{ normalizeStateTypes(); state.dismissed=(state.dismissed||[]).filter(t=>normalizeTitleKey(t)!=='arcane');
     (state.works||[]).forEach(w=>{if(normalizeTitleKey(w.title)==='arcane'){w.negTags=(w.negTags||[]).filter(t=>!/visuel|arcane|style/i.test(t));w.posTags=[...new Set([...(w.posTags||[]),'Musique / BO','Claque visuelle'])];w.rewatchCount=Math.max(3,w.rewatchCount||0);}});
     Object.values(state.actorRatings||{}).forEach(r=>{if(r&&r.name&&!state.actors.some(a=>a.name.toLowerCase()===r.name.toLowerCase()))state.actors.push({id:r.id||('name-'+normalizeTitleKey(r.name)),name:r.name,photo:r.photo||'',hearts:r.rating>=5?3:r.rating>=4?2:r.rating>=3?1:0});});
   }catch(e){}
@@ -946,6 +958,7 @@
   let activeRecDuration = 'all';
   let activeRecSort = 'relevance';
   let activeWorkFilter = 'all';
+  let activeCatalogTypeFilter = 'all';
   let activeActorFilter = 'all';
 
   let catalogCategory = 'trending';
@@ -969,7 +982,93 @@
   const GENRE_NAMES = {28:'Action',12:'Aventure',16:'Animation',35:'Comédie',80:'Crime',99:'Documentaire',18:'Drame',10751:'Famille',14:'Fantastique',36:'Histoire',27:'Horreur',10402:'Musique',9648:'Mystère',10749:'Romance',878:'Science-fiction',10770:'Téléfilm',53:'Thriller',10752:'Guerre',37:'Western',10759:'Action & aventure',10762:'Jeunesse',10763:'Actualités',10764:'Téléréalité',10765:'SF & fantastique',10766:'Soap',10767:'Talk-show',10768:'Guerre & politique'};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function shuffleArray(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
-  function genreLabel(item){return (item.genreIds||item.genre_ids||[]).map(id=>GENRE_NAMES[id]).filter(Boolean).slice(0,3).join(' · ');}
+  function genreLabel(item){return itemGenreIds(item).map(id=>GENRE_NAMES[id]).filter(Boolean).slice(0,3).join(' · ');}
+  // Classification unique CinéADN.
+  // - mediaType = format TMDB réel (movie ou tv), indispensable pour les appels API.
+  // - type = catégorie affichée/filtrée (movie, tv ou anime).
+  // Un film d'animation Pixar/Disney reste donc un Film ; une animation
+  // japonaise (film ou série) est un Animé. Un titre explicitement classé
+  // Animé par Yoann ou par un lot reste Animé, sauf preuve TMDB qu'il s'agit
+  // d'un film d'animation non japonais.
+  function itemGenreIds(item){
+    if(!item) return [];
+    const raw=item.genreIds||item.genre_ids||item.genres||[];
+    return (Array.isArray(raw)?raw:[]).map(g=>typeof g==='object'&&g!==null?Number(g.id):Number(g)).filter(Number.isFinite);
+  }
+  function itemOriginCountries(item){
+    if(!item) return [];
+    const raw=[...(Array.isArray(item.originCountry)?item.originCountry:[]),...(Array.isArray(item.origin_country)?item.origin_country:[]),item.originCountryCode,item.origin_country_code];
+    const prod=Array.isArray(item.productionCountries)?item.productionCountries:(Array.isArray(item.production_countries)?item.production_countries:[]);
+    prod.forEach(c=>raw.push(typeof c==='object'&&c!==null?(c.iso_3166_1||c.code):c));
+    return [...new Set(raw.filter(Boolean).map(c=>String(c).toUpperCase()))];
+  }
+  function isJapaneseAnimation(item){
+    if(!item) return false;
+    const animated=itemGenreIds(item).includes(16)||item.isAnimation===true;
+    const lang=String(item.originalLanguage||item.original_language||'').toLowerCase();
+    return animated&&(lang==='ja'||itemOriginCountries(item).includes('JP'));
+  }
+  function itemMediaType(item,fallback){
+    if(!item) return fallback==='tv'?'tv':'movie';
+    const raw=String(item.mediaType||item.media_type||fallback||'').toLowerCase();
+    if(raw==='movie'||raw==='tv') return raw;
+    if(item.type==='movie') return 'movie';
+    if(item.type==='tv') return 'tv';
+    if(Number(item.seasons)>0||(Array.isArray(item.watchedSeasons)&&item.watchedSeasons.length)) return 'tv';
+    return '';
+  }
+  function classifyWorkType(item,fallbackMediaType){
+    if(!item) return 'movie';
+    const explicit=String(item.type||'').toLowerCase();
+    const media=itemMediaType(item,fallbackMediaType);
+    const animated=itemGenreIds(item).includes(16)||item.isAnimation===true;
+    const lang=String(item.originalLanguage||item.original_language||'').toLowerCase();
+    const countries=itemOriginCountries(item);
+    if(isJapaneseAnimation(item)) return 'anime';
+    if(explicit==='anime'){
+      // Corrige les anciens lots/imports : un film d'animation non japonais
+      // prouvé par TMDB (Pixar, Disney, etc.) retourne dans Films.
+      if(animated&&media==='movie'&&(lang||countries.length)&&lang!=='ja'&&!countries.includes('JP')) return 'movie';
+      return 'anime';
+    }
+    if(explicit==='movie'||explicit==='tv') return explicit;
+    if(media==='movie'||media==='tv') return media;
+    return 'movie';
+  }
+  function normalizeItemType(item,fallbackMediaType){
+    if(!item||typeof item!=='object') return item;
+    const media=itemMediaType(item,fallbackMediaType);
+    if(media) item.mediaType=media;
+    const ids=itemGenreIds(item);
+    if(ids.length) item.genreIds=ids;
+    if(!item.originalLanguage&&item.original_language) item.originalLanguage=item.original_language;
+    const countries=itemOriginCountries(item);
+    if(countries.length) item.originCountry=countries;
+    item.type=classifyWorkType(item,media);
+    return item;
+  }
+  function normalizeStateTypes(){
+    ['works','unseen','aiRecommendations','smartRecommendations'].forEach(k=>{
+      (state[k]||[]).forEach(item=>normalizeItemType(item));
+    });
+  }
+  function applyTmdbTypeData(item,hit,fallbackMediaType){
+    if(!item||!hit) return item;
+    item.mediaType=hit.media_type||itemMediaType(item,fallbackMediaType)||item.mediaType;
+    if(hit.genre_ids) item.genreIds=hit.genre_ids;
+    if(hit.genres) item.genreIds=hit.genres.map(g=>g.id);
+    if(hit.original_language) item.originalLanguage=hit.original_language;
+    const countries=itemOriginCountries(hit);
+    if(countries.length) item.originCountry=countries;
+    item.typeVerifiedAt=new Date().toISOString();
+    return normalizeItemType(item,item.mediaType);
+  }
+  function typeBadge(item){
+    const t=normalizeItemType(item).type;
+    const label=t==='anime'?'Animé':t==='tv'?'Série':'Film';
+    const icon=t==='anime'?'🌸':t==='tv'?'📺':'🎬';
+    return `<span class="type-badge ${t}" aria-label="Type : ${label}">${icon} ${label}</span>`;
+  }
   function isSnoozed(item){
     if(!item) return false;
     const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
@@ -1010,7 +1109,7 @@
     return [...new Set(names)];
   }
   function platformCheckKey(item){
-    return item&&item.tmdbId?`${item.type==='movie'?'movie':'tv'}:${item.tmdbId}`:'';
+    return item&&item.tmdbId?`${itemMediaType(item)||(item.type==='movie'?'movie':'tv')}:${item.tmdbId}`:'';
   }
   function platformAccess(item){
     const names=itemPlatformNames(item);
@@ -1050,7 +1149,7 @@
       let changed=false;
       await Promise.all(batch.map(async item=>{
         try{
-          const ep=item.type==='movie'?'movie':'tv';
+          const ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
           const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}/watch/providers?api_key=${state.tmdbKey}`);
           if(!res.ok) throw new Error('providers');
           const d=await res.json();
@@ -1104,7 +1203,7 @@
       <div class="lux-hero-text"><div class="lux-title">${esc(item.title||'')}</div>${meta?`<div class="lux-meta">${meta}</div>`:''}</div>
     </div>`;
   }
-  function luxType(item){return item.type==='anime'?'Animé':item.type==='tv'?'Série':'Film';}
+  function luxType(item){const t=normalizeItemType(item).type;return t==='anime'?'Animé':t==='tv'?'Série':'Film';}
   function synopsisHtml(item,cls){ return synopsisBlock(item); }
   function openSnooze(item){
     if(!item) return;
@@ -1145,20 +1244,24 @@
         const res=await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
         const data=await res.json();
         const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
-        if(hit){item.tmdbId=hit.id;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.genreIds&&hit.genre_ids){item.genreIds=hit.genre_ids;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
+        if(hit){item.tmdbId=hit.id;applyTmdbTypeData(item,hit);changed=true;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
       }
-      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords)){
-        const ep=item.type==='movie'?'movie':'tv';
-        const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords`);
-        const d=await res.json();
+      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt)){
+        let ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
+        let res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords`);
+        if(!res.ok&&item.type==='anime'){
+          ep=ep==='tv'?'movie':'tv';
+          res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords`);
+        }
+        const d=res.ok?await res.json():{};
+        if(res.ok){applyTmdbTypeData(item,{...d,media_type:ep});changed=true;}
         if(d.overview&&!item.synopsis){item.synopsis=d.overview;changed=true;}
-        if(d.genres&&!item.genreIds){item.genreIds=d.genres.map(g=>g.id);changed=true;}
         const rt=d.runtime||((d.episode_run_time||[])[0])||0;
         if(item.runtime!==rt){item.runtime=rt;changed=true;}
         if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;} const kws=((d.keywords||{}).keywords||(d.keywords||{}).results||[]).map(k=>k.name).filter(Boolean); if(kws.length&&!item.keywords){item.keywords=kws;changed=true;}
       }
       if(needsPlatformCheck(item)){
-        const ep=item.type==='movie'?'movie':'tv';
+        const ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
         const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}/watch/providers?api_key=${state.tmdbKey}`);
         if(res.ok){
           const d=await res.json();
@@ -1173,7 +1276,7 @@
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -1517,7 +1620,7 @@
   async function loadDetailData(item,token){
     try{
       if(!state.tmdbKey) throw new Error('no-key');
-      let mediaType=item.media_type||(item.type==='movie'?'movie':'tv');
+      let mediaType=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
       if(!item.tmdbId){
         const res=await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.originalTitle||item.title)}`);
         if(!res.ok) throw new Error('search');
@@ -1527,7 +1630,7 @@
           ||results.find(h=>normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.originalTitle))
           ||results[0];
         if(!hit) throw new Error('not-found');
-        item.tmdbId=hit.id; mediaType=hit.media_type;
+        item.tmdbId=hit.id; mediaType=hit.media_type; applyTmdbTypeData(item,hit);
         if(!item.synopsis&&hit.overview) item.synopsis=hit.overview;
         if(!item.poster&&hit.poster_path) item.poster=`https://image.tmdb.org/t/p/w500${hit.poster_path}`;
         if(!item.genreIds&&hit.genre_ids) item.genreIds=hit.genre_ids;
@@ -1545,7 +1648,7 @@
       // Enrichir la fiche locale sans toucher aux notes ni aux listes.
       if(d.overview) item.synopsis=d.overview;
       if(d.poster_path) item.poster=`https://image.tmdb.org/t/p/w500${d.poster_path}`;
-      if(d.genres) item.genreIds=d.genres.map(g=>g.id);
+      applyTmdbTypeData(item,{...d,media_type:mediaType});
       const rt=d.runtime||((d.episode_run_time||[])[0])||0;
       if(rt) item.runtime=rt;
       if(d.number_of_seasons) item.seasons=d.number_of_seasons;
@@ -1554,7 +1657,7 @@
       applyProviderNames(item,flat.map(x=>x.provider_name));
       if(item.tmdbId) platformCheckAttempted.add(platformCheckKey(item));
       const underlying=[...state.aiRecommendations,...state.smartRecommendations].find(r=>normalizeTitleKey(r.title)===normalizeTitleKey(item.title));
-      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platforms:item.platforms,platformCheckedAt:item.platformCheckedAt});
+      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,type:item.type,mediaType:item.mediaType,originalLanguage:item.originalLanguage,originCountry:item.originCountry,typeVerifiedAt:item.typeVerifiedAt,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platforms:item.platforms,platformCheckedAt:item.platformCheckedAt});
       saveState();
       let videos=((d.videos||{}).results||[]).filter(v=>v.site==='YouTube');
       if(!videos.length){
@@ -1834,7 +1937,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
       for (const w of topWorks) {
         try {
-          const mediaEndpoint = w.type === 'movie' ? 'movie' : 'tv';
+          const mediaEndpoint = itemMediaType(w)||(w.type === 'movie' ? 'movie' : 'tv');
           const res = await fetch(`https://api.themoviedb.org/3/${mediaEndpoint}/${w.tmdbId}/recommendations?api_key=${state.tmdbKey}&language=fr-FR&page=${autoRadarPage}`);
           const data = await res.json();
           (data.results || []).slice(0, 10).forEach(item => {
@@ -1843,8 +1946,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             const key = title.toLowerCase();
             if (seenTitles.has(key) || dismissedSet.has(key) || snoozedSet.has(key) || aiSet.has(key)) return;
 
-            const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
-            const type = isAnime ? 'anime' : (item.media_type || mediaEndpoint);
+            const type = classifyWorkType({type:item.media_type||mediaEndpoint,mediaType:item.media_type||mediaEndpoint,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country});
             const date = (item.release_date || item.first_air_date || "").slice(0, 4);
             const tmdbScore = item.vote_average ? item.vote_average.toFixed(1) : null;
             const isInRadar = Boolean(unseenMap[key]);
@@ -1861,6 +1963,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
                 poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
                 synopsis: item.overview || '',
                 genreIds: item.genre_ids || [],
+                mediaType: item.media_type || mediaEndpoint,
+                originalLanguage: item.original_language || '',
+                originCountry: item.origin_country || [],
+                typeVerifiedAt: new Date().toISOString(),
                 sourceWork: w.title,
                 sourceRating: w.rating,
                 source: isInRadar ? 'radar' : 'auto',
@@ -1892,8 +1998,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
             const key = title.toLowerCase();
             if (seenTitles.has(key) || dismissedSet.has(key) || snoozedSet.has(key) || aiSet.has(key)) return;
 
-            const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
-            const type = isAnime ? 'anime' : item.media_type;
+            const type = classifyWorkType({type:item.media_type,mediaType:item.media_type,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country});
             const date = (item.release_date || item.first_air_date || "").slice(0, 4);
             const tmdbScore = item.vote_average ? item.vote_average.toFixed(1) : null;
 
@@ -1909,6 +2014,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
                 poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
                 synopsis: item.overview || '',
                 genreIds: item.genre_ids || [],
+                mediaType: item.media_type,
+                originalLanguage: item.original_language || '',
+                originCountry: item.origin_country || [],
+                typeVerifiedAt: new Date().toISOString(),
                 source: unseenMap[key] ? 'radar' : 'auto',
                 actors: [actor.name],
                 reason: ''
@@ -1927,13 +2036,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           if (!title) return;
           const key = title.toLowerCase();
           if (seenTitles.has(key) || dismissedSet.has(key) || snoozedSet.has(key) || aiSet.has(key) || candidates.has(key)) return;
-          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
           candidates.set(key, {
             tmdbId: item.id,
             title,
             originalTitle: item.original_title || item.original_name || title,
             year: (item.release_date || item.first_air_date || "").slice(0, 4),
-            type: isAnime ? 'anime' : item.media_type,
+            type: classifyWorkType({type:item.media_type,mediaType:item.media_type,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country}),
+            mediaType: item.media_type,
+            originalLanguage: item.original_language || '',
+            originCountry: item.origin_country || [],
+            typeVerifiedAt: new Date().toISOString(),
             tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
             score: 85,
             poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
@@ -1963,7 +2075,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if (!state.tmdbKey) return;
     const alerts = [];
     const trackedSeries = state.works.filter(w =>
-      (w.type === 'tv' || w.type === 'anime') &&
+      itemMediaType(w) === 'tv' &&
       w.tmdbId &&
       !w.abandoned &&
       w.rating >= 6.5
@@ -2107,14 +2219,18 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           const title = item.title || item.name;
           const originalTitle = item.original_title || item.original_name || title;
           const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-          const isAnime = catalogCategory === 'anime' || ((item.genre_ids || []).includes(16) && item.original_language === 'ja');
-          const type = isAnime ? 'anime' : (item.media_type || (catalogCategory === 'top_movie' ? 'movie' : 'tv'));
+          const mediaType = item.media_type || (catalogCategory === 'top_movie' ? 'movie' : 'tv');
+          const type = classifyWorkType({type:mediaType,mediaType,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country});
           return {
             tmdbId: item.id,
             title,
             originalTitle,
             year: date,
             type,
+            mediaType,
+            originalLanguage: item.original_language || '',
+            originCountry: item.origin_country || [],
+            typeVerifiedAt: new Date().toISOString(),
             tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
             synopsis: item.overview || '',
             genreIds: item.genre_ids || [],
@@ -2151,13 +2267,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           const title = item.title || item.name;
           const originalTitle = item.original_title || item.original_name || title;
           const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
           return {
             tmdbId: item.id,
             title,
             originalTitle,
             year: date,
-            type: isAnime ? 'anime' : item.media_type,
+            type: classifyWorkType({type:item.media_type,mediaType:item.media_type,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country}),
+            mediaType: item.media_type,
+            originalLanguage: item.original_language || '',
+            originCountry: item.origin_country || [],
+            typeVerifiedAt: new Date().toISOString(),
             tmdbScore: item.vote_average ? item.vote_average.toFixed(1) : null,
             synopsis: item.overview || '',
             genreIds: item.genre_ids || [],
@@ -2168,6 +2287,24 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }, 300);
   }
 
+  function filterCatalogType(type, btn) {
+    activeCatalogTypeFilter = type;
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderCatalogGrid(catalogSearchMode);
+  }
+  function updateCatalogTypeCounts(items) {
+    const counts={all:items.length,movie:0,tv:0,anime:0};
+    items.forEach(({item})=>{const t=normalizeItemType(item).type;if(counts[t]!==undefined)counts[t]++;});
+    const labels={all:'Tout',movie:'Films',tv:'Séries',anime:'Animés'};
+    Object.keys(counts).forEach(k=>{
+      const el=document.getElementById('fcat-'+k);
+      if(el) el.textContent=`${labels[k]} (${counts[k]})`;
+    });
+    return counts;
+  }
   function renderCatalogGrid(showAlreadyHandled = false) {
     const grid = document.getElementById('catalogGrid');
     if (!grid) return;
@@ -2183,9 +2320,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         return !seenSet.has(k) && !unseenSet.has(k) && !dismissedSet.has(k) && !isSnoozed(item);
       });
 
-    const accessible = baseItems.filter(({item}) => platformAccess(item) === 'accessible');
-    const unknown = baseItems.filter(({item}) => platformAccess(item) === 'unknown');
-    const inaccessible = baseItems.filter(({item}) => platformAccess(item) === 'inaccessible');
+    updateCatalogTypeCounts(baseItems);
+    const typeItems = activeCatalogTypeFilter==='all'
+      ? baseItems
+      : baseItems.filter(({item})=>normalizeItemType(item).type===activeCatalogTypeFilter);
+    const accessible = typeItems.filter(({item}) => platformAccess(item) === 'accessible');
+    const unknown = typeItems.filter(({item}) => platformAccess(item) === 'unknown');
+    const inaccessible = typeItems.filter(({item}) => platformAccess(item) === 'inaccessible');
     updatePlatformScope('catalog', state.onlyMyPlatforms ? inaccessible.length : 0, unknown.length, inaccessible.length);
 
     const cardHtml = ({item, originalIdx}, idx) => {
@@ -2194,6 +2335,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
           ${luxHero(item,platformBadge(item),item.tmdbScore?`TMDB ${esc(item.tmdbScore)}`:'',meta,`openDetailFromCatalog(${originalIdx})`,true)}
           <div class="lux-body">
+            ${typeBadge(item)}
             ${genreLabel(item)?`<div class="lux-genre">${esc(genreLabel(item))}</div>`:''}
             ${synopsisHtml(item)}
             <div class="lux-actions">
@@ -2210,14 +2352,14 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       grid.innerHTML = accessible.map(cardHtml).join('') + unknownHead + unknown.map((entry,idx)=>cardHtml(entry,accessible.length+idx)).join('');
       if (!accessible.length && !unknown.length) {
         grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
-          ${inaccessible.length ? `Aucun titre accessible sur tes plateformes dans cette sélection.<br>${inaccessible.length} titre${inaccessible.length>1?'s sont masqués':' est masqué'} : désactive « Seulement mes plateformes » pour explorer, ou charge plus de titres.` : `Toutes les œuvres de cette page ont été triées !<br>Clique sur <strong>Charger plus de nouveaux titres</strong> ci-dessous.`}
+          ${inaccessible.length ? `Aucun titre accessible sur tes plateformes dans cette sélection.<br>${inaccessible.length} titre${inaccessible.length>1?'s sont masqués':' est masqué'} : désactive « Seulement mes plateformes » pour explorer, ou charge plus de titres.` : `Aucun titre ${activeCatalogTypeFilter==='movie'?'dans Films':activeCatalogTypeFilter==='tv'?'dans Séries':activeCatalogTypeFilter==='anime'?'dans Animés':'à noter'} dans cette sélection.<br>Essaie <strong>Tout</strong>, une autre source, ou charge plus de titres.`}
         </div>`;
       }
     } else {
-      grid.innerHTML = baseItems.map(cardHtml).join('');
-      if (!baseItems.length) {
+      grid.innerHTML = typeItems.map(cardHtml).join('');
+      if (!typeItems.length) {
         grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
-          Toutes les œuvres de cette page ont été triées !<br>Clique sur <strong>Charger plus de nouveaux titres</strong> ci-dessous.
+          Aucun titre dans ce type pour cette sélection.<br>Essaie <strong>Tout</strong>, une autre source, ou charge plus de titres.
         </div>`;
       }
     }
@@ -2230,7 +2372,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // chercher la page suivante seulement quand les vérifications en cours
     // sont terminées, pour ne pas enchaîner les pages à l’aveugle.
     const pendingChecks = realItems.some(item => platformChecking.has(platformCheckKey(item)) || needsPlatformCheck(item));
-    const needsMore = state.onlyMyPlatforms ? accessible.length < 12 : baseItems.length < 12;
+    const needsMore = state.onlyMyPlatforms ? accessible.length < 12 : typeItems.length < 12;
     if (!showAlreadyHandled && !catalogSearchMode && needsMore && !pendingChecks && !catalogFetching && catalogPage < 15 && catalogItems.length) {
       loadMoreCatalog();
     }
@@ -2269,6 +2411,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
         ${luxHero(u,platformBadge(u),'',meta,`openDetailFromUnseen(${idx})`,true)}
         <div class="lux-body">
+          ${typeBadge(u)}
           ${genreLabel(u)?`<div class="lux-genre">${esc(genreLabel(u))}</div>`:''}
           ${synopsisHtml(u)}
           <div class="lux-actions">
@@ -2338,10 +2481,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           const title = item.title || item.name;
           const originalTitle = item.original_title || item.original_name || title;
           const date = (item.release_date || item.first_air_date || "").slice(0, 4);
-          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
-          const type = isAnime ? 'anime' : item.media_type;
+          const type = classifyWorkType({type:item.media_type,mediaType:item.media_type,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country});
           const poster = item.poster_path ? `https://image.tmdb.org/t/p/w200${item.poster_path}` : '';
-          const payload = JSON.stringify({ tmdbId: item.id, title, originalTitle, year: date, type, poster, synopsis: item.overview || '', genreIds: item.genre_ids || [] }).replace(/'/g, "&apos;");
+          const payload = JSON.stringify({ tmdbId: item.id, title, originalTitle, year: date, type, mediaType:item.media_type, originalLanguage:item.original_language||'', originCountry:item.origin_country||[], typeVerifiedAt:new Date().toISOString(), poster, synopsis: item.overview || '', genreIds: item.genre_ids || [] }).replace(/'/g, "&apos;");
           return `<div class="ac-item" onclick='selectWorkDraft(${payload})'>
             <img src="${poster || 'https://via.placeholder.com/40x60?text=?'}" />
             <div>
@@ -2356,6 +2498,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   async function selectWorkDraft(obj, existingWork = null) {
+    normalizeItemType(obj);
     currentWorkDraft = obj;
     document.getElementById('workSearchResults').style.display = 'none';
     document.getElementById('workSearchInput').value = obj.title;
@@ -2363,7 +2506,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     prev.style.display = 'flex';
     document.getElementById('previewPoster').src = obj.poster || 'https://via.placeholder.com/50x75?text=🎬';
     document.getElementById('previewTitle').textContent = obj.title;
-    document.getElementById('previewMeta').textContent = [obj.year, genreLabel(obj)].filter(Boolean).join(' • ') || 'Fiche sélectionnée';
+    document.getElementById('previewMeta').textContent = [luxType(obj), obj.year, genreLabel(obj)].filter(Boolean).join(' • ') || 'Fiche sélectionnée';
     document.getElementById('previewPlatform').innerHTML = platformBadge(obj);
     document.getElementById('previewSynopsis').textContent = obj.synopsis || obj.overview || 'Synopsis à vérifier.';
     enrichItem(obj).then(ch=>{ if(ch && currentWorkDraft===obj){ document.getElementById('previewPlatform').innerHTML=platformBadge(obj); document.getElementById('previewSynopsis').textContent=obj.synopsis||'Synopsis à vérifier.'; }});
@@ -2372,7 +2515,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     currentAbandoned = existingWork ? Boolean(existingWork.abandoned) : false;
     updateAbandonedUI();
 
-    if (obj.type === 'tv' || obj.type === 'anime') {
+    if (itemMediaType(obj) === 'tv') {
       await loadSeasonsForDraft(obj.tmdbId, existingWork ? existingWork.watchedSeasons : null);
     } else {
       document.getElementById('seasonsPickerBox').style.display = 'none';
@@ -2400,10 +2543,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   async function handleTypeChange(newType) {
-    if (currentWorkDraft) currentWorkDraft.type = newType;
-    if ((newType === 'tv' || newType === 'anime') && currentWorkDraft && currentWorkDraft.tmdbId) {
+    if (currentWorkDraft) {
+      currentWorkDraft.type = newType;
+      if(newType==='movie'||newType==='tv') currentWorkDraft.mediaType=newType;
+    }
+    if (currentWorkDraft && itemMediaType(currentWorkDraft)==='tv' && currentWorkDraft.tmdbId) {
       await loadSeasonsForDraft(currentWorkDraft.tmdbId, null);
-    } else if (newType === 'tv' || newType === 'anime') {
+    } else if (currentWorkDraft && itemMediaType(currentWorkDraft)==='tv') {
       currentTotalSeasons = 5;
       currentWatchedSeasons = [1];
       renderSeasonsPicker();
@@ -2583,6 +2729,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       originalTitle: currentWorkDraft ? (currentWorkDraft.originalTitle || currentWorkDraft.title) : rawTitle,
       year: currentWorkDraft ? currentWorkDraft.year : "",
       type,
+      mediaType: currentWorkDraft ? (itemMediaType(currentWorkDraft)||(type==='movie'?'movie':type==='tv'?'tv':'')) : (type==='movie'?'movie':type==='tv'?'tv':''),
+      originalLanguage: currentWorkDraft ? (currentWorkDraft.originalLanguage || '') : '',
+      originCountry: currentWorkDraft ? (currentWorkDraft.originCountry || []) : [],
+      typeVerifiedAt: currentWorkDraft ? (currentWorkDraft.typeVerifiedAt || '') : '',
       poster: currentWorkDraft ? currentWorkDraft.poster : "",
       synopsis: currentWorkDraft ? (currentWorkDraft.synopsis || currentWorkDraft.overview || "") : "",
       platform: currentWorkDraft ? (currentWorkDraft.platform || null) : null,
@@ -2590,9 +2740,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       rating: parseFloat(document.getElementById('ratingSlider').value),
       posTags,
       negTags,
-      abandoned: (type === 'tv' || type === 'anime') ? currentAbandoned : false,
-      totalSeasons: (type === 'tv' || type === 'anime') ? currentTotalSeasons : 0,
-      watchedSeasons: (type === 'tv' || type === 'anime') ? [...currentWatchedSeasons] : [],
+      abandoned: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? currentAbandoned : false,
+      totalSeasons: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? currentTotalSeasons : 0,
+      watchedSeasons: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? [...currentWatchedSeasons] : [],
       note: document.getElementById('workNoteInput').value.trim(),
       addedAt: new Date().toISOString()
     };
@@ -2630,9 +2780,29 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderWorks();
   }
 
+  function updateWorkFilterCounts() {
+    (state.works||[]).forEach(w=>normalizeItemType(w));
+    const counts={
+      all:(state.works||[]).length,
+      top:(state.works||[]).filter(w=>w.rating>=8&&!w.abandoned).length,
+      dropped:(state.works||[]).filter(w=>w.abandoned).length,
+      movie:(state.works||[]).filter(w=>w.type==='movie').length,
+      tv:(state.works||[]).filter(w=>w.type==='tv').length,
+      anime:(state.works||[]).filter(w=>w.type==='anime').length
+    };
+    const labels={all:'Toutes',top:'Coups de cœur',dropped:'Abandonnées',movie:'Films',tv:'Séries',anime:'Animés'};
+    Object.keys(counts).forEach(k=>{
+      const el=document.getElementById('fwork-'+k);
+      if(el) el.textContent=`${labels[k]} (${counts[k]})`;
+    });
+    const rated=document.getElementById('countRated');
+    if(rated) rated.textContent=counts.all;
+    return counts;
+  }
   function renderWorks() {
     const list = document.getElementById('worksList');
     if (!list) return;
+    updateWorkFilterCounts();
     let filtered = state.works;
     if (activeWorkFilter === 'top') filtered = filtered.filter(w => w.rating >= 8 && !w.abandoned);
     else if (activeWorkFilter === 'dropped') filtered = filtered.filter(w => w.abandoned);
@@ -2649,7 +2819,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const meta=[luxType(w),w.year].filter(Boolean).map(esc).join(' · ');
       const tags=[
         w.abandoned?'<span class="neg">Abandonnée</span>':'',
-        ((w.type==='tv'||w.type==='anime')&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'',
+        (itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'',
         ...(w.posTags||[]).map(t=>`<span class="pos">${esc(t)}</span>`),
         ...(w.negTags||[]).map(t=>`<span class="neg">${esc(t)}</span>`)
       ].filter(Boolean).join('');
@@ -2657,6 +2827,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms${w.abandoned?';border-color:rgba(239,68,68,.35)':''}">
         ${luxHero(w,platformBadge(w),`${esc(w.rating)}/10`,meta,`openDetailFromWork(${w.id})`,true)}
         <div class="lux-body">
+          ${typeBadge(w)}
           ${genreLabel(w)?`<div class="lux-genre">${esc(genreLabel(w))}</div>`:''}
           ${w.synopsis?synopsisHtml(w):''}
           ${tags?`<div class="lux-tags">${tags}</div>`:''}
@@ -2668,6 +2839,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         </div>
       </article>`;
     }).join('');
+    // Reclasse progressivement les anciennes notes dont le type avait été
+    // déduit sans genre/langue TMDB, puis sauvegarde la correction.
+    enrichList(state.works, ()=>{saveState();renderWorks();});
   }
 
   let actorSearchTimer;
@@ -2895,6 +3069,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
     // Mise à jour des compteurs sur les onglets de filtre
     const cAll = allList.length;
+    allList.forEach(r=>normalizeItemType(r));
     const cMovie = allList.filter(r => r.type === 'movie').length;
     const cTv = allList.filter(r => r.type === 'tv').length;
     const cAnime = allList.filter(r => r.type === 'anime').length;
@@ -2958,7 +3133,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       return unknownHead + `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
         ${luxHero(r,platformBadge(r),`<button class="adn-btn" onclick="event.stopPropagation();showAdnDetail(${recIdx})">ADN ${r._adj}</button>`,meta,`openDetailFromRec(${recIdx})`,false)}
         <div class="lux-body">
-          ${isNewRec(r)?'<span class="new-badge">Nouveau</span>':''}
+          ${typeBadge(r)}${isNewRec(r)?'<span class="new-badge">Nouveau</span>':''}
           ${synopsisBlock(r)}
           ${whyHtml(r)}
           <a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a>
@@ -3015,11 +3190,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
                 if (!item.originalTitle) item.originalTitle = hit.original_title || hit.original_name || item.title;
                 if (!item.tmdbScore && hit.vote_average) item.tmdbScore = hit.vote_average.toFixed(1);
                 if (!item.synopsis && hit.overview) item.synopsis = hit.overview;
-                if (!item.genreIds && hit.genre_ids) item.genreIds = hit.genre_ids;
+                applyTmdbTypeData(item,hit);
               }
             } catch (e) {}
           }
+          normalizeItemType(item);
           await enrichItem(item);
+          normalizeItemType(item);
         }));
       }
 
@@ -3111,7 +3288,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
       state.refusals=[...(state.refusals||[]),...(incoming.refusals||[])];
       state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
-      saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
+      normalizeStateTypes();saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
     }catch(err){alert('Fichier invalide.');} event.target.value='';};
     reader.readAsText(file);
   }
@@ -3292,7 +3469,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   let expressQueue=[],expressIdx=0,expressTags=new Set();
   function openExpressRating(){
     const seen=new Set((state.works||[]).map(w=>normalizeTitleKey(w.title)));
-    expressQueue=(catalogItems||[]).filter(it=>!seen.has(normalizeTitleKey(it.title))&&!isSnoozed(it)&&platformAccess(it)!=='inaccessible');
+    expressQueue=(catalogItems||[]).filter(it=>!seen.has(normalizeTitleKey(it.title))&&!isSnoozed(it)&&platformAccess(it)!=='inaccessible'&&(activeCatalogTypeFilter==='all'||normalizeItemType(it).type===activeCatalogTypeFilter));
     if(!expressQueue.length){showToast('Charge d’abord des titres à noter, puis relance la notation express.');loadCatalogCategory(catalogCategory);return;}
     expressIdx=0;document.getElementById('expressModal').classList.add('open');renderExpress();
   }
@@ -3323,12 +3500,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function toggleExpressTag(t,btn){expressTags.has(t)?expressTags.delete(t):expressTags.add(t);btn.classList.toggle('active');}
   async function saveExpress(rating){
     const item=expressQueue[expressIdx]; if(!item)return;
-    const work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],rating,posTags:[...expressTags],negTags:[],abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
+    normalizeItemType(item);const work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],rating,posTags:[...expressTags],negTags:[],abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
     state.works=[work,...state.works.filter(w=>normalizeTitleKey(w.title)!==normalizeTitleKey(work.title))];
     state.unseen=state.unseen.filter(u=>normalizeTitleKey(u.title)!==normalizeTitleKey(work.title));
     saveState(); expressIdx++; renderExpress();
     // Mots-clés TMDB automatiques : la note seule suffit, l’analyse suit en fond.
-    enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===work.id);if(w){w.keywords=work.keywords||w.keywords;w.genreIds=work.genreIds||w.genreIds;saveState();}});
+    enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===work.id);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt});saveState();renderWorks();}});
   }
 
   function init() {
