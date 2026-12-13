@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.4" />
+  <meta name="cineadn-version" content="2026-12-13.5" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -550,10 +550,10 @@
     .adn-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}.adn-line b{color:#e8c07a;white-space:nowrap}
     .express-poster{width:100%;max-height:220px;object-fit:cover;border-radius:18px}.express-rates{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}.express-rates button{font-size:16px;transition:transform .12s,background .15s,border-color .15s}.express-rates button:active{transform:scale(.96)}.express-rates button.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-color:transparent;box-shadow:0 6px 18px rgba(232,192,122,.28)}
     .express-status{font-size:12.5px;color:var(--text-muted);line-height:1.45;margin:8px 0 2px}.express-status b{color:#e8c07a}
-    .express-keywords{margin-bottom:6px}.express-keywords .kw-chip{padding:9px 12px;font-size:12.5px}.express-keywords .kw-chip.suggested{border-color:rgba(232,192,122,.75);box-shadow:inset 0 0 0 1px rgba(232,192,122,.35)}
-    .express-actions{position:sticky;bottom:-32px;z-index:2;display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:16px -16px -32px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,13,20,0),var(--bg) 26%);border-top:1px solid rgba(255,255,255,.08)}
+    .express-keywords{margin-bottom:6px;padding-bottom:104px}.express-keywords .kw-chip{padding:9px 12px;font-size:12.5px}.express-keywords .kw-chip.suggested{border-color:rgba(232,192,122,.75);box-shadow:inset 0 0 0 1px rgba(232,192,122,.35)}
+    .express-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:55;width:min(640px,100vw);box-sizing:border-box;display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,13,20,.55),var(--bg) 34%);border-top:1px solid rgba(255,255,255,.08)}
     .express-actions button{margin:0!important;min-height:50px}.express-actions button:disabled{opacity:.42;cursor:not-allowed}
-    .express-secondary{display:flex;gap:8px;margin-top:14px}.express-secondary button{flex:1;margin:0;padding-left:6px;padding-right:6px;font-size:13px;white-space:nowrap}.express-secondary button:disabled{opacity:.42;cursor:not-allowed}
+    .express-secondary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 6px}.express-secondary button{margin:0;min-height:48px;padding:9px 4px;font-size:12.5px;line-height:1.2;white-space:normal}.express-secondary button:disabled{opacity:.42;cursor:not-allowed}
     .cast-card{cursor:pointer}.cast-stars{font-size:12px;color:#e8c07a;margin-top:3px}.actor-stars{display:flex;justify-content:center;gap:2px;margin-top:6px}.actor-stars button{background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e8c07a}
     .risk-head{font-size:17px;font-weight:850;margin:22px 0 4px}.risk-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:10px}
   </style>
@@ -718,7 +718,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.4 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.5 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -3632,11 +3632,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       <p class="detail-synopsis">${esc((item.synopsis||'Synopsis à vérifier.').slice(0,260))}</p>
       <div class="q-label">1 · Ta note</div>
       <div class="express-rates">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-express-rating="${n}" aria-pressed="false" onclick="selectExpressRating(${n})">${n}</button>`).join('')}</div>
+      <div class="express-secondary"><button class="btn-secondary" id="expressSkipBtn" onclick="skipExpressTitle()">Pas vu / passer</button><button class="btn-secondary" id="expressLaterBtn" onclick="saveExpressForLater()">🔖 De côté</button><button class="btn-secondary" id="expressSnoozeBtn" onclick="snoozeExpressTitle()">⏸ Pas maintenant</button></div>
       <div class="express-status" id="expressStatus">Choisis ta note : tu resteras sur cette fiche pour les mots-clés.</div>
       <div class="q-label">2 · Tous les mots-clés (${totalTags}), optionnels</div>
       <div class="express-status" style="margin-top:0">★ = suggéré pour ce titre · <b>1 tap = 👍 ce qui t’a plu</b> · <b>2 taps = 👎 ce qui t’a déçu</b> · 3e tap = retirer.</div>
       <div class="express-keywords" id="expressKeywords">${expressKeywordGroupsHtml(item)}</div>
-      <div class="express-secondary"><button class="btn-secondary" id="expressSkipBtn" onclick="skipExpressTitle()">Pas vu / passer</button><button class="btn-secondary" id="expressLaterBtn" onclick="saveExpressForLater()">🔖 De côté</button><button class="btn-secondary" id="expressSnoozeBtn" onclick="snoozeExpressTitle()">⏸ Pas maintenant</button></div>
       <div class="express-actions">
         <button class="btn-secondary" id="expressNoTagsBtn" disabled onclick="nextExpress(true)">Passer sans mots-clés</button>
         <button class="btn-primary" id="expressNextBtn" disabled onclick="nextExpress(false)">Suivant →</button>
@@ -3733,7 +3733,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.4';
+  const APP_VERSION='2026-12-13.5';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
