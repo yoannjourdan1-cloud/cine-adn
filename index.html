@@ -264,6 +264,18 @@
     .lux-links div{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
     .lux-links a{color:#e8c07a;text-decoration:none;font-weight:650}
     .catalog-grid{gap:16px}
+    .platform-scope{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(232,192,122,.12),rgba(255,255,255,.035));border:1px solid rgba(232,192,122,.24);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+    .platform-scope-text{flex:1;min-width:0}
+    .platform-scope-title{font-size:14px;font-weight:800;color:#f7ead0}
+    .platform-scope-count{margin-top:3px;font-size:12px;line-height:1.4;color:var(--text-muted)}
+    .platform-switch{flex:0 0 54px;width:54px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);padding:3px;cursor:pointer;transition:background .25s ease,border-color .25s ease}
+    .platform-switch span{display:block;width:24px;height:24px;border-radius:50%;background:#d1d5db;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.22,.8,.3,1),background .25s ease}
+    .platform-switch[aria-checked="true"]{background:linear-gradient(135deg,#e8c07a,#c98f35);border-color:rgba(232,192,122,.65)}
+    .platform-switch[aria-checked="true"] span{transform:translateX(22px);background:#fff7e6}
+    .platform-switch:active span{transform:scale(.92)}
+    .platform-switch[aria-checked="true"]:active span{transform:translateX(22px) scale(.92)}
+    .platform-unknown-head{grid-column:1/-1;margin:8px 0 2px;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);color:#f3f4f6;font-size:14px;font-weight:800}
+    .platform-unknown-head small{display:block;margin-top:3px;color:var(--text-muted);font-size:12px;font-weight:550;line-height:1.4}
     .filter-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:2px 0 7px}
     #recPlatformFilters{margin-bottom:4px}
     #recPlatformFilters .pill.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#211806;border-color:transparent}
@@ -520,6 +532,13 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
+    <div class="platform-scope">
+      <div class="platform-scope-text">
+        <div class="platform-scope-title">Seulement mes plateformes</div>
+        <div class="platform-scope-count" id="recPlatformScopeCount">Vérification des disponibilités en France…</div>
+      </div>
+      <button class="platform-switch" id="recPlatformScopeSwitch" role="switch" aria-checked="true" aria-label="Seulement mes plateformes" onclick="toggleOnlyMyPlatforms()"><span></span></button>
+    </div>
     <div class="filter-label">Plateforme</div>
     <div class="filter-bar" id="recPlatformFilters" aria-label="Choisir une plateforme"></div>
 
@@ -568,6 +587,13 @@
         <button class="pill" onclick="loadCatalogCategory('top_tv', this)">Séries les mieux notées</button>
         <button class="pill" onclick="loadCatalogCategory('top_movie', this)">Films les mieux notés</button>
         <button class="pill" onclick="loadCatalogCategory('anime', this)">Animés</button>
+      </div>
+      <div class="platform-scope">
+        <div class="platform-scope-text">
+          <div class="platform-scope-title">Seulement mes plateformes</div>
+          <div class="platform-scope-count" id="catalogPlatformScopeCount">Vérification des disponibilités en France…</div>
+        </div>
+        <button class="platform-switch" id="catalogPlatformScopeSwitch" role="switch" aria-checked="true" aria-label="Seulement mes plateformes" onclick="toggleOnlyMyPlatforms()"><span></span></button>
       </div>
       <div id="catalogGrid" class="catalog-grid"></div>
       <button class="btn-secondary" id="loadMoreCatalogBtn" onclick="loadMoreCatalog()">Charger plus de nouveaux titres...</button>
@@ -814,7 +840,8 @@
       tmdbKey: DEFAULT_TMDB_KEY,
       geminiInsight: "",
       geminiLastRun: "",
-      platforms: ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+"],
+      platforms: ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+", "Arte.tv", "Cinéma"],
+      onlyMyPlatforms: true,
       works: [],
       unseen: [],
       actors: [],
@@ -836,6 +863,7 @@
         geminiInsight: parsed.geminiInsight || "",
         geminiLastRun: parsed.geminiLastRun || "",
         platforms: Array.isArray(parsed.platforms) ? parsed.platforms : defaultObj.platforms,
+        onlyMyPlatforms: parsed.onlyMyPlatforms !== false,
         works: Array.isArray(parsed.works) ? parsed.works : [],
         unseen: Array.isArray(parsed.unseen) ? parsed.unseen : [],
         actors: Array.isArray(parsed.actors) ? parsed.actors : [],
@@ -874,6 +902,10 @@
   let catalogCategory = 'trending';
   let catalogPage = 1;
   let catalogItems = [];
+  let catalogFetching = false;
+  let catalogSearchMode = false;
+  const platformCheckAttempted = new Set();
+  const platformChecking = new Set();
 
   function saveState() {
     try {
@@ -895,9 +927,123 @@
     const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
     return (state.snoozed||[]).some(x=>new Date(x.until)>new Date() && (keys.includes(normalizeTitleKey(x.title))||keys.includes(normalizeTitleKey(x.originalTitle))));
   }
+  function normalizePlatformName(name){
+    const raw=String(name||'').trim();
+    if(!raw||/à vérifier|a verifier|pas en abonnement/i.test(raw)) return '';
+    const key=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+    const aliases={
+      'disney plus':'Disney+','disney+':'Disney+',
+      'amazon prime video':'Prime Video','prime video':'Prime Video','amazon video':'Prime Video',
+      'hbo max':'Max (HBO)','max':'Max (HBO)','max (hbo)':'Max (HBO)',
+      'canal+ series':'Canal+','canal+':'Canal+','canal plus':'Canal+',
+      'apple tv plus':'Apple TV+','apple tv+':'Apple TV+',
+      'paramount plus':'Paramount+','paramount+':'Paramount+',
+      'arte':'Arte.tv','arte.tv':'Arte.tv','arte tv':'Arte.tv',
+      'cinema':'Cinéma','cinéma':'Cinéma'
+    };
+    if(aliases[key]) return aliases[key];
+    if(key.startsWith('netflix')) return 'Netflix';
+    if(key.startsWith('canal+')||key.startsWith('canal plus')) return 'Canal+';
+    if(key.startsWith('amazon prime')||key.startsWith('prime video')) return 'Prime Video';
+    if(key.startsWith('disney')) return 'Disney+';
+    if(key.startsWith('hbo')||key==='max') return 'Max (HBO)';
+    if(key.startsWith('arte')) return 'Arte.tv';
+    if(key.startsWith('apple tv')) return 'Apple TV+';
+    if(key.startsWith('paramount')) return 'Paramount+';
+    return raw;
+  }
+  function activePlatformNames(){
+    return [...new Set((state.platforms||[]).map(normalizePlatformName).filter(Boolean))];
+  }
+  function itemPlatformNames(item){
+    if(!item) return [];
+    const names=[...(Array.isArray(item.platforms)?item.platforms:[]),item.platform]
+      .map(normalizePlatformName).filter(Boolean);
+    return [...new Set(names)];
+  }
+  function platformCheckKey(item){
+    return item&&item.tmdbId?`${item.type==='movie'?'movie':'tv'}:${item.tmdbId}`:'';
+  }
+  function platformAccess(item){
+    const names=itemPlatformNames(item);
+    const active=activePlatformNames();
+    if(names.some(n=>active.includes(n))) return 'accessible';
+    // Une plateforme unique hors abonnement peut coexister avec une autre
+    // plateforme active : tant que TMDB France n'a pas été interrogé pour
+    // l'ensemble des offres, le titre reste « à vérifier », pas masqué.
+    if(item&&item.tmdbId&&!Array.isArray(item.platforms)&&!platformCheckAttempted.has(platformCheckKey(item))) return 'unknown';
+    if(names.length) return 'inaccessible';
+    if(item&&item.platformCheckedAt) return 'inaccessible';
+    return 'unknown';
+  }
+  function needsPlatformCheck(item){
+    if(!item||!item.tmdbId||!state.tmdbKey) return false;
+    if(platformAccess(item)==='accessible'&&Array.isArray(item.platforms)) return false;
+    const key=platformCheckKey(item);
+    if(platformCheckAttempted.has(key)||platformChecking.has(key)) return false;
+    if(!Array.isArray(item.platforms)) return platformAccess(item)!=='accessible';
+    const fresh=item.platformCheckedAt&&(Date.now()-new Date(item.platformCheckedAt).getTime()<7*86400000);
+    return !fresh;
+  }
+  function applyProviderNames(item,names){
+    const existing=itemPlatformNames(item);
+    const merged=[...new Set([...existing,...(names||[]).map(normalizePlatformName).filter(Boolean)])];
+    item.platforms=merged;
+    const active=activePlatformNames();
+    item.platform=merged.find(n=>active.includes(n))||normalizePlatformName(item.platform)||merged[0]||null;
+    item.platformCheckedAt=new Date().toISOString();
+  }
+  async function ensurePlatforms(items,onDone){
+    const todo=[...new Map((items||[]).filter(needsPlatformCheck).map(it=>[platformCheckKey(it),it])).values()];
+    if(!todo.length) return;
+    for(let i=0;i<todo.length;i+=6){
+      const batch=todo.slice(i,i+6);
+      batch.forEach(it=>{platformChecking.add(platformCheckKey(it));platformCheckAttempted.add(platformCheckKey(it));});
+      let changed=false;
+      await Promise.all(batch.map(async item=>{
+        try{
+          const ep=item.type==='movie'?'movie':'tv';
+          const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}/watch/providers?api_key=${state.tmdbKey}`);
+          if(!res.ok) throw new Error('providers');
+          const d=await res.json();
+          const flat=((d.results||{}).FR||{}).flatrate||[];
+          applyProviderNames(item,flat.map(x=>x.provider_name));
+          changed=true;
+        }catch(e){
+          // Échec réseau/source : le titre reste « à vérifier », jamais masqué à tort.
+        }finally{
+          platformChecking.delete(platformCheckKey(item));
+        }
+      }));
+      if(onDone) onDone(changed);
+    }
+  }
+  function updatePlatformScope(kind,hiddenCount,unknownCount,outsideCount){
+    const countEl=document.getElementById(kind==='catalog'?'catalogPlatformScopeCount':'recPlatformScopeCount');
+    const switchEl=document.getElementById(kind==='catalog'?'catalogPlatformScopeSwitch':'recPlatformScopeSwitch');
+    if(switchEl) switchEl.setAttribute('aria-checked',state.onlyMyPlatforms?'true':'false');
+    if(!countEl||hiddenCount===null) return;
+    const plural=n=>n>1?'s':'';
+    if(state.onlyMyPlatforms){
+      const bits=[`${hiddenCount} titre${plural(hiddenCount)} masqué${plural(hiddenCount)}, hors de tes plateformes`];
+      if(unknownCount) bits.push(`${unknownCount} plateforme${plural(unknownCount)} à vérifier en fin de liste`);
+      countEl.textContent=bits.join(' · ');
+    }else{
+      countEl.textContent=`Exploration activée · ${outsideCount} titre${plural(outsideCount)} hors de tes plateformes affiché${plural(outsideCount)}`;
+    }
+  }
+  function toggleOnlyMyPlatforms(){
+    state.onlyMyPlatforms=!state.onlyMyPlatforms;
+    saveState();
+    renderCatalogGrid(catalogSearchMode);
+    renderRecommendations();
+    showToast(state.onlyMyPlatforms?'Seulement tes plateformes':'Exploration hors plateformes activée');
+  }
   function platformBadge(item){
-    const p=item && item.platform;
-    if(p) return esc(p);
+    const names=itemPlatformNames(item);
+    const active=activePlatformNames();
+    const shown=names.find(n=>active.includes(n))||names[0];
+    if(shown) return esc(shown);
     if(item && item.platformCheckedAt) return 'Pas en abonnement FR';
     return 'Plateforme à vérifier';
   }
@@ -934,16 +1080,15 @@
     }
     // Retirer des mises de côté : l'œuvre reviendra via le catalogue / les propositions.
     state.unseen=state.unseen.filter(u=>!keys.includes(normalizeTitleKey(u.title))&&!keys.includes(normalizeTitleKey(u.originalTitle)));
-    saveState(); renderCatalogGrid(); renderRecommendations(); renderUnseen();
+    saveState(); renderCatalogGrid(catalogSearchMode); renderRecommendations(); renderUnseen();
   }
   function openSnoozeFromCatalog(idx){openSnooze(catalogItems[idx]);}
   function openSnoozeFromUnseen(idx){openSnooze(state.unseen[idx]);}
   function openSnoozeFromRec(idx){openSnooze((window._renderedRecs||[])[idx]);}
-  function shuffleCatalog(){catalogItems=shuffleArray(catalogItems);renderCatalogGrid();}
+  function shuffleCatalog(){catalogItems=shuffleArray(catalogItems);renderCatalogGrid(catalogSearchMode);}
   function shuffleRecommendations(){sessionRecSeed=Math.random().toString(36).slice(2);renderRecommendations();showToast('🔀 Ordre mélangé');}
   function mapProviderName(n){
-    const m={'Disney Plus':'Disney+','Amazon Prime Video':'Prime Video','HBO Max':'Max (HBO)','Max':'Max (HBO)','Canal+ Séries':'Canal+','Apple TV Plus':'Apple TV+','Paramount Plus':'Paramount+'};
-    return m[n]||n;
+    return normalizePlatformName(n);
   }
   async function enrichItem(item){
     if(!item||!state.tmdbKey) return false;
@@ -965,24 +1110,23 @@
         if(item.runtime!==rt){item.runtime=rt;changed=true;}
         if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;}
       }
-      const fresh=item.platformCheckedAt&&(Date.now()-new Date(item.platformCheckedAt).getTime()<7*86400000);
-      if(item.tmdbId&&!item.platform&&!fresh){
+      if(needsPlatformCheck(item)){
         const ep=item.type==='movie'?'movie':'tv';
         const res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}/watch/providers?api_key=${state.tmdbKey}`);
-        const d=await res.json();
-        const flat=((d.results||{}).FR||{}).flatrate||[];
-        const names=[...new Set(flat.map(x=>mapProviderName(x.provider_name)))];
-        const mine=names.filter(n=>state.platforms.includes(n));
-        item.platform=(mine[0]||names[0]||null);
-        item.platformCheckedAt=new Date().toISOString();
-        changed=true;
+        if(res.ok){
+          const d=await res.json();
+          const flat=((d.results||{}).FR||{}).flatrate||[];
+          applyProviderNames(item,flat.map(x=>x.provider_name));
+          platformCheckAttempted.add(platformCheckKey(item));
+          changed=true;
+        }
       }
     }catch(e){}
     return changed;
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||(!it.platform&&!it.platformCheckedAt))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||needsPlatformCheck(it))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -1144,7 +1288,7 @@
         const keys=[normalizeTitleKey(item.title),normalizeTitleKey(item.originalTitle)];
         if(!state.dismissed.some(d=>normalizeTitleKey(d)===keys[0])) state.dismissed.push(item.title);
         state.unseen=state.unseen.filter(u=>!keys.includes(normalizeTitleKey(u.title)));
-        saveState(); renderCatalogGrid(); renderUnseen(); renderRecommendations();
+        saveState(); renderCatalogGrid(catalogSearchMode); renderUnseen(); renderRecommendations();
         showToast(`👎 « ${item.title} » ne sera plus proposé`);
       }
     } else if(action==='remove'){
@@ -1272,13 +1416,10 @@
       if(d.number_of_seasons) item.seasons=d.number_of_seasons;
       if(d.vote_average&&!item.tmdbScore) item.tmdbScore=d.vote_average.toFixed(1);
       const flat=(((d['watch/providers']||{}).results||{}).FR||{}).flatrate||[];
-      if(flat.length&&!item.platform){
-        const names=[...new Set(flat.map(x=>mapProviderName(x.provider_name)))];
-        item.platform=names.find(n=>state.platforms.includes(n))||names[0];
-        item.platformCheckedAt=new Date().toISOString();
-      }
+      applyProviderNames(item,flat.map(x=>x.provider_name));
+      if(item.tmdbId) platformCheckAttempted.add(platformCheckKey(item));
       const underlying=[...state.aiRecommendations,...state.smartRecommendations].find(r=>normalizeTitleKey(r.title)===normalizeTitleKey(item.title));
-      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platformCheckedAt:item.platformCheckedAt});
+      if(underlying&&underlying!==item) Object.assign(underlying,{tmdbId:item.tmdbId,synopsis:item.synopsis,poster:item.poster,genreIds:item.genreIds,runtime:item.runtime,seasons:item.seasons,tmdbScore:item.tmdbScore,platform:item.platform,platforms:item.platforms,platformCheckedAt:item.platformCheckedAt});
       saveState();
       let videos=((d.videos||{}).results||[]).filter(v=>v.site==='YouTube');
       if(!videos.length){
@@ -1313,7 +1454,7 @@
     const ordered=[...preferred.filter(x=>active.includes(x)),...active.filter(x=>!preferred.includes(x))];
     if(activeRecPlatform!=='all'&&!ordered.includes(activeRecPlatform)) activeRecPlatform='all';
     const label=x=>x==='Max (HBO)'?'Max':x;
-    const count=x=>x==='all'?allList.length:allList.filter(r=>r.platform===x).length;
+    const count=x=>x==='all'?allList.length:allList.filter(r=>itemPlatformNames(r).includes(x)).length;
     box.innerHTML=[['all','Toutes'],...ordered.map(x=>[x,label(x)])].map(([value,name])=>
       `<button class="pill ${activeRecPlatform===value?'active':''}" onclick="setRecPlatform('${String(value).replace(/'/g,"\\'")}')">${esc(name)} (${count(value)})</button>`
     ).join('');
@@ -1351,7 +1492,7 @@
   function adjustedScore(r){
     let s=Number(r.score)||80;
     (r.actors||[]).forEach(a=>{const x=state.actors.find(y=>y.name.toLowerCase()===String(a).toLowerCase());if(x)s+=x.hearts===3?6:x.hearts===2?3:1;});
-    if(r.platform&&state.platforms.includes(r.platform)) s+=3;
+    if(platformAccess(r)==='accessible') s+=3;
     if(parseInt(r.rtScore||'0')>=90)s+=2;
     if(parseFloat(r.scScore||'0')>=7)s+=2;
     if(parseInt(r.year||'0')>=2025)s+=1;
@@ -1413,7 +1554,7 @@
       loadCatalogCategory('trending');
     } else if (tab === 'collection') {
       catalogItems = shuffleArray(catalogItems);
-      renderCatalogGrid();
+      renderCatalogGrid(catalogSearchMode);
     }
   }
 
@@ -1433,7 +1574,7 @@
     document.getElementById('unseenView').style.display = mode === 'unseen' ? 'block' : 'none';
     document.getElementById('seasonsView').style.display = mode === 'seasons' ? 'block' : 'none';
     if (mode === 'unseen') renderUnseen();
-    if (mode === 'catalog') renderCatalogGrid();
+    if (mode === 'catalog') renderCatalogGrid(catalogSearchMode);
     if (mode === 'seasons') renderSeasonAlertsList();
   }
 
@@ -1802,8 +1943,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // --- CATALOGUE RAPIDE ---
   async function loadCatalogCategory(cat, btn = null) {
     catalogCategory = cat;
+    catalogSearchMode = false;
     catalogPage = 1 + Math.floor(Math.random() * (cat === 'anime' ? 3 : 5));
     catalogItems = [];
+    const grid = document.getElementById('catalogGrid');
+    if (grid) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Chargement des titres…</div>`;
+    updatePlatformScope('catalog',0,0,0);
     if (btn && btn.parentElement) {
       btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
@@ -1812,14 +1957,15 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   async function loadMoreCatalog() {
+    if (catalogFetching || catalogSearchMode) return;
     catalogPage++;
     await fetchCatalogPage();
   }
 
   async function fetchCatalogPage() {
     const grid = document.getElementById('catalogGrid');
-    if (!grid) return;
-    if (catalogPage === 1) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Chargement...</div>`;
+    if (!grid || catalogFetching) return;
+    catalogFetching = true;
 
     let url = "";
     if (catalogCategory === 'trending') {
@@ -1860,10 +2006,14 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         .filter(item => !existingTitles.has(item.title.toLowerCase()));
 
       catalogItems = [...catalogItems, ...shuffleArray(mapped)];
-      renderCatalogGrid();
     } catch (e) {
-      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Erreur de chargement TMDB.</div>`;
+      if (!catalogItems.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Erreur de chargement TMDB.</div>`;
+      }
+    } finally {
+      catalogFetching = false;
     }
+    if (catalogItems.length) renderCatalogGrid(false);
   }
 
   let quickSearchTimer;
@@ -1874,6 +2024,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       return;
     }
     quickSearchTimer = setTimeout(async () => {
+      catalogSearchMode = true;
       const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(q)}`);
       const data = await res.json();
       catalogItems = (data.results || [])
@@ -1906,42 +2057,65 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const unseenSet = new Set(state.unseen.map(u => normalizeTitleKey(u.title)));
     const dismissedSet = new Set(state.dismissed.map(d => normalizeTitleKey(d)));
 
-    const visibleItems = catalogItems
-      .map((item, originalIdx) => ({ ...item, originalIdx }))
-      .filter(item => {
+    const baseItems = catalogItems
+      .map((item, originalIdx) => ({ item, originalIdx }))
+      .filter(({item}) => {
         if (showAlreadyHandled) return true;
         const k = normalizeTitleKey(item.title);
         return !seenSet.has(k) && !unseenSet.has(k) && !dismissedSet.has(k) && !isSnoozed(item);
       });
 
-    if (!showAlreadyHandled && visibleItems.length < 12 && catalogPage < 15) {
-      loadMoreCatalog();
-      return;
-    }
-    if (!visibleItems.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
-        Toutes les œuvres de cette page ont été triées !<br>Clique sur <strong>Charger plus de nouveaux titres</strong> ci-dessous.
-      </div>`;
-      return;
-    }
-    grid.innerHTML = visibleItems.map((item,idx) => {
-      const real = catalogItems[item.originalIdx];
+    const accessible = baseItems.filter(({item}) => platformAccess(item) === 'accessible');
+    const unknown = baseItems.filter(({item}) => platformAccess(item) === 'unknown');
+    const inaccessible = baseItems.filter(({item}) => platformAccess(item) === 'inaccessible');
+    updatePlatformScope('catalog', state.onlyMyPlatforms ? inaccessible.length : 0, unknown.length, inaccessible.length);
+
+    const cardHtml = ({item, originalIdx}, idx) => {
       const meta=[luxType(item),item.year].filter(Boolean).map(esc).join(' · ');
       return `
         <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms">
-          ${luxHero(item,platformBadge(real),item.tmdbScore?`TMDB ${esc(item.tmdbScore)}`:'',meta,`openDetailFromCatalog(${item.originalIdx})`,true)}
+          ${luxHero(item,platformBadge(item),item.tmdbScore?`TMDB ${esc(item.tmdbScore)}`:'',meta,`openDetailFromCatalog(${originalIdx})`,true)}
           <div class="lux-body">
             ${genreLabel(item)?`<div class="lux-genre">${esc(genreLabel(item))}</div>`:''}
             ${synopsisHtml(item)}
             <div class="lux-actions">
-              <button class="lux-act primary" onclick="openAddFromCatalog(${item.originalIdx})">✓ Noter</button>
-              <button class="lux-act secondary" onclick="toggleUnseenFromCatalog(${item.originalIdx})">🔖 De côté</button>
-              <button class="lux-act icon" onclick="openSnoozeFromCatalog(${item.originalIdx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
+              <button class="lux-act primary" onclick="openAddFromCatalog(${originalIdx})">✓ Noter</button>
+              <button class="lux-act secondary" onclick="toggleUnseenFromCatalog(${originalIdx})">🔖 De côté</button>
+              <button class="lux-act icon" onclick="openSnoozeFromCatalog(${originalIdx})" title="Pas maintenant" aria-label="Pas maintenant">⏸</button>
             </div>
           </div>
         </article>`;
-    }).join('');
-    enrichList(visibleItems.map(i=>catalogItems[i.originalIdx]), ()=>renderCatalogGrid(showAlreadyHandled));
+    };
+
+    if (state.onlyMyPlatforms) {
+      const unknownHead = unknown.length ? `<div class="platform-unknown-head">Plateforme à vérifier (${unknown.length})<small>Ces titres restent visibles en fin de liste tant que leur disponibilité française n’est pas confirmée.</small></div>` : '';
+      grid.innerHTML = accessible.map(cardHtml).join('') + unknownHead + unknown.map((entry,idx)=>cardHtml(entry,accessible.length+idx)).join('');
+      if (!accessible.length && !unknown.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
+          ${inaccessible.length ? `Aucun titre accessible sur tes plateformes dans cette sélection.<br>${inaccessible.length} titre${inaccessible.length>1?'s sont masqués':' est masqué'} : désactive « Seulement mes plateformes » pour explorer, ou charge plus de titres.` : `Toutes les œuvres de cette page ont été triées !<br>Clique sur <strong>Charger plus de nouveaux titres</strong> ci-dessous.`}
+        </div>`;
+      }
+    } else {
+      grid.innerHTML = baseItems.map(cardHtml).join('');
+      if (!baseItems.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
+          Toutes les œuvres de cette page ont été triées !<br>Clique sur <strong>Charger plus de nouveaux titres</strong> ci-dessous.
+        </div>`;
+      }
+    }
+
+    const realItems = baseItems.map(({item})=>item);
+    ensurePlatforms(realItems, ()=>renderCatalogGrid(showAlreadyHandled));
+    enrichList(realItems, ()=>renderCatalogGrid(showAlreadyHandled));
+
+    // Remplissage non bloquant : on garde les cartes affichées et on va
+    // chercher la page suivante seulement quand les vérifications en cours
+    // sont terminées, pour ne pas enchaîner les pages à l’aveugle.
+    const pendingChecks = realItems.some(item => platformChecking.has(platformCheckKey(item)) || needsPlatformCheck(item));
+    const needsMore = state.onlyMyPlatforms ? accessible.length < 12 : baseItems.length < 12;
+    if (!showAlreadyHandled && !catalogSearchMode && needsMore && !pendingChecks && !catalogFetching && catalogPage < 15 && catalogItems.length) {
+      loadMoreCatalog();
+    }
   }
 
   function openAddFromCatalog(idx) {
@@ -1960,7 +2134,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       ...state.unseen.filter(u => u.title.toLowerCase() !== key)
     ];
     saveState();
-    renderCatalogGrid();
+    renderCatalogGrid(catalogSearchMode);
     showToast(`🔖 "${item.title}" mis de côté !`);
   }
 
@@ -2001,7 +2175,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.unseen.splice(idx, 1);
     saveState();
     renderUnseen();
-    renderCatalogGrid();
+    renderCatalogGrid(catalogSearchMode);
   }
 
   function renderPlatforms() {
@@ -2025,6 +2199,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
     saveState();
     renderPlatforms();
+    renderCatalogGrid(catalogSearchMode);
+    renderRecommendations();
   }
 
   function saveTmdbKey(val) {
@@ -2275,7 +2451,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.unseen = [obj, ...state.unseen.filter(u => u.title.toLowerCase() !== obj.title.toLowerCase())];
     saveState();
     closeAddModal();
-    renderCatalogGrid();
+    renderCatalogGrid(catalogSearchMode);
     showToast(`🔖 "${obj.title}" mis de côté !`);
   }
 
@@ -2318,7 +2494,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     saveState();
     closeAddModal();
     renderWorks();
-    renderCatalogGrid();
+    renderCatalogGrid(catalogSearchMode);
     renderUnseen();
     renderRecommendations();
     showToast(work.abandoned ? `🛑 "${work.title}" marqué comme abandonné` : `"${work.title}" enregistré (${work.rating}/10) !`);
@@ -2335,7 +2511,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.works = state.works.filter(w => w.id !== id);
     saveState();
     renderWorks();
-    renderCatalogGrid();
+    renderCatalogGrid(catalogSearchMode);
     checkNewSeasonsRadar();
   }
 
@@ -2497,7 +2673,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function normalizeTitleKey(t) {
     return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   }
-  function getCombinedRecommendations() {
+  function getCombinedRecommendationsRaw() {
     const combined = [];
     const seen = new Set();
     const excluded = new Set();
@@ -2516,8 +2692,15 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.smartRecommendations.forEach(r=>push(r,false));
     return combined
       .map(r=>({...r,_adj:adjustedScore(r)}))
-      .sort((a,b)=>b._adj-a._adj)
-      .slice(0,60);
+      .sort((a,b)=>b._adj-a._adj);
+  }
+  function getCombinedRecommendations() {
+    const all = getCombinedRecommendationsRaw();
+    if (!state.onlyMyPlatforms) return all;
+    return [
+      ...all.filter(r=>platformAccess(r)==='accessible'),
+      ...all.filter(r=>platformAccess(r)==='unknown')
+    ];
   }
 
   function hideRecTemporarily(title) {
@@ -2543,6 +2726,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
           poster: rec.poster || "",
           synopsis: rec.synopsis || rec.overview || "",
           platform: rec.platform || null,
+          platforms: Array.isArray(rec.platforms) ? rec.platforms : undefined,
           platformCheckedAt: rec.platformCheckedAt || null,
           genreIds: rec.genreIds || [],
           addedAt: new Date().toISOString()
@@ -2589,7 +2773,13 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       }
     }
 
-    const allList = getCombinedRecommendations();
+    const rawList = getCombinedRecommendationsRaw();
+    const inaccessibleRecs = rawList.filter(r=>platformAccess(r)==='inaccessible');
+    const unknownRecs = rawList.filter(r=>platformAccess(r)==='unknown');
+    const allList = state.onlyMyPlatforms
+      ? [...rawList.filter(r=>platformAccess(r)==='accessible'), ...unknownRecs]
+      : rawList;
+    updatePlatformScope('rec', state.onlyMyPlatforms ? inaccessibleRecs.length : 0, unknownRecs.length, inaccessibleRecs.length);
     const aiRemaining = state.aiRecommendations.filter(r => r && r.title && !sessionHiddenTitles.has(r.title.toLowerCase())).length;
 
     const stockEl = document.getElementById('stockStatusLabel');
@@ -2617,40 +2807,50 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if (activeRecFilter === 'movie' || activeRecFilter === 'tv' || activeRecFilter === 'anime') {
       list = list.filter(r => r.type === activeRecFilter);
     }
-    if(activeRecPlatform!=='all') list=list.filter(r=>r.platform===activeRecPlatform);
+    if(activeRecPlatform!=='all') list=list.filter(r=>itemPlatformNames(r).includes(activeRecPlatform));
     if(activeRecDuration==='short') list=list.filter(r=>Number(r.runtime)>0&&Number(r.runtime)<=100);
     if(activeRecDuration==='long') list=list.filter(r=>Number(r.runtime)>100);
     const ratingOf=r=>Math.max(parseInt(r.rtScore||'0')||0,(parseFloat(r.scScore||'0')||0)*10,(parseFloat(r.tmdbScore||'0')||0)*10);
-    list=[...list].sort((a,b)=>{
+    const sortRecs=arr=>[...arr].sort((a,b)=>{
       if(activeRecSort==='rating') return ratingOf(b)-ratingOf(a)||b._adj-a._adj;
       if(activeRecSort==='recent') return (parseInt(b.year||'0')-parseInt(a.year||'0'))||b._adj-a._adj;
       if(activeRecSort==='short') return ((Number(a.runtime)||9999)-(Number(b.runtime)||9999))||b._adj-a._adj;
       return b._adj-a._adj;
     });
+    list=(state.onlyMyPlatforms
+      ? [...sortRecs(list.filter(r=>platformAccess(r)==='accessible')), ...sortRecs(list.filter(r=>platformAccess(r)==='unknown'))]
+      : sortRecs(list)).slice(0,60);
+
+    const underlying=[...state.aiRecommendations,...state.smartRecommendations];
+    ensurePlatforms(underlying, ()=>{saveState();renderRecommendations();});
 
     if (!list.length) {
       container.innerHTML = `<div class="card" style="text-align:center; padding:32px 16px;">
         <div style="font-size:28px; margin-bottom:8px;">✨</div>
         <strong>Aucune fiche dans ce filtre</strong>
         <p style="font-size:13px; color:var(--text-muted); margin:8px 0 14px;">
-          Essaie une autre plateforme, ajoute des idées ou actualise les propositions.
+          ${state.onlyMyPlatforms&&inaccessibleRecs.length?`${inaccessibleRecs.length} titre${inaccessibleRecs.length>1?'s sont masqués':' est masqué'}, hors de tes plateformes. Désactive « Seulement mes plateformes » pour explorer, ou essaie une autre plateforme.`:'Essaie une autre plateforme, ajoute des idées ou actualise les propositions.'}
         </p>
         <div style="display:flex; gap:8px;">
           <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="refreshSmartRecs(true)">Ajouter des idées</button>
           <button class="btn-primary" style="flex:1; margin-top:0;" onclick="refreshForYou(true)">Actualiser</button>
         </div>
       </div>`;
+      enrichList(underlying, ()=>{saveState();renderRecommendations();});
       return;
     }
 
     window._renderedRecs = list;
+    const firstUnknownIdx = state.onlyMyPlatforms ? list.findIndex(r=>platformAccess(r)==='unknown') : -1;
+    const unknownInList = state.onlyMyPlatforms ? list.filter(r=>platformAccess(r)==='unknown').length : 0;
     container.innerHTML = list.map((r, recIdx) => {
       const safeTitle = r.title.replace(/'/g, "\\'");
       const dur=durationLabel(r);
       const meta=[luxType(r),r.year,dur].filter(Boolean).map(esc).join(' · ');
       const scores=[r.rtScore?`RT ${esc(r.rtScore)}`:'',r.scScore?`SensCritique ${esc(r.scScore)}`:'',r.tmdbScore?`TMDB ${esc(r.tmdbScore)}/10`:''].filter(Boolean);
       const qFr=encodeURIComponent(r.title),qOrig=encodeURIComponent(r.originalTitle||r.title);
-      return `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
+      const unknownHead = recIdx===firstUnknownIdx ? `<div class="platform-unknown-head">Plateforme à vérifier (${unknownInList})<small>Ces propositions restent visibles en fin de liste tant que leur disponibilité française n’est pas confirmée.</small></div>` : '';
+      return unknownHead + `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
         ${luxHero(r,platformBadge(r),`ADN ${esc(r.score||92)}`,meta,`openDetailFromRec(${recIdx})`,false)}
         <div class="lux-body">
           ${synopsisBlock(r)}
@@ -2667,7 +2867,6 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         </div>
       </article>`;
     }).join('');
-    const underlying=[...state.aiRecommendations,...state.smartRecommendations];
     enrichList(underlying, ()=>{saveState();renderRecommendations();});
   }
 
@@ -2797,6 +2996,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       try {
         state = JSON.parse(e.target.result);
         if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
+        if (!Array.isArray(state.platforms)) state.platforms = ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+", "Arte.tv", "Cinéma"];
+        state.onlyMyPlatforms = state.onlyMyPlatforms !== false;
         if (!state.unseen) state.unseen = [];
         if (!state.customTags) state.customTags = [];
         if (!state.mutedSeasonIds) state.mutedSeasonIds = [];
@@ -2813,6 +3014,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   function init() {
+    try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
     try { updateHeaderStats(); } catch (e) {}
     try { renderPlatforms(); } catch (e) {}
     try { renderRecommendations(); } catch (e) {}
