@@ -4,9 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0B0D14" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CinéADN" />
   <title>CinéADN • Mon Radar IA</title>
+
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -21,6 +28,8 @@
       --accent-soft: rgba(245, 158, 11, 0.15);
       --purple: #8B5CF6;
       --purple-soft: rgba(139, 92, 246, 0.16);
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
       --green: #10B981;
       --green-soft: rgba(16, 185, 129, 0.18);
       --red: #EF4444;
@@ -33,43 +42,37 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 92px;
+      padding-bottom: 96px;
       min-height: 100vh;
       line-height: 1.45;
     }
 
     /* Header */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: sticky; top: 0; z-index: 30;
       background: rgba(11, 13, 20, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, var(--accent), var(--purple));
-      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
     }
     .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { font-size: 11px; color: var(--text-muted); display: block; }
 
     .btn-sync-top {
       background: linear-gradient(135deg, var(--purple), #6D28D9);
-      color: #fff; border: none; padding: 8px 13px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      color: #fff; border: none; padding: 9px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
       box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
     }
 
     /* Main Container */
-    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
     .tab-view { display: none; animation: fadeIn 0.2s ease; }
     .tab-view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -95,26 +98,70 @@
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
     .section-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
 
+    /* Season Alert Banner */
+    .season-alert {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+      display: flex; gap: 12px; align-items: center;
+    }
+    .season-alert img { width: 48px; height: 72px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+
+    /* Quick Catalog Grid */
+    .catalog-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .catalog-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .cat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .cat-poster-wrap { position: relative; aspect-ratio: 2/3; background: var(--surface-2); cursor: pointer; }
+    .cat-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-badge {
+      position: absolute; top: 6px; left: 6px; background: rgba(11, 13, 20, 0.85);
+      color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+      text-transform: uppercase;
+    }
+    .cat-body { padding: 7px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .cat-title { font-size: 11px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .cat-actions { display: flex; gap: 4px; }
+    .cat-btn-rate {
+      flex: 1; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(245,158,11,0.3); border-radius: 6px; padding: 5px 2px;
+      font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .cat-btn-unseen {
+      background: var(--surface-2); color: var(--text-muted);
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px;
+      font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn-unseen.active { background: var(--blue-soft); color: #60A5FA; border-color: var(--blue); }
+
     /* Recommendation Card */
     .rec-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .rec-top { display: flex; gap: 14px; padding: 14px; }
     .rec-poster {
-      width: 92px; height: 138px; border-radius: 10px; object-fit: cover;
+      width: 96px; height: 144px; border-radius: 10px; object-fit: cover;
       background: var(--surface-2); flex-shrink: 0;
     }
     .rec-info { flex: 1; min-width: 0; }
-    .rec-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .rec-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
     .badge {
-      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
       text-transform: uppercase; letter-spacing: 0.03em;
     }
     .badge-score { background: var(--green-soft); color: var(--green); }
+    .badge-ai { background: var(--purple-soft); color: #C4B5FD; }
+    .badge-radar { background: var(--blue-soft); color: #60A5FA; }
     .badge-type { background: var(--surface-2); color: var(--text-muted); }
     .badge-plat { background: var(--accent-soft); color: var(--accent); }
-    .badge-idol { background: rgba(244, 63, 94, 0.18); color: #FB7185; }
     .rec-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
     .rec-reason {
       font-size: 12.5px; color: #D1D5DB; background: rgba(255,255,255,0.03);
@@ -128,14 +175,12 @@
     .ext-link {
       display: flex; align-items: center; justify-content: center; gap: 6px;
       background: var(--surface-2); color: var(--text); text-decoration: none;
-      font-size: 11.5px; font-weight: 600; padding: 8px; border-radius: 10px;
+      font-size: 11.5px; font-weight: 600; padding: 9px; border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .rec-actions {
-      display: flex; border-top: 1px solid var(--border);
-    }
+    .rec-actions { display: flex; border-top: 1px solid var(--border); }
     .rec-actions button {
-      flex: 1; background: transparent; border: none; padding: 11px;
+      flex: 1; background: transparent; border: none; padding: 12px;
       font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .btn-seen { color: var(--green); border-right: 1px solid var(--border) !important; }
@@ -173,14 +218,32 @@
     .mini-tag { font-size: 10px; padding: 2px 6px; border-radius: 5px; }
     .mini-tag.pos { background: var(--green-soft); color: var(--green); }
     .mini-tag.neg { background: var(--red-soft); color: var(--red); }
+    .mini-tag.season { background: var(--purple-soft); color: #C4B5FD; }
     .rating-pill {
       background: var(--accent-soft); color: var(--accent); font-weight: 800;
       font-size: 14px; padding: 6px 10px; border-radius: 10px; flex-shrink: 0;
     }
 
+    /* Seasons Picker in Modal */
+    .seasons-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin: 10px 0;
+    }
+    .seasons-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .season-chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .season-chip.checked {
+      background: var(--purple-soft); border-color: var(--purple); color: #E9D5FF;
+    }
+
     /* Actors Grid */
     .actors-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .actors-grid { grid-template-columns: repeat(4, 1fr); }
     }
     .actor-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -234,9 +297,9 @@
     /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: rgba(15, 18, 28, 0.94); backdrop-filter: blur(16px);
+      background: rgba(15, 18, 28, 0.95); backdrop-filter: blur(16px);
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
     }
     .nav-btn {
       background: none; border: none; color: var(--text-muted);
@@ -247,14 +310,14 @@
     .nav-btn span.icon { font-size: 20px; }
     .nav-add {
       background: linear-gradient(135deg, var(--accent), var(--purple));
-      color: #fff !important; width: 46px; height: 46px; border-radius: 50%;
+      color: #fff !important; width: 48px; height: 48px; border-radius: 50%;
       display: grid; place-items: center; font-size: 24px !important;
-      margin-top: -18px; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+      margin-top: -20px; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
     }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
@@ -311,25 +374,61 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
-    <div class="filter-bar" id="recFilters">
-      <button class="pill active" onclick="filterRecs('all', this)">Tout</button>
-      <button class="pill" onclick="filterRecs('movie', this)">Films</button>
-      <button class="pill" onclick="filterRecs('tv', this)">Séries</button>
-      <button class="pill" onclick="filterRecs('anime', this)">Animés</button>
+    <div id="seasonAlertsContainer"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div class="filter-bar" id="recFilters" style="margin-bottom:0; padding-bottom:0;">
+        <button class="pill active" onclick="filterRecs('all', this)">Tout</button>
+        <button class="pill" onclick="filterRecs('movie', this)">Films</button>
+        <button class="pill" onclick="filterRecs('tv', this)">Séries</button>
+        <button class="pill" onclick="filterRecs('anime', this)">Animés</button>
+      </div>
+      <button class="pill" onclick="refreshSmartRecs(true)" style="border-color:var(--purple); color:#C4B5FD;">🔄 Actualiser</button>
     </div>
-    <div id="recommendationsList"></div>
+
+    <div id="recommendationsList" style="margin-top:10px;"></div>
   </section>
 
-  <!-- TAB 2: MA COLLECTION -->
+  <!-- TAB 2: MA COLLECTION + NOTATION RAPIDE + PAS VU -->
   <section id="tab-collection" class="tab-view">
     <div class="filter-bar">
-      <button class="pill active" onclick="filterWorks('all', this)">Toutes</button>
-      <button class="pill" onclick="filterWorks('top', this)">Coups de cœur (8-10)</button>
-      <button class="pill" onclick="filterWorks('movie', this)">Films</button>
-      <button class="pill" onclick="filterWorks('tv', this)">Séries</button>
-      <button class="pill" onclick="filterWorks('anime', this)">Animés</button>
+      <button class="pill active" onclick="setCollectionMode('catalog', this)">⚡ Noter en rafale</button>
+      <button class="pill" onclick="setCollectionMode('myworks', this)">📚 Mes Notes (<span id="countRated">0</span>)</button>
+      <button class="pill" onclick="setCollectionMode('unseen', this)">👁️ Pas vus (<span id="countUnseen">0</span>)</button>
     </div>
-    <div id="worksList"></div>
+
+    <!-- VUE CATALOGUE RAPIDE -->
+    <div id="catalogView">
+      <div class="search-box" style="margin-bottom:10px;">
+        <input type="text" id="quickCatalogSearch" placeholder="Rechercher un titre pour le noter ou le mettre en 'Pas vu'..." oninput="searchCatalogDirect(this.value)" />
+      </div>
+      <div class="filter-bar">
+        <button class="pill active" onclick="loadCatalogCategory('trending', this)">🔥 Tendances</button>
+        <button class="pill" onclick="loadCatalogCategory('top_tv', this)">📺 Séries Cultes</button>
+        <button class="pill" onclick="loadCatalogCategory('top_movie', this)">🎬 Films Cultes</button>
+        <button class="pill" onclick="loadCatalogCategory('anime', this)">⛩️ Animés</button>
+      </div>
+      <div id="catalogGrid" class="catalog-grid"></div>
+      <button class="btn-secondary" id="loadMoreCatalogBtn" onclick="loadMoreCatalog()">Charger plus de titres...</button>
+    </div>
+
+    <!-- VUE MES OEUVRES NOTEES -->
+    <div id="myWorksView" style="display:none;">
+      <div class="filter-bar">
+        <button class="pill active" onclick="filterWorks('all', this)">Toutes</button>
+        <button class="pill" onclick="filterWorks('top', this)">Coups de cœur (8-10)</button>
+        <button class="pill" onclick="filterWorks('movie', this)">Films</button>
+        <button class="pill" onclick="filterWorks('tv', this)">Séries</button>
+        <button class="pill" onclick="filterWorks('anime', this)">Animés</button>
+      </div>
+      <div id="worksList"></div>
+    </div>
+
+    <!-- VUE PAS VUS (RADAR) -->
+    <div id="unseenView" style="display:none;">
+      <div class="section-sub">Œuvres que tu n'as pas encore vues : elles restent actives dans le radar pour être proposées par l'algorithme si elles collent à tes goûts.</div>
+      <div id="unseenList"></div>
+    </div>
   </section>
 
   <!-- TAB 3: CASTING & TALENTS -->
@@ -357,13 +456,13 @@
   <section id="tab-sync" class="tab-view">
     <div class="card">
       <div class="section-title">1. Envoyer ton profil ADN à Gemini ou Muse</div>
-      <div class="section-sub">Compile tes notes, tes 20 critères pondérés, tes acteurs favoris et tes plateformes actives dans un prompt chirurgical.</div>
+      <div class="section-sub">Envoie tes notes, tes 20 critères pondérés, le détail de tes saisons vues, tes œuvres "Pas vu" en radar, tes acteurs favoris et tes plateformes actives.</div>
       <button class="btn-primary" onclick="copyDNAPrompt()">📋 Copier mon Profil ADN pour l'IA</button>
     </div>
 
     <div class="card">
       <div class="section-title">2. Importer les sélections de Gemini ou Muse</div>
-      <div class="section-sub">Colle ici le bloc JSON généré par l'IA pour afficher les fiches avec affiches, Rotten Tomatoes, SensCritique et bandes-annonces.</div>
+      <div class="section-sub">Colle ici le bloc JSON généré par l'IA pour l'afficher en tête de ton onglet "Pour Toi".</div>
       <textarea id="aiJsonInput" rows="4" placeholder='Colle ici le code JSON reçu de Gemini ou Muse...'></textarea>
       <button class="btn-primary" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); color:#fff;" onclick="importAIRecommendations()">✨ Charger les propositions IA</button>
     </div>
@@ -376,8 +475,8 @@
 
     <div class="card">
       <div class="section-title">🔑 Clé API TMDB (Affiches & Portraits)</div>
-      <div class="section-sub">Gratuite sur themoviedb.org (v3 auth). Permet de récupérer automatiquement toutes les images.</div>
-      <input type="password" id="tmdbKeyInput" placeholder="Colle ta clé API TMDB v3 ici..." onchange="saveTmdbKey(this.value)" />
+      <div class="section-sub">Pré-configurée automatiquement pour récupérer les affiches HD, saisons et portraits d'acteurs.</div>
+      <input type="password" id="tmdbKeyInput" placeholder="Clé API TMDB v3" onchange="saveTmdbKey(this.value)" />
     </div>
 
     <div class="card">
@@ -396,7 +495,7 @@
     <span class="icon">✨</span><span>Pour Toi</span>
   </button>
   <button class="nav-btn" id="nav-collection" onclick="switchTab('collection')">
-    <span class="icon">🎞️</span><span>Mes Œuvres</span>
+    <span class="icon">🎞️</span><span>Noter / Liste</span>
   </button>
   <button class="nav-btn" onclick="openAddModal()">
     <span class="nav-add">+</span>
@@ -428,11 +527,20 @@
         <div id="previewTitle" style="font-weight:700; font-size:14px;"></div>
         <div id="previewMeta" style="font-size:12px; color:var(--text-muted);"></div>
       </div>
-      <select id="workTypeSelect" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:6px; border-radius:8px; font-size:12px;">
+      <select id="workTypeSelect" onchange="handleTypeChange(this.value)" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:6px; border-radius:8px; font-size:12px;">
         <option value="movie">Film</option>
         <option value="tv">Série</option>
         <option value="anime">Animé</option>
       </select>
+    </div>
+
+    <!-- SÉLECTEUR DE SAISONS VUES (POUR SÉRIES & ANIMÉS) -->
+    <div id="seasonsPickerBox" class="seasons-box" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12.5px; font-weight:700;">📺 Saisons vues (<span id="seasonsTotalLabel">?</span> dispo)</span>
+        <button type="button" onclick="toggleAllSeasons()" style="background:none; border:none; color:var(--accent); font-size:11.5px; font-weight:700; cursor:pointer;">Tout cocher</button>
+      </div>
+      <div id="seasonsChipsContainer" class="seasons-chips"></div>
     </div>
 
     <div class="slider-box">
@@ -452,12 +560,51 @@
       <input type="text" id="workNoteInput" placeholder="Commentaire libre (optionnel)..." />
     </div>
 
-    <button class="btn-primary" onclick="saveWork()">Enregistrer dans ma collection</button>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="markCurrentDraftAsUnseen()">👁️ Pas vu (Radar)</button>
+      <button class="btn-primary" style="flex:2; margin-top:0;" onclick="saveWork()">Enregistrer ma note</button>
+    </div>
   </div>
 </div>
 
 <script>
+  // --- GÉNÉRATION DU MANIFESTE PWA ---
+  (function setupPWA() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#F59E0B');
+    grad.addColorStop(1, '#8B5CF6');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 512, 512, 110);
+    ctx.fill();
+    ctx.font = '260px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🎬', 256, 275);
+    const pngIcon = canvas.toDataURL('image/png');
+    document.getElementById('apple-icon').href = pngIcon;
+
+    const manifest = {
+      name: "CinéADN • Mon Radar IA",
+      short_name: "CinéADN",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#0B0D14",
+      theme_color: "#0B0D14",
+      orientation: "portrait",
+      icons: [{ src: pngIcon, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+  })();
+
   // --- CONFIGURATION & DONNÉES DE RÉFÉRENCE ---
+  const DEFAULT_TMDB_KEY = "8f3f6a0398d0bad0e3550ae57de74672";
+
   const PLATFORMS = [
     "Netflix", "Prime Video", "Disney+", "Max (HBO)", "Apple TV+",
     "Canal+", "Paramount+", "Crunchyroll", "ADN", "Arte.tv", "MUBI", "Cinéma"
@@ -469,8 +616,8 @@
       tags: ["Belle écriture", "Plot twist", "Rythme maîtrisé", "Fin mémorable", "Univers riche"]
     },
     {
-      name: "❤️ Émotion & Psychologie",
-      tags: ["Grosse émotion", "Tension / Suspense", "Psychologie fine", "Personnages attachants", "Sombre / Dérangeant"]
+      name: "❤️ Émotion, Peur & Psychologie",
+      tags: ["Grosse émotion", "Terrifiant", "Tension / Suspense", "Psychologie fine", "Personnages attachants"]
     },
     {
       name: "🎨 Esthétique & Technique",
@@ -482,34 +629,37 @@
     }
   ];
 
-  const DEFAULT_RECS = [
-    {
-      title: "The Leftovers",
-      year: "2014",
-      type: "tv",
-      score: 99,
-      platform: "Max (HBO)",
-      reason: "Exemple de fiche : écriture bouleversante, atmosphère mystérieuse et bande originale magistrale de Max Richter.",
-      actors: ["Carrie Coon", "Justin Theroux"],
-      poster: ""
-    }
-  ];
+  const ALL_TAGS_FLAT = KEYWORD_GROUPS.flatMap(g => g.tags);
 
   // --- ÉTAT DE L'APPLICATION ---
-  let state = JSON.parse(localStorage.getItem('cineadn_state')) || {
-    tmdbKey: "",
+  let savedState = JSON.parse(localStorage.getItem('cineadn_state'));
+  let state = savedState || {
+    tmdbKey: DEFAULT_TMDB_KEY,
     platforms: ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Canal+"],
     works: [],
+    unseen: [],
     actors: [],
-    recommendations: DEFAULT_RECS,
+    aiRecommendations: [],
+    smartRecommendations: [],
     dismissed: []
   };
+  if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
+  if (!state.unseen) state.unseen = [];
+  if (!state.aiRecommendations) state.aiRecommendations = state.recommendations || [];
+  if (!state.smartRecommendations) state.smartRecommendations = [];
 
   let currentWorkDraft = null;
-  let currentTagStates = {}; // { "Belle écriture": "pos" | "neg" }
+  let currentTagStates = {};
+  let currentTotalSeasons = 0;
+  let currentWatchedSeasons = [];
+
   let activeRecFilter = 'all';
   let activeWorkFilter = 'all';
   let activeActorFilter = 'all';
+
+  let catalogCategory = 'trending';
+  let catalogPage = 1;
+  let catalogItems = [];
 
   function saveState() {
     localStorage.setItem('cineadn_state', JSON.stringify(state));
@@ -525,7 +675,9 @@
 
   function updateHeaderStats() {
     document.getElementById('headerStats').textContent =
-      `${state.works.length} œuvre${state.works.length > 1 ? 's' : ''} • ${state.actors.length} talent${state.actors.length > 1 ? 's' : ''}`;
+      `${state.works.length} notée${state.works.length > 1 ? 's' : ''} • ${state.unseen.length} radar • ${state.actors.length} talent${state.actors.length > 1 ? 's' : ''}`;
+    document.getElementById('countRated').textContent = state.works.length;
+    document.getElementById('countUnseen').textContent = state.unseen.length;
   }
 
   // --- NAVIGATION ---
@@ -535,9 +687,384 @@
     document.getElementById(`tab-${tab}`).classList.add('active');
     const navBtn = document.getElementById(`nav-${tab}`);
     if (navBtn) navBtn.classList.add('active');
+    if (tab === 'collection' && catalogItems.length === 0) {
+      loadCatalogCategory('trending');
+    }
   }
 
-  // --- RENDER PLATEFORMES & RÉGLAGES ---
+  function setCollectionMode(mode, btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('catalogView').style.display = mode === 'catalog' ? 'block' : 'none';
+    document.getElementById('myWorksView').style.display = mode === 'myworks' ? 'block' : 'none';
+    document.getElementById('unseenView').style.display = mode === 'unseen' ? 'block' : 'none';
+    if (mode === 'unseen') renderUnseen();
+  }
+
+  // --- MOTEUR DE RECOMMANDATION INTELLIGENT INTÉGRÉ ("POUR TOI" TEMPS RÉEL) ---
+  async function refreshSmartRecs(manualTrigger = false) {
+    if (!state.tmdbKey) return;
+    if (manualTrigger) showToast("Analyse de ton ADN en cours...");
+
+    const seenTitles = new Set(state.works.map(w => w.title.toLowerCase()));
+    const dismissedSet = new Set(state.dismissed.map(d => d.toLowerCase()));
+    const unseenMap = {};
+    state.unseen.forEach(u => { unseenMap[u.title.toLowerCase()] = u; });
+
+    const candidates = new Map(); // title.toLowerCase() -> rec object
+
+    try {
+      // 1. Recommandations basées sur tes meilleurs coups de cœur (>= 7.5/10)
+      const topWorks = [...state.works]
+        .filter(w => w.rating >= 7.5 && w.tmdbId)
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 4);
+
+      for (const w of topWorks) {
+        const mediaEndpoint = w.type === 'movie' ? 'movie' : 'tv';
+        const res = await fetch(`https://api.themoviedb.org/3/${mediaEndpoint}/${w.tmdbId}/recommendations?api_key=${state.tmdbKey}&language=fr-FR&page=1`);
+        const data = await res.json();
+        (data.results || []).slice(0, 6).forEach(item => {
+          const title = item.title || item.name;
+          if (!title || !item.poster_path) return;
+          const key = title.toLowerCase();
+          if (seenTitles.has(key) || dismissedSet.has(key)) return;
+
+          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
+          const type = isAnime ? 'anime' : (item.media_type || mediaEndpoint);
+          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+          const isInRadar = Boolean(unseenMap[key]);
+
+          if (!candidates.has(key)) {
+            candidates.set(key, {
+              tmdbId: item.id,
+              title,
+              year: date,
+              type,
+              score: Math.min(98, Math.round(82 + (item.vote_average || 7) * 1.5 + (isInRadar ? 5 : 0))),
+              poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+              source: isInRadar ? 'radar' : 'auto',
+              reason: isInRadar
+                ? `Dans ta liste "Pas vu" + proche de "${w.title}" (${w.rating}/10).`
+                : `Parce que tu as noté "${w.title}" ${w.rating}/10 (${(w.posTags || []).slice(0, 2).join(', ') || 'coup de cœur'}).`,
+              actors: []
+            });
+          } else {
+            const existing = candidates.get(key);
+            existing.score = Math.min(99, existing.score + 3);
+          }
+        });
+      }
+
+      // 2. Projets de tes acteurs IDOLES (3 cœurs) et Valeurs sûres (2 cœurs)
+      const priorityActors = [...state.actors]
+        .filter(a => a.hearts >= 2 && a.id)
+        .sort((a, b) => b.hearts - a.hearts)
+        .slice(0, 5);
+
+      for (const actor of priorityActors) {
+        const res = await fetch(`https://api.themoviedb.org/3/person/${actor.id}/combined_credits?api_key=${state.tmdbKey}&language=fr-FR`);
+        const data = await res.json();
+        const bestCredits = (data.cast || [])
+          .filter(c => c.poster_path && (c.vote_count || 0) > 150)
+          .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+          .slice(0, 4);
+
+        bestCredits.forEach(item => {
+          const title = item.title || item.name;
+          if (!title) return;
+          const key = title.toLowerCase();
+          if (seenTitles.has(key) || dismissedSet.has(key)) return;
+
+          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
+          const type = isAnime ? 'anime' : item.media_type;
+          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+          const isInRadar = Boolean(unseenMap[key]);
+
+          if (candidates.has(key)) {
+            const existing = candidates.get(key);
+            if (!existing.actors.includes(actor.name)) existing.actors.push(actor.name);
+            existing.score = Math.min(99, existing.score + (actor.hearts === 3 ? 6 : 3));
+          } else {
+            candidates.set(key, {
+              tmdbId: item.id,
+              title,
+              year: date,
+              type,
+              score: actor.hearts === 3 ? 95 : 89,
+              poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+              source: isInRadar ? 'radar' : 'auto',
+              actors: [actor.name],
+              reason: `${actor.hearts === 3 ? 'Avec ton idole' : 'Avec'} ${actor.name}${isInRadar ? ' (déjà repéré dans tes "Pas vu")' : ''}.`
+            });
+          }
+        });
+      }
+
+      // 3. Si aucune œuvre n'est encore notée, proposer des pépites tendances pour démarrer
+      if (candidates.size === 0 && state.works.length === 0) {
+        const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR`);
+        const data = await res.json();
+        (data.results || []).filter(i => i.poster_path && (i.media_type === 'movie' || i.media_type === 'tv')).slice(0, 6).forEach(item => {
+          const title = item.title || item.name;
+          const key = title.toLowerCase();
+          if (dismissedSet.has(key)) return;
+          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
+          candidates.set(key, {
+            tmdbId: item.id,
+            title,
+            year: (item.release_date || item.first_air_date || "").slice(0, 4),
+            type: isAnime ? 'anime' : item.media_type,
+            score: 85,
+            poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`,
+            source: 'auto',
+            actors: [],
+            reason: "Tendance de la semaine — note quelques œuvres dans 'Noter / Liste' pour personnaliser cet onglet à 100 % !"
+          });
+        });
+      }
+
+      state.smartRecommendations = Array.from(candidates.values())
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 15);
+
+      saveState();
+      renderRecommendations();
+      if (manualTrigger) showToast(`✨ ${state.smartRecommendations.length} propositions actualisées !`);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // --- RADAR NOUVELLES SAISONS (SÉRIES & ANIMÉS) ---
+  async function checkNewSeasonsRadar() {
+    if (!state.tmdbKey) return;
+    const alerts = [];
+    const trackedSeries = state.works.filter(w => (w.type === 'tv' || w.type === 'anime') && w.tmdbId && w.rating >= 6.5);
+
+    for (const s of trackedSeries) {
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/tv/${s.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
+        const data = await res.json();
+        const airedSeasons = (data.seasons || []).filter(sec => sec.season_number > 0 && sec.air_date && new Date(sec.air_date) <= new Date());
+        const maxAired = airedSeasons.length;
+
+        if (maxAired > 0) {
+          s.totalSeasons = maxAired;
+          const watched = s.watchedSeasons || [];
+          const unwatched = airedSeasons.filter(sec => !watched.includes(sec.season_number));
+          if (unwatched.length > 0) {
+            const nextNum = unwatched[0].season_number;
+            alerts.push({
+              workId: s.id,
+              title: s.title,
+              poster: s.poster,
+              nextSeason: nextNum,
+              totalAired: maxAired,
+              watchedCount: watched.length
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    saveState();
+    const box = document.getElementById('seasonAlertsContainer');
+    if (!alerts.length) { box.innerHTML = ""; return; }
+
+    box.innerHTML = alerts.map(a => `
+      <div class="season-alert">
+        <img src="${a.poster || 'https://via.placeholder.com/50x75?text=📺'}" />
+        <div style="flex:1;">
+          <div style="font-size:11px; font-weight:800; color:var(--accent); text-transform:uppercase;">🔔 Suite disponible</div>
+          <div style="font-size:14px; font-weight:700;">${a.title} — Saison ${a.nextSeason}</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">Tu as coché ${a.watchedCount} saison(s) sur ${a.totalAired} sortie(s).</div>
+        </div>
+        <button class="pill active" onclick="openEditWork(${a.workId})" style="font-size:11px;">Mettre à jour</button>
+      </div>
+    `).join('');
+  }
+
+  // --- CATALOGUE DE NOTATION EN RAFALE (TMDB) ---
+  async function loadCatalogCategory(cat, btn = null) {
+    catalogCategory = cat;
+    catalogPage = 1;
+    catalogItems = [];
+    if (btn) {
+      btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    await fetchCatalogPage();
+  }
+
+  async function loadMoreCatalog() {
+    catalogPage++;
+    await fetchCatalogPage();
+  }
+
+  async function fetchCatalogPage() {
+    const grid = document.getElementById('catalogGrid');
+    if (catalogPage === 1) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Chargement des affiches...</div>`;
+
+    let url = "";
+    if (catalogCategory === 'trending') {
+      url = `https://api.themoviedb.org/3/trending/all/week?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
+    } else if (catalogCategory === 'top_tv') {
+      url = `https://api.themoviedb.org/3/tv/top_rated?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
+    } else if (catalogCategory === 'top_movie') {
+      url = `https://api.themoviedb.org/3/movie/top_rated?api_key=${state.tmdbKey}&language=fr-FR&page=${catalogPage}`;
+    } else if (catalogCategory === 'anime') {
+      url = `https://api.themoviedb.org/3/discover/tv?api_key=${state.tmdbKey}&language=fr-FR&with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${catalogPage}`;
+    }
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      const mapped = (data.results || [])
+        .filter(i => (i.media_type === 'movie' || i.media_type === 'tv' || !i.media_type) && i.poster_path)
+        .map(item => {
+          const title = item.title || item.name;
+          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+          const isAnime = catalogCategory === 'anime' || ((item.genre_ids || []).includes(16) && item.original_language === 'ja');
+          const type = isAnime ? 'anime' : (item.media_type || (catalogCategory === 'top_movie' ? 'movie' : 'tv'));
+          return {
+            tmdbId: item.id,
+            title,
+            year: date,
+            type,
+            poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
+          };
+        });
+
+      catalogItems = [...catalogItems, ...mapped];
+      renderCatalogGrid();
+    } catch (e) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Erreur de chargement TMDB.</div>`;
+    }
+  }
+
+  let quickSearchTimer;
+  function searchCatalogDirect(q) {
+    clearTimeout(quickSearchTimer);
+    if (!q || q.length < 2) {
+      loadCatalogCategory(catalogCategory);
+      return;
+    }
+    quickSearchTimer = setTimeout(async () => {
+      const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      catalogItems = (data.results || [])
+        .filter(i => (i.media_type === 'movie' || i.media_type === 'tv') && i.poster_path)
+        .map(item => {
+          const title = item.title || item.name;
+          const date = (item.release_date || item.first_air_date || "").slice(0, 4);
+          const isAnime = (item.genre_ids || []).includes(16) && item.original_language === 'ja';
+          return {
+            tmdbId: item.id,
+            title,
+            year: date,
+            type: isAnime ? 'anime' : item.media_type,
+            poster: `https://image.tmdb.org/t/p/w300${item.poster_path}`
+          };
+        });
+      renderCatalogGrid();
+    }, 300);
+  }
+
+  function renderCatalogGrid() {
+    const grid = document.getElementById('catalogGrid');
+    const seenMap = {};
+    state.works.forEach(w => { seenMap[w.title.toLowerCase()] = w.rating; });
+    const unseenSet = new Set(state.unseen.map(u => u.title.toLowerCase()));
+
+    grid.innerHTML = catalogItems.map((item, idx) => {
+      const ratedScore = seenMap[item.title.toLowerCase()];
+      const isUnseen = unseenSet.has(item.title.toLowerCase());
+      const typeLabel = item.type === 'anime' ? 'Animé' : item.type === 'tv' ? 'Série' : 'Film';
+      return `
+        <div class="cat-card">
+          <div class="cat-poster-wrap" onclick="openAddFromCatalog(${idx})">
+            <img src="${item.poster}" loading="lazy" />
+            <span class="cat-badge">${typeLabel}</span>
+          </div>
+          <div class="cat-body">
+            <div class="cat-title">${item.title}</div>
+            <div class="cat-actions">
+              <button class="cat-btn-rate" onclick="openAddFromCatalog(${idx})" style="${ratedScore ? 'background:var(--green-soft); color:var(--green); border-color:var(--green);' : ''}">
+                ${ratedScore ? `✓ ${ratedScore}/10` : '+ Noter'}
+              </button>
+              <button class="cat-btn-unseen ${isUnseen ? 'active' : ''}" onclick="toggleUnseenFromCatalog(${idx})" title="Pas encore vu (mettre dans le radar)">
+                👁️
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openAddFromCatalog(idx) {
+    const item = catalogItems[idx];
+    if (!item) return;
+    openAddModal();
+    selectWorkDraft(item);
+  }
+
+  function toggleUnseenFromCatalog(idx) {
+    const item = catalogItems[idx];
+    if (!item) return;
+    const key = item.title.toLowerCase();
+    const exists = state.unseen.some(u => u.title.toLowerCase() === key);
+    if (exists) {
+      state.unseen = state.unseen.filter(u => u.title.toLowerCase() !== key);
+      showToast(`Retiré des "Pas vus"`);
+    } else {
+      state.unseen.unshift({ ...item, addedAt: new Date().toISOString() });
+      showToast(`👁️ "${item.title}" ajouté au radar !`);
+    }
+    saveState();
+    renderCatalogGrid();
+    refreshSmartRecs(false);
+  }
+
+  function renderUnseen() {
+    const list = document.getElementById('unseenList');
+    if (!state.unseen.length) {
+      list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">
+        Aucune œuvre en attente.<br>Clique sur l'icône <strong>👁️</strong> sous une affiche pour la garder dans ton radar sans la noter !
+      </div>`;
+      return;
+    }
+    list.innerHTML = state.unseen.map((u, idx) => `
+      <div class="work-item">
+        <img src="${u.poster || 'https://via.placeholder.com/60x90?text=👁️'}" />
+        <div class="work-meta">
+          <h4>${u.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${u.year || ''}</span></h4>
+          <div style="font-size:11px; color:#60A5FA; margin-top:3px;">Dans le radar algorithme</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="pill active" onclick="rateFromUnseen(${idx})" style="font-size:11px;">Noter</button>
+          <button onclick="removeUnseen(${idx})" style="background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:4px;">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function rateFromUnseen(idx) {
+    const u = state.unseen[idx];
+    if (!u) return;
+    openAddModal();
+    selectWorkDraft(u);
+  }
+
+  function removeUnseen(idx) {
+    state.unseen.splice(idx, 1);
+    saveState();
+    renderUnseen();
+    renderCatalogGrid();
+  }
+
+  // --- PLATEFORMES & RÉGLAGES ---
   function renderPlatforms() {
     const grid = document.getElementById('platformsGrid');
     grid.innerHTML = PLATFORMS.map(p => {
@@ -565,7 +1092,7 @@
     showToast("Clé TMDB enregistrée !");
   }
 
-  // --- RECHERCHE TMDB (ŒUVRES) ---
+  // --- RECHERCHE TMDB DANS MODALE + GESTION DES SAISONS ---
   let workSearchTimer;
   function searchWorksTMDB(query) {
     clearTimeout(workSearchTimer);
@@ -573,15 +1100,6 @@
     if (!query || query.length < 2) { box.style.display = 'none'; return; }
 
     workSearchTimer = setTimeout(async () => {
-      if (!state.tmdbKey) {
-        // Mode manuel sans clé API
-        box.innerHTML = `<div class="ac-item" onclick='selectWorkDraft(${JSON.stringify({title: query, year: "", type: "movie", poster: ""})})'>
-          <div><strong>Ajouter "${query}"</strong><div style="font-size:11px;color:var(--text-muted)">Mode manuel (ajoute ta clé TMDB dans Réglages pour les affiches)</div></div>
-        </div>`;
-        box.style.display = 'block';
-        return;
-      }
-
       try {
         const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(query)}`);
         const data = await res.json();
@@ -606,7 +1124,7 @@
     }, 300);
   }
 
-  function selectWorkDraft(obj) {
+  async function selectWorkDraft(obj, existingWork = null) {
     currentWorkDraft = obj;
     document.getElementById('workSearchResults').style.display = 'none';
     document.getElementById('workSearchInput').value = obj.title;
@@ -614,8 +1132,85 @@
     prev.style.display = 'flex';
     document.getElementById('previewPoster').src = obj.poster || 'https://via.placeholder.com/50x75?text=🎬';
     document.getElementById('previewTitle').textContent = obj.title;
-    document.getElementById('previewMeta').textContent = obj.year || 'Nouvelle fiche';
+    document.getElementById('previewMeta').textContent = obj.year || 'Fiche sélectionnée';
     document.getElementById('workTypeSelect').value = obj.type || 'movie';
+
+    // Si c'est une série ou un animé, récupérer le nombre de saisons
+    if (obj.type === 'tv' || obj.type === 'anime') {
+      await loadSeasonsForDraft(obj.tmdbId, existingWork ? existingWork.watchedSeasons : null);
+    } else {
+      document.getElementById('seasonsPickerBox').style.display = 'none';
+      currentTotalSeasons = 0;
+      currentWatchedSeasons = [];
+    }
+  }
+
+  async function handleTypeChange(newType) {
+    if (currentWorkDraft) currentWorkDraft.type = newType;
+    if ((newType === 'tv' || newType === 'anime') && currentWorkDraft && currentWorkDraft.tmdbId) {
+      await loadSeasonsForDraft(currentWorkDraft.tmdbId, null);
+    } else if (newType === 'tv' || newType === 'anime') {
+      currentTotalSeasons = 5;
+      currentWatchedSeasons = [1];
+      renderSeasonsPicker();
+    } else {
+      document.getElementById('seasonsPickerBox').style.display = 'none';
+    }
+  }
+
+  async function loadSeasonsForDraft(tmdbId, preselectedSeasons = null) {
+    const box = document.getElementById('seasonsPickerBox');
+    box.style.display = 'block';
+    document.getElementById('seasonsChipsContainer').innerHTML = `<span style="font-size:11px; color:var(--text-muted);">Chargement des saisons...</span>`;
+
+    let total = 1;
+    if (tmdbId && state.tmdbKey) {
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
+        const data = await res.json();
+        const aired = (data.seasons || []).filter(s => s.season_number > 0);
+        total = aired.length || data.number_of_seasons || 1;
+      } catch (e) {}
+    }
+
+    currentTotalSeasons = total;
+    if (preselectedSeasons && Array.isArray(preselectedSeasons)) {
+      currentWatchedSeasons = [...preselectedSeasons];
+    } else {
+      // Par défaut, pré-cocher toutes les saisons sorties
+      currentWatchedSeasons = Array.from({ length: total }, (_, i) => i + 1);
+    }
+    renderSeasonsPicker();
+  }
+
+  function renderSeasonsPicker() {
+    document.getElementById('seasonsTotalLabel').textContent = currentTotalSeasons;
+    const container = document.getElementById('seasonsChipsContainer');
+    let html = "";
+    for (let i = 1; i <= currentTotalSeasons; i++) {
+      const checked = currentWatchedSeasons.includes(i);
+      html += `<button type="button" class="season-chip ${checked ? 'checked' : ''}" onclick="toggleSeasonChip(${i})">${checked ? '✓ ' : ''}S${i}</button>`;
+    }
+    container.innerHTML = html;
+  }
+
+  function toggleSeasonChip(num) {
+    if (currentWatchedSeasons.includes(num)) {
+      currentWatchedSeasons = currentWatchedSeasons.filter(n => n !== num);
+    } else {
+      currentWatchedSeasons.push(num);
+      currentWatchedSeasons.sort((a, b) => a - b);
+    }
+    renderSeasonsPicker();
+  }
+
+  function toggleAllSeasons() {
+    if (currentWatchedSeasons.length === currentTotalSeasons) {
+      currentWatchedSeasons = [];
+    } else {
+      currentWatchedSeasons = Array.from({ length: currentTotalSeasons }, (_, i) => i + 1);
+    }
+    renderSeasonsPicker();
   }
 
   // --- MODALE NOTATION & 20 MOTS-CLÉS ---
@@ -625,16 +1220,19 @@
       <div class="tag-group-title">${g.name}</div>
       <div class="tags-wrap">
         ${g.tags.map(tag => {
+          const idx = ALL_TAGS_FLAT.indexOf(tag);
           const st = currentTagStates[tag];
           const cls = st === 'pos' ? 'pos' : st === 'neg' ? 'neg' : '';
           const prefix = st === 'pos' ? '👍 ' : st === 'neg' ? '👎 ' : '';
-          return `<button type="button" class="kw-chip ${cls}" onclick="cycleTag('${tag}')">${prefix}${tag}</button>`;
+          return `<button type="button" class="kw-chip ${cls}" onclick="cycleTagByIndex(${idx})">${prefix}${tag}</button>`;
         }).join('')}
       </div>
     `).join('');
   }
 
-  function cycleTag(tag) {
+  function cycleTagByIndex(idx) {
+    const tag = ALL_TAGS_FLAT[idx];
+    if (!tag) return;
     if (!currentTagStates[tag]) currentTagStates[tag] = 'pos';
     else if (currentTagStates[tag] === 'pos') currentTagStates[tag] = 'neg';
     else delete currentTagStates[tag];
@@ -644,49 +1242,94 @@
   function openAddModal(prefillTitle = "") {
     currentWorkDraft = prefillTitle ? { title: prefillTitle, year: "", type: "movie", poster: "" } : null;
     currentTagStates = {};
+    currentTotalSeasons = 0;
+    currentWatchedSeasons = [];
     document.getElementById('workSearchInput').value = prefillTitle;
     document.getElementById('workNoteInput').value = "";
     document.getElementById('ratingSlider').value = 8;
     document.getElementById('ratingVal').textContent = "8";
     document.getElementById('selectedWorkPreview').style.display = 'none';
+    document.getElementById('seasonsPickerBox').style.display = 'none';
     renderKeywordSelector();
     document.getElementById('addModal').classList.add('open');
     if (prefillTitle) searchWorksTMDB(prefillTitle);
+  }
+
+  function openEditWork(workId) {
+    const w = state.works.find(item => item.id === workId);
+    if (!w) return;
+    currentTagStates = {};
+    (w.posTags || []).forEach(t => currentTagStates[t] = 'pos');
+    (w.negTags || []).forEach(t => currentTagStates[t] = 'neg');
+    document.getElementById('ratingSlider').value = w.rating;
+    document.getElementById('ratingVal').textContent = w.rating;
+    document.getElementById('workNoteInput').value = w.note || "";
+    renderKeywordSelector();
+    document.getElementById('addModal').classList.add('open');
+    selectWorkDraft(w, w);
   }
 
   function closeAddModal() {
     document.getElementById('addModal').classList.remove('open');
   }
 
-  function saveWork() {
+  function markCurrentDraftAsUnseen() {
+    const rawTitle = document.getElementById('workSearchInput').value.trim();
+    if (!rawTitle) { showToast("Indique un titre !"); return; }
+    const obj = currentWorkDraft || {
+      title: rawTitle,
+      year: "",
+      type: document.getElementById('workTypeSelect').value,
+      poster: ""
+    };
+    state.unseen = [obj, ...state.unseen.filter(u => u.title.toLowerCase() !== obj.title.toLowerCase())];
+    saveState();
+    closeAddModal();
+    renderCatalogGrid();
+    refreshSmartRecs(false);
+    showToast(`👁️ "${obj.title}" ajouté au radar "Pas vu" !`);
+  }
+
+  async function saveWork() {
     const rawTitle = document.getElementById('workSearchInput').value.trim();
     if (!rawTitle) { showToast("Indique un titre !"); return; }
 
     const posTags = Object.keys(currentTagStates).filter(k => currentTagStates[k] === 'pos');
     const negTags = Object.keys(currentTagStates).filter(k => currentTagStates[k] === 'neg');
+    const type = document.getElementById('workTypeSelect').value;
 
     const work = {
       id: Date.now(),
+      tmdbId: currentWorkDraft ? currentWorkDraft.tmdbId : null,
       title: currentWorkDraft ? currentWorkDraft.title : rawTitle,
       year: currentWorkDraft ? currentWorkDraft.year : "",
-      type: document.getElementById('workTypeSelect').value,
+      type,
       poster: currentWorkDraft ? currentWorkDraft.poster : "",
       rating: parseFloat(document.getElementById('ratingSlider').value),
       posTags,
       negTags,
+      totalSeasons: (type === 'tv' || type === 'anime') ? currentTotalSeasons : 0,
+      watchedSeasons: (type === 'tv' || type === 'anime') ? [...currentWatchedSeasons] : [],
       note: document.getElementById('workNoteInput').value.trim(),
       addedAt: new Date().toISOString()
     };
 
-    // Évite les doublons en remplaçant si même titre
-    state.works = [work, ...state.works.filter(w => w.title.toLowerCase() !== work.title.toLowerCase())];
-    // Retire des recommandations si présent
-    state.recommendations = state.recommendations.filter(r => r.title.toLowerCase() !== work.title.toLowerCase());
+    const key = work.title.toLowerCase();
+    state.works = [work, ...state.works.filter(w => w.title.toLowerCase() !== key)];
+    state.unseen = state.unseen.filter(u => u.title.toLowerCase() !== key);
+    state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
+    state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
+
     saveState();
     closeAddModal();
     renderWorks();
-    renderRecommendations();
+    renderCatalogGrid();
+    renderUnseen();
     showToast(`"${work.title}" enregistré (${work.rating}/10) !`);
+
+    // Met à jour automatiquement "Pour Toi" et le radar saisons
+    await refreshSmartRecs(false);
+    await checkNewSeasonsRadar();
   }
 
   function deleteWork(id) {
@@ -694,6 +1337,8 @@
     state.works = state.works.filter(w => w.id !== id);
     saveState();
     renderWorks();
+    renderCatalogGrid();
+    checkNewSeasonsRadar();
   }
 
   function filterWorks(type, btn) {
@@ -711,17 +1356,21 @@
 
     if (!filtered.length) {
       list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:32px 16px;">
-        Aucune œuvre dans cette catégorie.<br>Appuie sur <strong>+</strong> en bas pour noter un film, une série ou un animé !
+        Aucune œuvre dans cette catégorie.<br>Utilise <strong>⚡ Noter en rafale</strong> ou le bouton <strong>+</strong> !
       </div>`;
       return;
     }
 
-    list.innerHTML = filtered.map(w => `
+    list.innerHTML = filtered.map(w => {
+      const seasonBadge = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons && w.watchedSeasons.length
+        ? `<span class="mini-tag season">📺 S${w.watchedSeasons.join(', S')}</span>` : '';
+      return `
       <div class="work-item">
         <img src="${w.poster || 'https://via.placeholder.com/60x90?text=🎬'}" />
         <div class="work-meta">
           <h4>${w.title} <span style="font-weight:400; color:var(--text-muted); font-size:12px;">${w.year}</span></h4>
           <div class="work-tags-mini">
+            ${seasonBadge}
             ${(w.posTags || []).map(t => `<span class="mini-tag pos">👍 ${t}</span>`).join('')}
             ${(w.negTags || []).map(t => `<span class="mini-tag neg">👎 ${t}</span>`).join('')}
           </div>
@@ -729,10 +1378,13 @@
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
           <div class="rating-pill">${w.rating}/10</div>
-          <button onclick="deleteWork(${w.id})" style="background:none; border:none; color:var(--text-muted); font-size:11px; cursor:pointer;">Suppr.</button>
+          <div style="display:flex; gap:8px;">
+            <button onclick="openEditWork(${w.id})" style="background:none; border:none; color:var(--accent); font-size:11px; cursor:pointer;">Éditer</button>
+            <button onclick="deleteWork(${w.id})" style="background:none; border:none; color:var(--text-muted); font-size:11px; cursor:pointer;">Suppr.</button>
+          </div>
         </div>
       </div>
-    `).join('');
+    `}).join('');
   }
 
   // --- GESTION DES ACTEURS (0 À 3 CŒURS) ---
@@ -743,14 +1395,6 @@
     if (!query || query.length < 2) { box.style.display = 'none'; return; }
 
     actorSearchTimer = setTimeout(async () => {
-      if (!state.tmdbKey) {
-        box.innerHTML = `<div class="ac-item" onclick='addActor({id: Date.now(), name: "${query.replace(/"/g, '')}", photo: "", hearts: 2})'>
-          <div><strong>Ajouter "${query}"</strong> (sans photo - clé TMDB manquante)</div>
-        </div>`;
-        box.style.display = 'block';
-        return;
-      }
-
       try {
         const res = await fetch(`https://api.themoviedb.org/3/search/person?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(query)}`);
         const data = await res.json();
@@ -781,6 +1425,7 @@
     state.actors.unshift(actor);
     saveState();
     renderActors();
+    refreshSmartRecs(false);
     showToast(`${actor.name} ajouté !`);
   }
 
@@ -790,6 +1435,7 @@
     actor.hearts = (actor.hearts === level) ? 0 : level;
     saveState();
     renderActors();
+    refreshSmartRecs(false);
   }
 
   function removeActor(id) {
@@ -814,7 +1460,7 @@
 
     if (!list.length) {
       grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
-        Aucun talent dans ce filtre.
+        Aucun talent dans ce filtre. Recherche un acteur ci-dessus !
       </div>`;
       return;
     }
@@ -836,7 +1482,7 @@
     `).join('');
   }
 
-  // --- RECOMMANDATIONS POUR TOI ---
+  // --- RECOMMANDATIONS POUR TOI (FUSION IA + MOTEUR AUTO) ---
   function filterRecs(type, btn) {
     activeRecFilter = type;
     btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
@@ -846,25 +1492,48 @@
 
   function dismissRec(title) {
     state.dismissed.push(title);
-    state.recommendations = state.recommendations.filter(r => r.title !== title);
+    const key = title.toLowerCase();
+    state.aiRecommendations = state.aiRecommendations.filter(r => r.title.toLowerCase() !== key);
+    state.smartRecommendations = state.smartRecommendations.filter(r => r.title.toLowerCase() !== key);
     saveState();
     renderRecommendations();
-    showToast("Masqué et ajouté à tes exclusions IA");
+    showToast("Masqué et ajouté aux exclusions");
   }
 
   function renderRecommendations() {
     const container = document.getElementById('recommendationsList');
-    let list = state.recommendations;
+
+    // Fusionner les sélections IA importées (prioritaires) et les propositions auto TMDB sans doublon
+    const combined = [];
+    const seen = new Set();
+
+    state.aiRecommendations.forEach(r => {
+      const k = r.title.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        combined.push({ ...r, isAI: true });
+      }
+    });
+
+    state.smartRecommendations.forEach(r => {
+      const k = r.title.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        combined.push({ ...r, isAI: false });
+      }
+    });
+
+    let list = combined;
     if (activeRecFilter !== 'all') list = list.filter(r => r.type === activeRecFilter);
 
     if (!list.length) {
       container.innerHTML = `<div class="card" style="text-align:center; padding:32px 16px;">
-        <div style="font-size:28px; margin-bottom:8px;">🤖</div>
-        <strong>Prêt pour tes sélections sur-mesure</strong>
+        <div style="font-size:28px; margin-bottom:8px;">✨</div>
+        <strong>Génération de tes propositions...</strong>
         <p style="font-size:13px; color:var(--text-muted); margin:8px 0 14px;">
-          Note quelques œuvres et tes acteurs favoris, puis clique sur <strong>Sync IA</strong> en haut pour envoyer ton profil à Gemini ou Muse !
+          Note quelques œuvres dans l'onglet <strong>Noter / Liste</strong> ou clique sur Actualiser.
         </p>
-        <button class="btn-primary" onclick="switchTab('sync')">Aller à la Synchronisation IA</button>
+        <button class="btn-primary" onclick="refreshSmartRecs(true)">🔄 Lancer l'analyse maintenant</button>
       </div>`;
       return;
     }
@@ -882,7 +1551,9 @@
           <img class="rec-poster" src="${r.poster || 'https://via.placeholder.com/100x150?text=🎬'}" />
           <div class="rec-info">
             <div class="rec-badges">
-              <span class="badge badge-score">${r.score || 95}% Affinité</span>
+              <span class="badge badge-score">${r.score || 92}% Affinité</span>
+              ${r.isAI ? `<span class="badge badge-ai">🤖 Gemini / Muse</span>` : ''}
+              ${r.source === 'radar' ? `<span class="badge badge-radar">👁️ Dans ton Radar</span>` : ''}
               <span class="badge badge-type">${typeLabel} ${r.year ? '• ' + r.year : ''}</span>
               ${r.platform ? `<span class="badge badge-plat">${r.platform}</span>` : ''}
             </div>
@@ -907,7 +1578,6 @@
 
   // --- MOTEUR D'ANALYSE & PONT IA (GEMINI / MUSE) ---
   function copyDNAPrompt() {
-    // 1. Pondération statistique des 20 mots-clés
     const tagScores = {};
     const antiTags = {};
 
@@ -927,17 +1597,21 @@
       .sort((a, b) => b[1] - a[1])
       .map(([k, v]) => `${k} (${v}x)`);
 
-    // 2. Hiérarchie des acteurs
     const idols = state.actors.filter(a => a.hearts === 3).map(a => a.name);
     const loved = state.actors.filter(a => a.hearts === 2).map(a => a.name);
     const liked = state.actors.filter(a => a.hearts === 1).map(a => a.name);
 
-    // 3. Œuvres marquantes & Exclusions
-    const favorites = state.works.filter(w => w.rating >= 8).map(w => `${w.title} (${w.rating}/10 - [${(w.posTags||[]).join(', ')}])`);
+    const favorites = state.works.filter(w => w.rating >= 8).map(w => {
+      const sInfo = (w.type === 'tv' || w.type === 'anime') && w.watchedSeasons?.length
+        ? ` | Saisons vues: S${w.watchedSeasons.join(', S')}/${w.totalSeasons || '?'}` : '';
+      return `${w.title} (${w.rating}/10${sInfo} - [${(w.posTags||[]).join(', ')}])`;
+    });
+
     const dislikes = state.works.filter(w => w.rating <= 5).map(w => `${w.title} (${w.rating}/10 - Déceptions: [${(w.negTags||[]).join(', ')}])`);
+    const unseenList = state.unseen.map(u => u.title);
     const allSeen = state.works.map(w => w.title);
 
-    const prompt = `Analyse mon profil CinéADN ci-dessous et propose-moi 8 recommandations ultra-ciblées (mix de pépites méconnues, valeurs sûres et nouveautés récentes) disponibles sur mes plateformes actives en France.
+    const prompt = `Analyse mon profil CinéADN ci-dessous et propose-moi 8 recommandations ultra-ciblées (mix de pépites méconnues, valeurs sûres, suites de séries et nouveautés récentes) disponibles sur mes plateformes actives en France.
 
 === MON PROFIL ADN ===
 • Plateformes actives (France) : ${state.platforms.join(', ') || 'Toutes'}
@@ -950,20 +1624,23 @@
 === MES COUPS DE CŒUR (8-10/10) ===
 ${favorites.join('\n') || 'Aucun encore'}
 
+=== ŒUVRES REPÉRÉES "PAS ENCORE VUES" (À recommander en priorité SI elles matchent avec mes goûts) ===
+${unseenList.join(', ') || 'Aucune'}
+
 === MES DÉCEPTIONS (<= 5/10) ===
 ${dislikes.join('\n') || 'Aucune'}
 
-=== EXCLUSIONS STRICTES (Déjà vus ou refusés - NE PAS PROPOSER) ===
+=== EXCLUSIONS STRICTES (Déjà notés ou refusés - NE PAS PROPOSER) ===
 ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
 
 === FORMAT DE RÉPONSE OBLIGATOIRE ===
-1. Fais-moi d'abord une analyse synthétique de l'évolution de mes goûts.
-2. Termine IMPÉRATIVEMENT par un bloc de code JSON valide (entre \`\`\`json et \`\`\`) respectant strictement cette structure pour que je puisse l'importer en 1 clic dans mon application :
+1. Fais-moi d'abord une analyse synthétique de mes goûts et signale si une série que j'aime a une nouvelle saison sortie.
+2. Termine IMPÉRATIVEMENT par un bloc de code JSON valide (entre \`\`\`json et \`\`\`) respectant strictement cette structure pour que je puisse l'importer dans mon application :
 \`\`\`json
 [
   {
     "title": "Titre exact en français",
-    "year": "2024",
+    "year": "2025",
     "type": "movie | tv | anime",
     "score": 96,
     "platform": "Plateforme exacte parmi mes abonnements",
@@ -983,7 +1660,6 @@ ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
     if (!raw) { showToast("Colle d'abord le JSON de l'IA !"); return; }
 
     try {
-      // Extrait le JSON même si l'utilisateur a collé du texte autour
       const match = raw.match(/\[[\s\S]*\]/);
       const parsed = JSON.parse(match ? match[0] : raw);
       if (!Array.isArray(parsed)) throw new Error("Format invalide");
@@ -1003,12 +1679,12 @@ ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
         }
       }
 
-      state.recommendations = parsed;
+      state.aiRecommendations = parsed;
       saveState();
       document.getElementById('aiJsonInput').value = "";
       renderRecommendations();
       switchTab('foryou');
-      showToast(`✨ ${parsed.length} recommandations chargées !`);
+      showToast(`✨ ${parsed.length} recommandations IA chargées !`);
     } catch (e) {
       alert("Le format collé n'est pas un JSON valide. Copie bien le bloc ```json ... ``` envoyé par Gemini ou Muse.");
     }
@@ -1031,6 +1707,10 @@ ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
     reader.onload = e => {
       try {
         state = JSON.parse(e.target.result);
+        if (!state.tmdbKey) state.tmdbKey = DEFAULT_TMDB_KEY;
+        if (!state.unseen) state.unseen = [];
+        if (!state.aiRecommendations) state.aiRecommendations = [];
+        if (!state.smartRecommendations) state.smartRecommendations = [];
         saveState();
         init();
         showToast("Sauvegarde restaurée avec succès !");
@@ -1046,6 +1726,8 @@ ${[...allSeen, ...state.dismissed].join(', ') || 'Aucune'}
     renderRecommendations();
     renderWorks();
     renderActors();
+    refreshSmartRecs(false);
+    checkNewSeasonsRadar();
   }
 
   init();
