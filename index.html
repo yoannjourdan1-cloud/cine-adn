@@ -528,8 +528,14 @@
       border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
 
-    .tonight{background:linear-gradient(150deg,rgba(232,192,122,.16),rgba(255,255,255,.05));border:1px solid rgba(232,192,122,.35);border-radius:20px;padding:16px;margin-bottom:16px}
-    .tonight h2{font-size:20px;margin:0 0 4px}.tonight .sub{font-size:12.5px;color:var(--text-muted);margin-bottom:12px}
+    .tonight{background:linear-gradient(150deg,rgba(232,192,122,.16),rgba(255,255,255,.05));border:1px solid rgba(232,192,122,.35);border-radius:18px;padding:0;margin-bottom:14px;overflow:hidden}
+    .tonight-head{width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--text);text-align:left;padding:13px 14px;cursor:pointer;font:inherit}
+    .tonight-head:active{transform:scale(.995)}
+    .tonight-title{font-size:16px;font-weight:850;white-space:nowrap}
+    .tonight-head .sub{font-size:12.5px;color:var(--text-muted);flex:1;min-width:0}
+    .tonight-toggle{flex:0 0 auto;background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:850}
+    .tonight-body{max-height:0;opacity:0;overflow:hidden;padding:0 14px;transition:max-height .45s ease,opacity .3s ease,padding .3s ease}
+    .tonight.open .tonight-body{max-height:1400px;opacity:1;padding:0 14px 14px}
     .q-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e8c07a;margin:12px 0 7px}
     .choice-row{display:flex;gap:7px;flex-wrap:wrap}.choice{border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer}
     .choice.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-color:transparent}
@@ -567,14 +573,14 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
-    <div class="tonight" id="tonightBox"><h2>🌙 Ce soir</h2><div class="sub">3 questions, 3 choix. La liste complète reste juste en dessous.</div>
+    <div class="tonight" id="tonightBox"><button class="tonight-head" id="tonightHead" onclick="toggleTonight()" aria-expanded="false" aria-controls="tonightBody"><span class="tonight-title">🌙 Ce soir</span><span class="sub">3 choix pour toi, en 3 questions</span><span class="tonight-toggle" id="tonightToggleLabel">Ouvrir ▾</span></button><div class="tonight-body" id="tonightBody">
       <div class="q-label">1 · Temps disponible</div><div class="choice-row">
         <button class="choice" onclick="setTonight('time','short',this)">Moins d’1 h 40</button><button class="choice active" onclick="setTonight('time','evening',this)">Une soirée</button><button class="choice" onclick="setTonight('time','episodes',this)">Quelques épisodes</button><button class="choice" onclick="setTonight('time','any',this)">Peu importe</button></div>
       <div class="q-label">2 · Humeur</div><div class="choice-row">
         <button class="choice" onclick="setTonight('mood','angoisse',this)">Angoisse</button><button class="choice active" onclick="setTonight('mood','emotion',this)">Émotion</button><button class="choice" onclick="setTonight('mood','beau',this)">Beau / doux</button><button class="choice" onclick="setTonight('mood','addictif',this)">Addictif</button><button class="choice" onclick="setTonight('mood','leger',this)">Léger</button></div>
       <div class="q-label">3 · Format</div><div class="choice-row">
         <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
-      <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div>
+      <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div></div>
     <div id="actorFilterBanner" style="display:none;margin-bottom:10px"></div><div class="platform-scope">
       <div class="platform-scope-text">
         <div class="platform-scope-title">Seulement mes plateformes</div>
@@ -3408,6 +3414,17 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
   // Ce soir
   let tonightPrefs={time:'evening',mood:'emotion',format:'any'};
+  function setTonightOpen(open){
+    const box=document.getElementById('tonightBox'),head=document.getElementById('tonightHead'),label=document.getElementById('tonightToggleLabel');
+    if(!box)return;
+    box.classList.toggle('open',!!open);
+    if(head)head.setAttribute('aria-expanded',open?'true':'false');
+    if(label)label.textContent=open?'Fermer ▴':'Ouvrir ▾';
+    try{localStorage.setItem('cineadn_tonight_open',open?'1':'0');}catch(e){}
+    if(open)renderTonight();
+  }
+  function toggleTonight(){const box=document.getElementById('tonightBox');setTonightOpen(!(box&&box.classList.contains('open')));}
+  function initTonightOpen(){let open=false;try{open=localStorage.getItem('cineadn_tonight_open')==='1';}catch(e){}setTonightOpen(open);}
   function setTonight(k,v,btn){tonightPrefs[k]=v;btn.parentElement.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderTonight();}
   function renderTonight(){
     const box=document.getElementById('tonightResults'); if(!box)return;
@@ -3522,7 +3539,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const syncInput = document.getElementById('pistacheSyncUrlInput');
     if (syncInput) syncInput.value = state.pistacheSyncUrl || "";
     refreshForYou(false);
-    try{renderTonight();}catch(e){}
+    try{initTonightOpen();}catch(e){}
     if(state.lastExportAt&&Date.now()-new Date(state.lastExportAt).getTime()>30*86400000)setTimeout(()=>showToast('💾 Pense à exporter une sauvegarde CinéADN dans Réglages.'),1200);
   }
 
