@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.8" />
+  <meta name="cineadn-version" content="2026-12-13.9" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -554,6 +554,22 @@
     .express-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:55;width:min(640px,100vw);box-sizing:border-box;display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,13,20,.55),var(--bg) 34%);border-top:1px solid rgba(255,255,255,.08)}
     .express-actions button{margin:0!important;min-height:50px}.express-actions button:disabled{opacity:.42;cursor:not-allowed}
     .express-secondary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 6px}.express-secondary button{margin:0;min-height:48px;padding:9px 4px;font-size:12.5px;line-height:1.2;white-space:normal}.express-secondary button:disabled{opacity:.42;cursor:not-allowed}
+    /* Notation express compacte : affiche, titre, note et les 3 boutons
+       Pas vu / De côté / Pas maintenant visibles sans scroll sur mobile. */
+    #expressModal .modal-sheet{max-height:96dvh;padding:12px 14px 24px}
+    #expressModal .modal-header{margin-bottom:8px}
+    #expressModal .express-poster{height:clamp(104px,21dvh,152px);max-height:none;object-position:center 28%;border-radius:14px;display:block}
+    #expressModal .express-title{margin:8px 0 2px;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #expressModal .express-meta{font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #expressModal .detail-synopsis{margin:5px 0 2px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #expressModal .q-label{margin:8px 0 5px}
+    #expressModal .express-rates{gap:6px;margin:0}
+    #expressModal .express-rates button{height:42px;padding:0 4px;font-size:15px;border-radius:10px}
+    #expressModal .express-secondary{gap:6px;margin:6px 0 4px}
+    #expressModal .express-secondary button{min-height:42px;padding:5px 2px;font-size:12px}
+    #expressModal .express-actions{padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+    #expressModal .express-actions button{min-height:44px}
+    #expressModal .express-keywords{padding-bottom:82px}
     .cast-card{cursor:pointer}.cast-stars{font-size:12px;color:#e8c07a;margin-top:3px}.actor-stars{display:flex;justify-content:center;gap:2px;margin-top:6px}.actor-stars button{background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e8c07a}
     .risk-head{font-size:17px;font-weight:850;margin:22px 0 4px}.risk-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:10px}
   </style>
@@ -719,7 +735,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.8 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.9 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -3770,7 +3786,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     expressRating=null;expressTagStates={};expressWorkId=null;
     const totalTags=getAllGroupsWithCustom().reduce((n,g)=>n+g.tags.length,0);
     box.innerHTML=`${item.poster?`<img class="express-poster" src="${esc(item.poster)}" alt="">`:''}
-      <h3 style="margin:12px 0 4px">${esc(item.title)}</h3><div class="section-sub">${esc(luxType(item))}${item.year?' · '+esc(item.year):''} · ${esc(platformBadge(item))} · ${expressIdx+1}/${expressQueue.length}</div>
+      <h3 class="express-title" title="${esc(item.title)}">${esc(item.title)}</h3><div class="section-sub express-meta">${esc(luxType(item))}${item.year?' · '+esc(item.year):''} · ${esc(platformBadge(item))} · ${expressIdx+1}/${expressQueue.length}</div>
       <p class="detail-synopsis">${esc((item.synopsis||'Synopsis à vérifier.').slice(0,260))}</p>
       <div class="q-label">1 · Ta note</div>
       <div class="express-rates">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-express-rating="${n}" aria-pressed="false" onclick="selectExpressRating(${n})">${n}</button>`).join('')}</div>
@@ -3890,7 +3906,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.8';
+  const APP_VERSION='2026-12-13.9';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
