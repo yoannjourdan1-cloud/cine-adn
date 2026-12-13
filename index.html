@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.6" />
+  <meta name="cineadn-version" content="2026-12-13.7" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -718,7 +718,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.6 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.7 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -943,7 +943,7 @@
         smartRecommendations: Array.isArray(parsed.smartRecommendations) ? parsed.smartRecommendations : [],
         dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : [],
         excludedTitles: Array.isArray(parsed.excludedTitles) ? parsed.excludedTitles : [],
-        notSeenTitles: Array.isArray(parsed.notSeenTitles) ? parsed.notSeenTitles : [...(Array.isArray(parsed.notSeen)?parsed.notSeen:[]),...(Array.isArray(parsed.skippedTitles)?parsed.skippedTitles:[]),...(Array.isArray(parsed.passedTitles)?parsed.passedTitles:[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title),
+        notSeenTitles: [...(Array.isArray(parsed.notSeenTitles)?parsed.notSeenTitles:[]),...(Array.isArray(parsed.notSeen)?parsed.notSeen:[]),...(Array.isArray(parsed.skippedTitles)?parsed.skippedTitles:[]),...(Array.isArray(parsed.passedTitles)?parsed.passedTitles:[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title),
         snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || ""
@@ -2319,8 +2319,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function renderCatalogGrid(showAlreadyHandled = false) {
     const grid = document.getElementById('catalogGrid');
     if (!grid) return;
-    // Filtrage central : noté, de côté, écarté, dégagé ou « Pas vu » =
-    // jamais réaffiché dans À noter, recherche comprise, variantes incluses.
+    // Filtrage central : noté, de côté, écarté, dégagé ou « Pas vu »
+    // (pendant son mois d'écart) = absent d'À noter, recherche comprise,
+    // variantes incluses.
     const isHandled = makeHandledMatcher(true,true);
     const baseItems = dedupeWorks(catalogItems)
       .map(item => ({ item, originalIdx: catalogItems.indexOf(item) }))
@@ -3000,10 +3001,48 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return true;
   }
   function sameWork(a,b){return identitiesMatch(itemIdentity(a),itemIdentity(b));}
-  // « Pas vu / passer » (notSeenTitles) ne bloque que À noter et la
-  // notation express : ce n'est pas un refus, le titre reste éligible
-  // aux propositions Pour Toi / Ce soir comme découverte à regarder.
-  // « Pas maintenant » (snoozed) reste un écart temporaire avec retour.
+  // « Pas vu / passer » (notSeenTitles) écarte le titre d'À noter et de
+  // la notation express pendant 30 jours, puis il revient dans la file.
+  // Ce n'est pas un refus : pendant ce mois, il reste éligible aux
+  // propositions Pour Toi / Ce soir comme découverte à regarder.
+  // « Pas maintenant » (snoozed) garde ses délais choisis, distincts.
+  const NOT_SEEN_RETURN_DAYS=30;
+  function notSeenReturnAt(record){
+    const raw=record&&(record.returnAt||record.until);
+    const d=raw?new Date(raw):null;
+    return d&&!isNaN(d.getTime())?d:null;
+  }
+  function isNotSeenActive(record,now=new Date()){
+    const d=notSeenReturnAt(record);
+    // Sans date (ancien enregistrement pas encore migré) : encore écarté,
+    // la migration de init() lui donne un retour à +30 jours et le persiste.
+    if(!d) return true;
+    return d>now;
+  }
+  function migrateNotSeenTitles(now=new Date()){
+    let changed=false;
+    const kept=[];
+    (state.notSeenTitles||[]).forEach(x=>{
+      const rec=typeof x==='string'?{title:x}:x;
+      if(!rec||!rec.title){changed=true;return;}
+      if(!notSeenReturnAt(rec)){
+        rec.returnAt=new Date(now.getTime()+NOT_SEEN_RETURN_DAYS*86400000).toISOString();
+        if(!rec.at)rec.at=now.toISOString();
+        changed=true;
+      }
+      // Échéance passée : le titre redevient éligible, on nettoie l'entrée.
+      if(!isNotSeenActive(rec,now)){changed=true;return;}
+      const prev=kept.find(k=>sameWork(k,rec));
+      if(prev){
+        changed=true;
+        if(notSeenReturnAt(rec)>notSeenReturnAt(prev))Object.assign(prev,rec);
+        return;
+      }
+      kept.push(rec);
+    });
+    state.notSeenTitles=kept;
+    return changed;
+  }
   function handledIdentities(includeSnoozed=true,includeNotSeen=false){
     const entries=[];
     const add=(item,kind)=>{if(item)entries.push({id:itemIdentity(item),kind});};
@@ -3012,7 +3051,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     (state.excludedTitles||[]).forEach(x=>add(x,'excluded'));
     (state.refusals||[]).forEach(x=>add(x,'excluded'));
     (state.dismissed||[]).forEach(d=>add(d,'excluded'));
-    if(includeNotSeen)(state.notSeenTitles||[]).forEach(x=>add(x,'notseen'));
+    if(includeNotSeen)(state.notSeenTitles||[]).filter(x=>isNotSeenActive(x)).forEach(x=>add(x,'notseen'));
     if(includeSnoozed)(state.snoozed||[]).filter(x=>new Date(x.until)>new Date()).forEach(x=>add(x,'snoozed'));
     return entries;
   }
@@ -3052,6 +3091,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
   function rememberNotSeen(item){
     if(!item||!item.title) return;
+    const now=new Date();
     const record={
       title:item.title,
       originalTitle:item.originalTitle||item.original_title||item.original_name||item.title,
@@ -3059,7 +3099,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       tmdbId:item.tmdbId||null,
       mediaType:itemMediaType(item)||item.mediaType||'',
       type:item.type||'',
-      at:new Date().toISOString()
+      at:now.toISOString(),
+      returnAt:new Date(now.getTime()+NOT_SEEN_RETURN_DAYS*86400000).toISOString()
     };
     state.notSeenTitles=[record,...(state.notSeenTitles||[]).filter(x=>!sameWork(x,record))];
   }
@@ -3415,7 +3456,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.actorRatings={...(incoming.actorRatings||{}),...(state.actorRatings||{})};
       state.dismissed=[...new Set([...(state.dismissed||[]),...(incoming.dismissed||[])])];
       state.excludedTitles=dedupeWorks([...(state.excludedTitles||[]),...(incoming.excludedTitles||[])]);
-      state.notSeenTitles=dedupeWorks([...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title));
+      state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
       state.refusals=[...(state.refusals||[]),...(incoming.refusals||[])];
       state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
       normalizeStateTypes();pruneHandledRecommendations();saveState();init();offerUndo('Sauvegarde fusionnée sans écraser tes données',snap);
@@ -3738,14 +3779,15 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function skipExpressTitle(){
     const item=expressQueue[expressIdx];
     if(!item||expressRating!==null)return;
-    // « Pas vu » est enregistré durablement (identité complète) : le titre
-    // sort définitivement d'À noter / express, même après rechargement,
-    // nouveau lot ou variante de titre. Il reste proposable en découverte.
+    // « Pas vu » est enregistré durablement (identité complète) avec un
+    // retour à +30 jours : absent d'À noter / express pendant un mois,
+    // même après rechargement, nouveau lot ou variante de titre, puis il
+    // revient dans la file. Il reste proposable en découverte entre-temps.
     rememberNotSeen(item);
     expressQueue=expressQueue.filter((it,i)=>i<=expressIdx||!sameWork(it,item));
     saveState();
     renderCatalogGrid(catalogSearchMode);
-    showToast(`👁️ « ${item.title} » pas vu : il ne reviendra plus dans À noter.`);
+    showToast(`👁️ « ${item.title} » pas vu — de retour dans un mois.`);
     expressIdx++;renderExpress();
   }
   function saveExpressForLater(){
@@ -3773,7 +3815,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.6';
+  const APP_VERSION='2026-12-13.7';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
@@ -3807,7 +3849,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       (state.refusals||[]).forEach(r=>rememberExcluded(r,r.reason||'refus'));
       [...(state.dismissed||[])].forEach(d=>rememberExcluded(typeof d==='string'?{title:d}:d,'jamais'));
       const pruned=pruneHandledRecommendations();
-      if((state.excludedTitles||[]).length!==beforeExcluded||pruned>0)saveState();
+      const notSeenMigrated=migrateNotSeenTitles();
+      if((state.excludedTitles||[]).length!==beforeExcluded||pruned>0||notSeenMigrated)saveState();
     }catch(e){}
     try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
     try { updateHeaderStats(); } catch (e) {}
