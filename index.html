@@ -99,17 +99,7 @@
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
     .section-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
 
-    /* IA Insight & Stock Bar */
-    .gemini-insight-box {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(139, 92, 246, 0.14));
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-      font-size: 12.5px; color: #E5E7EB;
-    }
-    .gemini-insight-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-weight: 800; font-size: 11px; color: #C4B5FD; margin-bottom: 6px; text-transform: uppercase;
-    }
+    /* Stock Bar */
     .stock-strip {
       display: flex; justify-content: space-between; align-items: center;
       background: var(--surface); border: 1px solid var(--border);
@@ -416,8 +406,6 @@
 <main>
   <!-- TAB 1: SÉLECTIONS POUR TOI -->
   <section id="tab-foryou" class="tab-view active">
-    <div id="geminiInsightContainer"></div>
-
     <div class="stock-strip">
       <span id="stockStatusLabel" style="color:var(--text-muted);">Réservoir IA : 0 fiche</span>
       <div style="display:flex; gap:6px;">
@@ -554,6 +542,10 @@
       <button class="btn-secondary" onclick="document.getElementById('restoreFile').click()">⬆️ Restaurer une sauvegarde</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
+    <details class="card" id="insightDetails" style="display:none;">
+      <summary style="cursor:pointer; font-size:13px; font-weight:700;">🤖 Analyse IA de ton ADN <span id="geminiInsightDate" style="color:var(--text-muted); font-weight:400;"></span></summary>
+      <div id="geminiInsightContainer" style="margin-top:10px; font-size:12.5px; color:#E5E7EB;"></div>
+    </details>
   </section>
 </main>
 
@@ -2109,17 +2101,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
   function renderRecommendations() {
     const insightBox = document.getElementById('geminiInsightContainer');
-    if (insightBox) {
+    const insightDetails = document.getElementById('insightDetails');
+    if (insightBox && insightDetails) {
       if (state.geminiInsight) {
-        insightBox.innerHTML = `<div class="gemini-insight-box">
-          <div class="gemini-insight-head">
-            <span>🤖 Analyse IA de ton ADN</span>
-            <span>${state.geminiLastRun || ''}</span>
-          </div>
-          <div>${state.geminiInsight}</div>
-        </div>`;
+        insightBox.textContent = state.geminiInsight;
+        const insightDate = document.getElementById('geminiInsightDate');
+        if (insightDate) insightDate.textContent = state.geminiLastRun ? `· ${state.geminiLastRun}` : '';
+        insightDetails.style.display = '';
       } else {
-        insightBox.innerHTML = "";
+        insightBox.textContent = "";
+        insightDetails.style.display = 'none';
       }
     }
 
