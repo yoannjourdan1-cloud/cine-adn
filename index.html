@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.12" />
+  <meta name="cineadn-version" content="2026-12-13.13" />
   <title>CinéADN • Mon Radar IA</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23F59E0B'/><stop offset='100%' stop-color='%238B5CF6'/></linearGradient></defs><rect width='512' height='512' rx='110' fill='url(%23g)'/><text x='50%' y='54%' font-size='260' text-anchor='middle' dominant-baseline='middle'>🎬</text></svg>" />
@@ -540,6 +540,13 @@
     .q-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e8c07a;margin:12px 0 7px}
     .choice-row{display:flex;gap:7px;flex-wrap:wrap}.choice{border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer}
     .choice.active{background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430;border-color:transparent}
+    .new-flow{margin:-4px 0 14px}
+    .new-flow-btn{width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,rgba(139,92,246,.18),rgba(255,255,255,.04));border:1px solid rgba(167,139,250,.4);border-radius:14px;color:var(--text);text-align:left;padding:10px 14px;cursor:pointer;font:inherit}
+    .new-flow-btn:active{transform:scale(.995)}
+    .new-flow-btn:disabled{opacity:.55;cursor:wait}
+    .new-flow-btn .nf-title{font-size:14.5px;font-weight:850;white-space:nowrap}
+    .new-flow-btn .nf-sub{font-size:12px;color:var(--text-muted);flex:1;min-width:0}
+    .new-flow-btn .nf-go{flex:0 0 auto;background:rgba(167,139,250,.22);border:1px solid rgba(167,139,250,.5);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:850}
     .tonight-grid{display:grid;gap:10px;margin-top:14px}.tonight-card{display:flex;gap:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;align-items:center}
     .tonight-card img{width:58px;height:86px;object-fit:cover;border-radius:10px}.tonight-card b{display:block}.tonight-card small{color:var(--text-muted);line-height:1.35}
     .watch-btn{display:inline-block;background:linear-gradient(135deg,#e8c07a,#d9a84e);color:#1a1430!important;font-weight:850;text-decoration:none;border-radius:11px;padding:10px 13px;margin-top:8px}
@@ -603,6 +610,7 @@
       <div class="q-label">3 · Format</div><div class="choice-row">
         <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
       <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div></div>
+    <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot</span><span class="nf-sub">Une vingtaine de propositions en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
     <div id="actorFilterBanner" style="display:none;margin-bottom:10px"></div><div class="platform-scope">
       <div class="platform-scope-text">
         <div class="platform-scope-title">Seulement mes plateformes</div>
@@ -697,7 +705,7 @@
     </div>
 
     <div id="seasonsView" style="display:none;">
-      <div class="section-sub">Suivi des nouvelles saisons sorties sur tes séries actives. Les séries abandonnées (🛑) sont automatiquement exclues.</div>
+      <div class="section-sub">Suivi des nouvelles saisons sorties après ta notation. Une série notée est « tout vu » : seule une saison réellement nouvelle alerte. Les séries abandonnées (🛑) sont exclues.</div>
       <div id="seasonAlertsList"></div>
     </div>
   </section>
@@ -736,7 +744,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.12 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.13 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -1291,7 +1299,12 @@
         if(d.overview&&!item.synopsis){item.synopsis=d.overview;changed=true;}
         const rt=d.runtime||((d.episode_run_time||[])[0])||0;
         if(item.runtime!==rt){item.runtime=rt;changed=true;}
-        if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;} const kws=((d.keywords||{}).keywords||(d.keywords||{}).results||[]).map(k=>k.name).filter(Boolean); if(kws.length&&!item.keywords){item.keywords=kws;changed=true;}
+        if(d.number_of_seasons&&!item.seasons){item.seasons=d.number_of_seasons;changed=true;}
+        if(isRatedTvWork(item)&&!item.abandoned&&!item.manualSeasonSelection&&(!item.allCaughtUp||!Number(item.caughtUpSeason))){
+          const aired=(d.seasons||[]).filter(sec=>sec.season_number>0&&sec.air_date&&new Date(sec.air_date)<=new Date());
+          const totalAired=aired.length?Math.max(...aired.map(sec=>sec.season_number)):(d.number_of_seasons||0);
+          if(totalAired&&markRatedSeriesAllCaughtUp(item,totalAired))changed=true;
+        } const kws=((d.keywords||{}).keywords||(d.keywords||{}).results||[]).map(k=>k.name).filter(Boolean); if(kws.length&&!item.keywords){item.keywords=kws;changed=true;}
         const creds=d.aggregate_credits||d.credits||{};
         const det=(ep==='tv'?(d.created_by||[]):((creds.crew||[]).filter(c=>c.job==='Director'))).map(c=>({id:c.id||null,name:c.name||'',role:ep==='tv'?'Création':'Réalisation',photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''})).filter(c=>c.name);
         if(det.length&&JSON.stringify(det)!==JSON.stringify(item.creatorsDetailed||[])){item.creatorsDetailed=det;item.creators=det.map(c=>c.name);changed=true;}
@@ -1955,8 +1968,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       showToast("🔄 Recherche de nouvelles suggestions Auto-Radar...");
     }
 
-    const isHandled = makeHandledMatcher(true);
-    const isAlreadyProposed = item => (state.aiRecommendations||[]).some(r=>sameWork(r,item));
+    const isHandled = makeHandledMatcher(true,true);
+    const isAlreadyProposed = item => [...(state.aiRecommendations||[]),...(state.smartRecommendations||[])].some(r=>sameWork(r,item));
 
     const candidates = new Map();
 
@@ -2107,6 +2120,235 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     } catch (e) {}
   }
 
+
+
+  // --- NOUVEAU FLOT DE PROPOSITIONS (à la demande, ajout seulement) ---
+  // Bouton compact sur Pour Toi : génère environ 20 titres via TMDB
+  // (recommandations de tes coups de cœur, filmographies de tes acteurs,
+  // découvertes par genres, animés japonais, tendances), scorés par
+  // l'algorithme ADN actuel, et les AJOUTE aux propositions actives sans
+  // jamais les écraser. Exclusions strictes : notés, vus, de côté,
+  // Jamais/refusés, Pas vu du mois, Pas maintenant en cours, doublons
+  // des propositions actives et titres masqués de la session.
+  let newFlowInProgress=false;
+  let newFlowPage=0;
+  async function generateNewProposalFlow(){
+    if(newFlowInProgress) return;
+    const btn=document.getElementById('newFlowBtn');
+    const label=document.getElementById('newFlowLabel');
+    if(!state.tmdbKey){showToast('⚠️ Clé TMDB absente : impossible de générer un nouveau flot.');return;}
+    if(typeof navigator!=='undefined'&&navigator.onLine===false){showToast('📴 Hors-ligne : reconnecte-toi pour générer un nouveau flot. Tes propositions actuelles sont intactes.');return;}
+    newFlowInProgress=true;
+    newFlowPage=(newFlowPage%6)+1;
+    const page=newFlowPage;
+    if(btn)btn.disabled=true;
+    if(label)label.textContent='⏳ Recherche…';
+    showToast('↻ Nouveau flot : recherche de titres pour toi…');
+    const isHandled=makeHandledMatcher(true,true);
+    const active=[...(state.aiRecommendations||[]),...(state.smartRecommendations||[])];
+    const isActive=item=>active.some(r=>sameWork(r,item));
+    const candidates=new Map();
+    let fetchOk=0, fetchFail=0;
+    const addCandidate=(item,mediaEndpoint,extra)=>{
+      const title=item&&(item.title||item.name);
+      if(!title||!item.poster_path) return;
+      const mediaType=item.media_type||mediaEndpoint;
+      if(mediaType!=='movie'&&mediaType!=='tv') return;
+      const probe={title,originalTitle:item.original_title||item.original_name||title,year:(item.release_date||item.first_air_date||'').slice(0,4),tmdbId:item.id,mediaType};
+      if(isHandled(probe)||isActive(probe)) return;
+      if(sessionHiddenTitles.has(title.toLowerCase())) return;
+      const key=mediaType+':'+item.id;
+      if(candidates.has(key)) return;
+      candidates.set(key,{
+        tmdbId:item.id,title,originalTitle:probe.originalTitle,year:probe.year,
+        type:classifyWorkType({type:mediaType,mediaType,genreIds:item.genre_ids||[],originalLanguage:item.original_language,originCountry:item.origin_country}),
+        mediaType,originalLanguage:item.original_language||'',originCountry:item.origin_country||[],
+        typeVerifiedAt:new Date().toISOString(),
+        poster:`https://image.tmdb.org/t/p/w300${item.poster_path}`,
+        synopsis:item.overview||'',genreIds:item.genre_ids||[],
+        tmdbScore:item.vote_average?item.vote_average.toFixed(1):null,
+        source:'nouveau-flot',actors:[],addedAt:new Date().toISOString(),
+        ...(extra||{})
+      });
+    };
+    const tmdbGet=async(path)=>{
+      const res=await fetch(`https://api.themoviedb.org/3/${path}${path.includes('?')?'&':'?'}api_key=${state.tmdbKey}&language=fr-FR`);
+      if(!res.ok) throw new Error('TMDB '+res.status);
+      return res.json();
+    };
+    try{
+      const jobs=[];
+      // 1. Proches de tes coups de cœur
+      const pool=[...(state.works||[])].filter(w=>w.rating>=7&&w.tmdbId&&!w.abandoned);
+      shuffleArray(pool).slice(0,8).forEach(w=>{
+        const ep=itemMediaType(w)||(w.type==='movie'?'movie':'tv');
+        jobs.push(tmdbGet(`${ep}/${w.tmdbId}/recommendations?page=${page}`).then(d=>{fetchOk++;(d.results||[]).slice(0,12).forEach(it=>addCandidate(it,ep,{sourceWork:w.title,sourceRating:w.rating}));}).catch(()=>{fetchFail++;}));
+      });
+      // 2. Filmographies de tes acteurs idol / valeurs sûres
+      [...(state.actors||[])].filter(a=>a.hearts>=2&&a.id).sort((a,b)=>b.hearts-a.hearts).slice(0,6).forEach(actor=>{
+        jobs.push(tmdbGet(`person/${actor.id}/combined_credits`).then(d=>{fetchOk++;(d.cast||[]).filter(c=>c.poster_path&&(c.vote_count||0)>120).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,8).forEach(it=>addCandidate(it,it.media_type,{actors:[actor.name]}));}).catch(()=>{fetchFail++;}));
+      });
+      // 3. Découvertes par tes genres de prédilection + animés japonais + tendances
+      const discovers=[
+        ['discover/movie?sort_by=popularity.desc&vote_count.gte=300&with_genres=27|14|18&page='+(page+1),'movie'],
+        ['discover/tv?sort_by=popularity.desc&vote_count.gte=200&with_genres=9648|10765|18&page='+(page+1),'tv'],
+        ['discover/tv?sort_by=popularity.desc&vote_count.gte=150&with_genres=16&with_original_language=ja&page='+page,'tv'],
+        ['discover/movie?sort_by=vote_average.desc&vote_count.gte=800&with_genres=14|878|18&page='+page,'movie'],
+        ['trending/all/week?page='+page,null]
+      ];
+      discovers.forEach(([path,ep])=>{
+        jobs.push(tmdbGet(path).then(d=>{fetchOk++;(d.results||[]).slice(0,20).forEach(it=>addCandidate(it,ep||it.media_type));}).catch(()=>{fetchFail++;}));
+      });
+      await Promise.all(jobs);
+      if(!candidates.size){
+        showToast(fetchOk===0
+          ? '⚠️ TMDB injoignable : aucun titre récupéré. Vérifie ta connexion, tes propositions actuelles sont intactes.'
+          : 'Aucun nouveau titre trouvé cette fois : tout ce qui remontait était déjà noté, de côté, refusé ou proposé. Réessaie, la page de recherche tourne à chaque flot.');
+        return;
+      }
+      // Pré-sélection par score ADN provisoire (synopsis + genres) pour
+      // n'enrichir que les meilleurs candidats, en gardant le mélange
+      // films / séries / animés : on évite des centaines d'appels TMDB.
+      const prelim=[...candidates.values()];
+      prelim.forEach(r=>{normalizeItemType(r);r._preScore=computeAdn(r).score;});
+      prelim.sort((a,b)=>b._preScore-a._preScore);
+      const preByType={movie:[],tv:[],anime:[]};
+      prelim.forEach(r=>{(preByType[r.type]||preByType.movie).push(r);});
+      const list=[...preByType.movie.slice(0,18),...preByType.tv.slice(0,15),...preByType.anime.slice(0,12)];
+      // Enrichissement : mots-clés, créateurs, plateformes FR
+      for(let i=0;i<list.length;i+=6){
+        await Promise.all(list.slice(i,i+6).map(it=>enrichItem(it).catch(()=>false)));
+      }
+      await ensurePlatforms(list,null);
+      // Score ADN actuel + pourquoi honnête
+      list.forEach(r=>{
+        normalizeItemType(r);
+        const adn=computeAdn(r);
+        r.score=adn.score;delete r._preScore;
+        const pts=adn.lines.filter(l=>l.pts>0&&!/^Base de compatibilité/.test(l.label)&&!/^Disponible sur tes plateformes/.test(l.label))
+          .map(l=>l.label.replace(/ — rang \d+ · .*$/,'').replace(/ \(cumul décroissant.*$/,''));
+        const concrete=[...new Set(pts)].filter(t=>!isGenericWhyPoint(t));
+        if(concrete.length>=2) r.matchPoints=concrete.slice(0,3);
+        else if(r.sourceWork) r.matchPoints=[`Proche de « ${r.sourceWork} », que tu as noté ${r.sourceRating||''}/10`,genreLabel(r)?`Genre : ${genreLabel(r)}`:'Même famille que tes coups de cœur'];
+        // Sinon : aucun matchPoints, whyModel affichera
+        // « Découverte — sans parallèle direct ».
+      });
+      // Plateformes : avec le filtre actif, on n'ajoute pas de titre
+      // confirmé hors de tes plateformes (les « à vérifier » restent).
+      let eligible=list.filter(r=>!isHandled(r)&&!isActive(r));
+      if(state.onlyMyPlatforms) eligible=eligible.filter(r=>platformAccess(r)!=='inaccessible');
+      eligible.sort((a,b)=>b.score-a.score);
+      // Sélection ~20 avec mélange films / séries / animés quand possible
+      const target=20;
+      const byType={movie:[],tv:[],anime:[]};
+      eligible.forEach(r=>{(byType[r.type]||byType.movie).push(r);});
+      const picked=[];
+      const quotas={movie:9,tv:7,anime:4};
+      Object.keys(quotas).forEach(t=>{picked.push(...byType[t].splice(0,quotas[t]));});
+      const rest=[...byType.movie,...byType.tv,...byType.anime].sort((a,b)=>b.score-a.score);
+      while(picked.length<target&&rest.length) picked.push(rest.shift());
+      const added=dedupeWorks(picked).filter(r=>!isHandled(r)&&!isActive(r)).slice(0,target);
+      if(!added.length){
+        showToast(state.onlyMyPlatforms
+          ? 'Aucun nouveau titre sur tes plateformes cette fois. Désactive « Seulement mes plateformes » ou réessaie un flot.'
+          : 'Aucun nouveau titre à ajouter cette fois. Réessaie, la recherche tourne à chaque flot.');
+        return;
+      }
+      // Ajout seulement : les propositions actives ne sont pas écrasées.
+      state.smartRecommendations=[...added,...(state.smartRecommendations||[])];
+      saveState();
+      renderRecommendations();
+      const mix=['movie','tv','anime'].map(t=>added.filter(r=>r.type===t).length);
+      showToast(`↻ Nouveau flot ajouté : ${added.length} titre${added.length>1?'s':''} (${mix[0]} film${mix[0]>1?'s':''}, ${mix[1]} série${mix[1]>1?'s':''}, ${mix[2]} animé${mix[2]>1?'s':''}), en plus de tes propositions actuelles.`);
+      const listEl=document.getElementById('recommendationsList');
+      if(listEl) listEl.scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){
+      showToast('⚠️ Nouveau flot impossible pour le moment (connexion ou TMDB). Tes propositions actuelles sont intactes.');
+    }finally{
+      newFlowInProgress=false;
+      if(btn)btn.disabled=false;
+      if(label)label.textContent='Générer';
+    }
+  }
+
+  // --- SÉRIES NOTÉES = TOUT VU ---
+  // Bug corrigé le 13/12/2026 : la notation express créait la série sans
+  // aucune saison cochée (watchedSeasons absent), et le radar considérait
+  // alors TOUTES les saisons sorties comme nouvelles -> alertes en masse
+  // et séries notées comptées comme pas vues. Règle durable : noter une
+  // série (express, fiche, édition, import) implique « tout vu » jusqu'à
+  // la dernière saison sortie connue. On enregistre la saison de
+  // référence (caughtUpSeason) et la date (caughtUpAt) : seule une saison
+  // sortie APRÈS cette référence peut déclencher une alerte.
+  // Exceptions respectées : série abandonnée, et sélection manuelle
+  // explicite des saisons (manualSeasonSelection) faite dans la fiche.
+  function isRatedTvWork(w){
+    return !!w && itemMediaType(w)==='tv' && Number(w.rating)>0;
+  }
+  function knownSeasonTotal(w){
+    const watched=Array.isArray(w&&w.watchedSeasons)?w.watchedSeasons.map(Number).filter(n=>n>0):[];
+    return Math.max(Number(w&&w.totalSeasons)||0, Number(w&&w.seasons)||0, ...(watched.length?watched:[0]));
+  }
+  function seasonRange(total){ return Array.from({length:total},(_,i)=>i+1); }
+  // Marque une série notée « tout vu ». totalKnown : dernière saison
+  // sortie connue (0 si inconnue : la référence sera posée par le radar
+  // ou l'enrichissement TMDB, sans alerte, via caughtUpSeason=0).
+  // Retourne true si quelque chose a changé.
+  function markRatedSeriesAllCaughtUp(w,totalKnown,at){
+    if(!isRatedTvWork(w)||w.abandoned||w.manualSeasonSelection) return false;
+    const total=Math.max(knownSeasonTotal(w),Number(totalKnown)||0);
+    const before=JSON.stringify([w.watchedSeasons||null,w.allCaughtUp||false,w.caughtUpSeason||0,w.totalSeasons||0]);
+    w.allCaughtUp=true;
+    if(total>0){
+      w.totalSeasons=total;
+      w.seasons=Math.max(Number(w.seasons)||0,total);
+      w.watchedSeasons=seasonRange(total);
+      if(Number(w.caughtUpSeason)!==total){
+        w.caughtUpSeason=total;
+        w.caughtUpAt=at||new Date().toISOString();
+      } else if(!w.caughtUpAt){
+        w.caughtUpAt=at||new Date().toISOString();
+      }
+    }else{
+      if(!Array.isArray(w.watchedSeasons)) w.watchedSeasons=[];
+      if(!Number(w.caughtUpSeason)) w.caughtUpSeason=0;
+      if(!w.caughtUpAt) w.caughtUpAt=at||new Date().toISOString();
+    }
+    const after=JSON.stringify([w.watchedSeasons||null,w.allCaughtUp||false,w.caughtUpSeason||0,w.totalSeasons||0]);
+    return before!==after;
+  }
+  // Migration idempotente, lancée à chaque ouverture et après import :
+  // toutes les séries déjà notées passent en tout vu, et une série notée
+  // ne peut plus rester dans « Pas vu » ni dans « De côté ».
+  function migrateRatedSeriesAllCaughtUp(){
+    let changed=0;
+    (state.works||[]).forEach(w=>{
+      normalizeItemType(w);
+      if(isRatedTvWork(w)&&markRatedSeriesAllCaughtUp(w,knownSeasonTotal(w))) changed++;
+    });
+    const rated=(state.works||[]).filter(w=>Number(w.rating)>0);
+    if(rated.length){
+      const beforeNotSeen=(state.notSeenTitles||[]).length;
+      state.notSeenTitles=(state.notSeenTitles||[]).filter(x=>!rated.some(w=>sameWork(w,x)));
+      if(state.notSeenTitles.length!==beforeNotSeen) changed++;
+      const beforeUnseen=(state.unseen||[]).length;
+      state.unseen=(state.unseen||[]).filter(u=>!rated.some(w=>sameWork(w,u)));
+      if(state.unseen.length!==beforeUnseen) changed++;
+    }
+    return changed;
+  }
+  // Saisons réellement à alerter pour une série : sorties, non cochées,
+  // et soit postérieures à la référence « tout vu », soit décochées
+  // explicitement par Yoann (sélection manuelle).
+  function alertableSeasons(w,airedSeasons){
+    const watched=Array.isArray(w.watchedSeasons)?w.watchedSeasons:[];
+    const baseline=Number(w.caughtUpSeason)||0;
+    return (airedSeasons||[]).filter(sec=>
+      !watched.includes(sec.season_number) &&
+      (w.manualSeasonSelection || sec.season_number>baseline)
+    );
+  }
+
   // --- RADAR NOUVELLES SAISONS ---
   async function checkNewSeasonsRadar() {
     if (!state.tmdbKey) return;
@@ -2123,12 +2365,25 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         const res = await fetch(`https://api.themoviedb.org/3/tv/${s.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
         const data = await res.json();
         const airedSeasons = (data.seasons || []).filter(sec => sec.season_number > 0 && sec.air_date && new Date(sec.air_date) <= new Date());
-        const maxAired = airedSeasons.length;
+        const maxAired = airedSeasons.length ? Math.max(...airedSeasons.map(sec => sec.season_number)) : 0;
 
         if (maxAired > 0) {
-          s.totalSeasons = maxAired;
+          // Série notée sans référence posée (notation express, import,
+          // migration) : on pose la référence sur la dernière saison
+          // sortie SANS alerte. Seule une saison ultérieure alertera.
+          if (isRatedTvWork(s) && !s.abandoned && !s.manualSeasonSelection && (!s.allCaughtUp || !Number(s.caughtUpSeason))) {
+            markRatedSeriesAllCaughtUp(s, maxAired);
+          }
+          // Référence impossible (saison annoncée comptée trop tôt) :
+          // on la recale sur la dernière saison réellement sortie.
+          if (s.allCaughtUp && Number(s.caughtUpSeason) > maxAired) {
+            s.caughtUpSeason = maxAired;
+            s.watchedSeasons = seasonRange(maxAired);
+            s.totalSeasons = maxAired;
+          }
+          s.totalSeasons = Math.max(Number(s.totalSeasons)||0, maxAired);
           const watched = s.watchedSeasons || [];
-          const unwatched = airedSeasons.filter(sec => !watched.includes(sec.season_number));
+          const unwatched = alertableSeasons(s, airedSeasons);
           if (unwatched.length > 0) {
             const nextNum = unwatched[0].season_number;
             const isMuted = state.mutedSeasonIds.includes(s.id);
@@ -2137,7 +2392,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
               title: s.title,
               poster: s.poster,
               nextSeason: nextNum,
-              totalAired: maxAired,
+              totalAired: airedSeasons.length,
               watchedCount: watched.length,
               isMuted
             });
@@ -2656,7 +2911,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       await loadSeasonsForDraft(currentWorkDraft.tmdbId, null);
     } else if (currentWorkDraft && itemMediaType(currentWorkDraft)==='tv') {
       currentTotalSeasons = 5;
-      currentWatchedSeasons = [1];
+      currentWatchedSeasons = [1,2,3,4,5];
       renderSeasonsPicker();
     } else {
       document.getElementById('seasonsPickerBox').style.display = 'none';
@@ -2673,15 +2928,17 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       try {
         const res = await fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
         const data = await res.json();
-        const aired = (data.seasons || []).filter(s => s.season_number > 0);
-        total = aired.length || data.number_of_seasons || 1;
+        const aired = (data.seasons || []).filter(s => s.season_number > 0 && s.air_date && new Date(s.air_date) <= new Date());
+        total = aired.length ? Math.max(...aired.map(s => s.season_number)) : (data.number_of_seasons || 1);
       } catch (e) {}
     }
 
     currentTotalSeasons = total;
-    if (preselectedSeasons && Array.isArray(preselectedSeasons)) {
+    if (preselectedSeasons && Array.isArray(preselectedSeasons) && preselectedSeasons.length) {
       currentWatchedSeasons = [...preselectedSeasons];
     } else {
+      // Nouvelle notation ou série notée sans saisons cochées : tout vu
+      // par défaut. Yoann peut décocher explicitement, ce sera respecté.
       currentWatchedSeasons = Array.from({ length: total }, (_, i) => i + 1);
     }
     renderSeasonsPicker();
@@ -2849,12 +3106,28 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       negTags,
       abandoned: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? currentAbandoned : false,
       totalSeasons: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? currentTotalSeasons : 0,
+      seasons: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? currentTotalSeasons : 0,
       watchedSeasons: ((currentWorkDraft&&itemMediaType(currentWorkDraft)==='tv')||type==='tv') ? [...currentWatchedSeasons] : [],
       note: document.getElementById('workNoteInput').value.trim(),
       addedAt: new Date().toISOString()
     };
 
+    // Noter une série = tout vu, sauf abandon ou décochage explicite
+    // d'une saison dans la fiche (sélection manuelle respectée telle quelle).
+    if (itemMediaType(work)==='tv' && !work.abandoned) {
+      const allChecked = work.totalSeasons>0 && seasonRange(work.totalSeasons).every(n=>work.watchedSeasons.includes(n));
+      if (allChecked || work.totalSeasons===0) {
+        work.manualSeasonSelection=false;
+        markRatedSeriesAllCaughtUp(work, work.totalSeasons);
+      } else {
+        work.manualSeasonSelection=true;
+        work.allCaughtUp=false;
+        work.caughtUpSeason=Math.max(0,...work.watchedSeasons);
+        work.caughtUpAt=new Date().toISOString();
+      }
+    }
     state.works = [work, ...state.works.filter(w => !sameWork(w,work))];
+    forgetNotSeen(work);
     state.unseen = state.unseen.filter(u => !sameWork(u,work));
     state.aiRecommendations = state.aiRecommendations.filter(r => !sameWork(r,work));
     state.smartRecommendations = state.smartRecommendations.filter(r => !sameWork(r,work));
@@ -2866,7 +3139,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     renderCatalogGrid(catalogSearchMode);
     renderUnseen();
     renderRecommendations();
-    showToast(work.abandoned ? `🛑 "${work.title}" marqué comme abandonné` : `"${work.title}" enregistré (${work.rating}/10) !`);
+    showToast(work.abandoned ? `🛑 "${work.title}" marqué comme abandonné` : `"${work.title}" enregistré (${work.rating}/10)${work.allCaughtUp ? ' · 📺 Série marquée tout vu' : ''} !`);
 
     enrichItem(work).then(()=>{if(work.creatorsDetailed){saveState();renderRecommendations();}});
     // Relais auto si le stock total descend trop bas
@@ -2926,7 +3199,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const meta=[luxType(w),w.year].filter(Boolean).map(esc).join(' · ');
       const tags=[
         w.abandoned?'<span class="neg">Abandonnée</span>':'',
-        (itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'',
+        (itemMediaType(w)==='tv'&&w.allCaughtUp)?`<span>📺 Tout vu${w.caughtUpSeason?` (S1–S${w.caughtUpSeason})`:''}</span>`:((itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'') ,
         ...(w.posTags||[]).map(t=>`<span class="pos">${esc(t)}</span>`),
         ...(w.negTags||[]).map(t=>`<span class="neg">${esc(t)}</span>`)
       ].filter(Boolean).join('');
@@ -3149,11 +3422,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const entries=[];
     const add=(item,kind)=>{if(item)entries.push({id:itemIdentity(item),kind});};
     (state.works||[]).forEach(w=>add(w,'rated'));
-    (state.unseen||[]).forEach(u=>add(u,'aside'));
+    const ratedWorks=(state.works||[]).filter(w=>Number(w.rating)>0);
+    (state.unseen||[]).filter(u=>!ratedWorks.some(w=>sameWork(w,u))).forEach(u=>add(u,'aside'));
     (state.excludedTitles||[]).forEach(x=>add(x,'excluded'));
     (state.refusals||[]).forEach(x=>add(x,'excluded'));
     (state.dismissed||[]).forEach(d=>add(d,'excluded'));
-    if(includeNotSeen)(state.notSeenTitles||[]).filter(x=>isNotSeenActive(x)).forEach(x=>add(x,'notseen'));
+    if(includeNotSeen)(state.notSeenTitles||[]).filter(x=>isNotSeenActive(x)&&!ratedWorks.some(w=>sameWork(w,x))).forEach(x=>add(x,'notseen'));
     if(includeSnoozed)(state.snoozed||[]).filter(x=>new Date(x.until)>new Date()).forEach(x=>add(x,'snoozed'));
     return entries;
   }
@@ -4083,8 +4357,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const negTags=Object.keys(expressTagStates).filter(k=>expressTagStates[k]==='neg');
     let work=expressWorkId?(state.works||[]).find(w=>w.id===expressWorkId):null;
     if(!work){
-      work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],creators:item.creators||[],creatorsDetailed:item.creatorsDetailed||[],rating:expressRating,posTags,negTags,abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
+      work={id:Date.now()+expressIdx,tmdbId:item.tmdbId||null,title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',type:item.type||'movie',mediaType:item.mediaType||'',originalLanguage:item.originalLanguage||'',originCountry:item.originCountry||[],typeVerifiedAt:item.typeVerifiedAt||'',poster:item.poster||'',synopsis:item.synopsis||'',platform:item.platform||null,platforms:item.platforms,genreIds:item.genreIds||[],keywords:item.keywords||[],creators:item.creators||[],creatorsDetailed:item.creatorsDetailed||[],seasons:item.seasons||0,totalSeasons:item.totalSeasons||item.seasons||0,watchedSeasons:[],rating:expressRating,posTags,negTags,abandoned:false,note:'',addedAt:new Date().toISOString(),express:true};
       expressWorkId=work.id;
+      // Noter une série en express = tout vu jusqu'à la dernière saison
+      // sortie connue ; si le total est encore inconnu, la référence
+      // sera posée sans alerte par le radar / l'enrichissement TMDB.
+      markRatedSeriesAllCaughtUp(work, knownSeasonTotal(work));
       state.works=[work,...state.works.filter(w=>!sameWork(w,work))];
       state.unseen=state.unseen.filter(u=>!sameWork(u,work));
       forgetNotSeen(work);
@@ -4096,14 +4374,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(expressEnrichStartedFor!==work.id){
       expressEnrichStartedFor=work.id;
       const workId=work.id;
-      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,creators:work.creators||w.creators,creatorsDetailed:work.creatorsDetailed||w.creatorsDetailed,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt});saveState();renderWorks();}});
+      enrichItem(work).then(()=>{const w=state.works.find(x=>x.id===workId);if(w){Object.assign(w,{keywords:work.keywords||w.keywords,genreIds:work.genreIds||w.genreIds,creators:work.creators||w.creators,creatorsDetailed:work.creatorsDetailed||w.creatorsDetailed,type:work.type,mediaType:work.mediaType,originalLanguage:work.originalLanguage,originCountry:work.originCountry,typeVerifiedAt:work.typeVerifiedAt,seasons:work.seasons||w.seasons});if(isRatedTvWork(w)&&!w.manualSeasonSelection&&!w.abandoned&&(!w.allCaughtUp||!Number(w.caughtUpSeason)))markRatedSeriesAllCaughtUp(w,knownSeasonTotal(w));saveState();renderWorks();}});
     }
     return work;
   }
   function selectExpressRating(rating){
+    const firstRating=expressRating===null;
     expressRating=rating;
-    persistExpressWork();
+    const work=persistExpressWork();
     refreshExpressControls();
+    if(firstRating&&work&&work.allCaughtUp)showToast(`📺 « ${work.title} » marquée tout vu`);
   }
   function cycleExpressTagByIndex(idx){
     const tag=(window._expressFlatTags||[])[idx]; if(!tag)return;
@@ -4158,7 +4438,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // version publiée à celle en cours. Si une plus récente existe, rechargement
   // doux une seule fois par version, sans toucher aux données locales
   // (localStorage, même origine) et jamais pendant une notation en cours.
-  const APP_VERSION='2026-12-13.12';
+  const APP_VERSION='2026-12-13.13';
   let appVersionCheckAt=0;
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
@@ -4193,7 +4473,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       [...(state.dismissed||[])].forEach(d=>rememberExcluded(typeof d==='string'?{title:d}:d,'jamais'));
       const pruned=pruneHandledRecommendations();
       const notSeenMigrated=migrateNotSeenTitles();
-      if((state.excludedTitles||[]).length!==beforeExcluded||pruned>0||notSeenMigrated)saveState();
+      const seriesMigrated=migrateRatedSeriesAllCaughtUp();
+      if((state.excludedTitles||[]).length!==beforeExcluded||pruned>0||notSeenMigrated||seriesMigrated)saveState();
+      if(seriesMigrated)setTimeout(()=>showToast('📺 Tes séries notées sont passées en tout vu, alertes nettoyées.'),900);
     }catch(e){}
     try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
     try { updateHeaderStats(); } catch (e) {}
